@@ -1,6 +1,8 @@
 import React from 'react';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 
+import { BAR_FILL } from 'common/Charts/chartStyles';
+
 type ScoreDistribution = {
   count: number;
   rating: number;
@@ -27,7 +29,7 @@ const ScoreDistributionChart: React.FC<ScoreDistributionChartProps> = ({
         />
         <Bar
           dataKey="count"
-          fill="#fcd406"
+          fill={BAR_FILL}
           barSize={10}
           minPointSize={1}
           label={({

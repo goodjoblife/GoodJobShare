@@ -5,8 +5,7 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 
 import breakpoints from 'constants/breakpoints';
 
-// 兩軸的刻度與標籤共用同一個顏色
-const AXIS_TEXT_FILL = '#666';
+import { AXIS_TEXT_FILL, BAR_FILL } from './chartStyles';
 
 const LabelOnSmallDevice = ({ viewBox: { x, y, width, height } }) => {
   return (
@@ -99,7 +98,7 @@ const SalaryDistributionChart = ({ data }) => {
           label={{ value: '人數', fill: AXIS_TEXT_FILL }}
           width={100}
         />
-        <Bar dataKey="data_count" fill="#fcd406" />
+        <Bar dataKey="data_count" fill={BAR_FILL} />
       </BarChart>
     </ResponsiveContainer>
   );

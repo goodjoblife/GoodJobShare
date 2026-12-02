@@ -1,43 +1,15 @@
 import PropTypes from 'prop-types';
-import R from 'ramda';
 import React from 'react';
 import { useWindowSize } from 'react-use';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 
 import breakpoints from 'constants/breakpoints';
 
-// 兩軸的刻度與標籤共用同一個顏色
-const AXIS_TEXT_FILL = '#666';
+import { axisWidthOfLabels } from './axisWidth';
+import { AXIS_TEXT_FILL, BAR_FILL } from './chartStyles';
 
 const Y_AXIS_TICK_FONT_SIZE_ON_SMALL_DEVICE = 12;
 const Y_AXIS_TICK_FONT_SIZE = 16;
-const Y_AXIS_TICK_PADDING = 12;
-const Y_AXIS_MIN_WIDTH = 60;
-const Y_AXIS_MAX_WIDTH = 160;
-
-// 全形字的寬約等於字高，半形約 0.6 倍。這張圖也會在 server 上 render，
-// 沒有 canvas 可以實際量測，只能這樣估算
-const estimateTextWidth = (text, fontSize) =>
-  Array.from(text).reduce(
-    (width, char) =>
-      width + (/[　-鿿＀-￯]/.test(char) ? fontSize : fontSize * 0.6),
-    0,
-  );
-
-// 讓 Y 軸寬到足以完整顯示最長的職稱，超過上限才讓 recharts 折行
-const yAxisWidthOf = (data, fontSize) =>
-  R.clamp(
-    Y_AXIS_MIN_WIDTH,
-    Y_AXIS_MAX_WIDTH,
-    Math.ceil(
-      Math.max(
-        0,
-        ...data.map(({ job_title: jobTitle }) =>
-          estimateTextWidth(jobTitle.name, fontSize),
-        ),
-      ),
-    ) + Y_AXIS_TICK_PADDING,
-  );
 
 const JobTitleDistributionChart = ({ data }) => {
   const { width } = useWindowSize();
@@ -57,10 +29,13 @@ const JobTitleDistributionChart = ({ data }) => {
         <YAxis
           type="category"
           dataKey="job_title.name"
-          width={yAxisWidthOf(data, tickFontSize)}
+          width={axisWidthOfLabels(
+            data.map(({ job_title: jobTitle }) => jobTitle.name),
+            tickFontSize,
+          )}
           tick={{ fontSize: `${tickFontSize}px` }}
         />
-        <Bar dataKey="average_salary.amount" fill="#fcd406" />
+        <Bar dataKey="average_salary.amount" fill={BAR_FILL} />
       </BarChart>
     </ResponsiveContainer>
   );
