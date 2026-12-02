@@ -113,12 +113,14 @@ const bodyFromDraft = evolve({
 
 const experiencePathnameOf = experienceId => `/experiences/${experienceId}`;
 
+const companyNameOf = ({ experience }) => experience.company.name;
+
 const redirectToExperience = ({ experience: { id } }) =>
   experiencePathnameOf(id);
 
-const toPolicyDraft = ({ experience: { id } }, workExperienceDraft) => ({
-  experienceId: id,
-  companyName: workExperienceDraft[DATA_KEY_COMPANY_NAME],
+const toPolicyDraft = (result, workExperienceDraft) => ({
+  experienceId: result.experience.id,
+  companyName: companyNameOf(result),
   jobTitle: workExperienceDraft[DATA_KEY_JOB_TITLE],
   sector: workExperienceDraft[DATA_KEY_SECTOR],
 });
