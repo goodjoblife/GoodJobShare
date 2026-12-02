@@ -32,19 +32,19 @@ export { TabType };
 
 export const tabTypeTranslation: Record<TabType, string> = {
   [TabType.OVERVIEW]: '總覽',
-  [TabType.TIME_AND_SALARY]: '薪水&加班',
+  [TabType.TIME_AND_SALARY]: '薪水 / 加班',
   [TabType.WORK_EXPERIENCE]: '評價',
   [TabType.INTERVIEW_EXPERIENCE]: '面試',
-  [TabType.FAMILY_CHILDCARE]: '家庭/育兒',
+  [TabType.FAMILY_CHILDCARE]: '家庭 / 育兒',
   [TabType.GENDER_FRIENDLY]: '性別友善',
 };
 
 export const tabTypeDetailTranslation: Record<TabType, string> = {
   [TabType.OVERVIEW]: '總覽',
-  [TabType.TIME_AND_SALARY]: '薪水&加班狀況',
+  [TabType.TIME_AND_SALARY]: '薪水 / 加班狀況',
   [TabType.WORK_EXPERIENCE]: '評價',
   [TabType.INTERVIEW_EXPERIENCE]: '面試經驗',
-  [TabType.FAMILY_CHILDCARE]: '家庭/育兒',
+  [TabType.FAMILY_CHILDCARE]: '家庭 / 育兒',
   [TabType.GENDER_FRIENDLY]: '性別友善',
 };
 
