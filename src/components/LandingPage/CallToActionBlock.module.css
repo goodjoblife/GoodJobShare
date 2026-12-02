@@ -25,4 +25,14 @@
   .submit {
     margin-left: 18px;
   }
+
+  @media (max-width: 550px) {
+    flex-direction: column;
+    align-self: stretch;
+
+    .submit {
+      margin-top: 12px;
+      margin-left: 0;
+    }
+  }
 }
