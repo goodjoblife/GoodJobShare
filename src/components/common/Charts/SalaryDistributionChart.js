@@ -5,10 +5,13 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 
 import breakpoints from 'constants/breakpoints';
 
+// 兩軸的刻度與標籤共用同一個顏色
+const AXIS_TEXT_FILL = '#666';
+
 const LabelOnSmallDevice = ({ viewBox: { x, y, width, height } }) => {
   return (
     <g transform={`translate(${x + width / 2},${y + height - 20})`}>
-      <text x={0} y={0} dy={16} fill="#000">
+      <text x={0} y={0} dy={16} fill={AXIS_TEXT_FILL}>
         <tspan textAnchor="middle" x="0">
           月薪
         </tspan>
@@ -39,7 +42,7 @@ const XAxisOnSmallDevice = ({ x, y, payload }) => {
   const [from, to] = payload.value.split('~');
   return (
     <g transform={`translate(${x},${y})`}>
-      <text x={0} y={0} dy={16} fill="#666">
+      <text x={0} y={0} dy={16} fill={AXIS_TEXT_FILL}>
         <tspan textAnchor="middle" x="0">
           {from}~
         </tspan>
@@ -80,12 +83,22 @@ const SalaryDistributionChart = ({ data }) => {
           dataKey={({ range: { from, to } }) =>
             `${Math.floor(from / 1000) / 10}萬~${Math.floor(to / 1000) / 10}萬`
           }
-          label={width < breakpoints.xs ? <LabelOnSmallDevice /> : '月薪'}
+          label={
+            width < breakpoints.xs ? (
+              <LabelOnSmallDevice />
+            ) : (
+              { value: '月薪', fill: AXIS_TEXT_FILL }
+            )
+          }
           height={70}
           tick={width < breakpoints.xs ? <XAxisOnSmallDevice /> : {}}
           interval={0}
         />
-        <YAxis type="number" label="人數" width={100} />
+        <YAxis
+          type="number"
+          label={{ value: '人數', fill: AXIS_TEXT_FILL }}
+          width={100}
+        />
         <Bar dataKey="data_count" fill="#fcd406" />
       </BarChart>
     </ResponsiveContainer>

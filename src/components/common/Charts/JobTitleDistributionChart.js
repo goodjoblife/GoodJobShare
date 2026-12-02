@@ -6,6 +6,9 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 
 import breakpoints from 'constants/breakpoints';
 
+// 兩軸的刻度與標籤共用同一個顏色
+const AXIS_TEXT_FILL = '#666';
+
 const maxNameLength = R.pipe(
   R.map(
     R.pipe(
@@ -50,7 +53,11 @@ const JobTitleDistributionChart = ({ data }) => {
           bottom: -25,
         }}
       >
-        <XAxis type="number" label="平均月薪" height={70} />
+        <XAxis
+          type="number"
+          label={{ value: '平均月薪', fill: AXIS_TEXT_FILL }}
+          height={70}
+        />
         <YAxis
           type="category"
           dataKey="job_title.name"
