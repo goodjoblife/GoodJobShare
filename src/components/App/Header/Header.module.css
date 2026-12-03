@@ -12,7 +12,7 @@
 
 .header {
   position: relative;
-  z-index: 1; /* to allow dropdown inside the header hover the static content */
+  z-index: 10; /* to allow dropdown inside the header hover the static content */
 
   background-color: main-black;
   height: NAV_HEIGHT;
