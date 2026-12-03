@@ -1,12 +1,10 @@
 import { LocationDescriptor } from 'history';
 import React, { useCallback } from 'react';
-import { useDispatch } from 'react-redux';
 
 import { createPolicyReviewGroup } from 'actions/policyReviewGroup';
-import {
-  CreatePolicyReviewGroupResult,
-  PolicyReviewInput,
-} from 'apis/createPolicyReviewGroup';
+import { PolicyReviewInput } from 'apis/createPolicyReviewGroup';
+import useAppDispatch from 'hooks/useAppDispatch';
+import usePermission from 'hooks/usePermission';
 
 import {
   companyOverviewWithPolicyReviewGroupOf,
@@ -47,27 +45,24 @@ const SimpleTypeForm = ({
   sector,
   redirectLocationOnQuit,
 }: Props): React.ReactElement => {
-  const dispatch = useDispatch();
-
-  const redirectLocationOnSuccess = useCallback(
-    (groupId: string) =>
-      companyOverviewWithPolicyReviewGroupOf(companyName, groupId),
-    [companyName],
-  );
+  const dispatch = useAppDispatch();
+  const [, fetchPermission] = usePermission();
 
   const onSubmit = useCallback(
     async (draft: Record<string, unknown>) => {
-      const { policyReviewGroup } = ((await dispatch(
+      const { policyReviewGroup } = await dispatch(
         createPolicyReviewGroup({
           company: { query: companyName },
           jobTitle,
           sector: sector || undefined,
           policyReviews: toPolicyReviews(draft),
         }),
-      )) as unknown) as CreatePolicyReviewGroupResult;
-      return policyReviewGroup.groupId;
+      );
+      // 送出成功不再 reload，需自行重抓權限（填完制度會解鎖全站）
+      fetchPermission();
+      return policyReviewGroup;
     },
-    [companyName, dispatch, jobTitle, sector],
+    [companyName, dispatch, fetchPermission, jobTitle, sector],
   );
 
   // eslint-disable-next-line @typescript-eslint/no-empty-function
@@ -88,7 +83,8 @@ const SimpleTypeForm = ({
       onSubmitError={onSubmitError}
       onClose={onClose}
       hideProgressBar={false}
-      redirectLocationOnSuccess={redirectLocationOnSuccess}
+      redirectLocationOnSuccess={companyOverviewWithPolicyReviewGroupOf}
+      reloadOnSuccess={false}
       redirectLocationOnQuit={redirectLocationOnQuit}
     />
   );

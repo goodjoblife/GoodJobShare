@@ -2,7 +2,6 @@ import React from 'react';
 import { useSelector } from 'react-redux';
 import { generatePath } from 'react-router';
 
-import { generateSharePolicyForm } from 'common/ShareExpSection/shareLinkTo';
 import {
   Aspect,
   TabType,
@@ -24,6 +23,7 @@ import { toGenderFriendlyData } from '../policyReviewStatistics';
 import PolicySummaryCard from '../PolicySummaryCard';
 import styles from './PolicySnippetBlock.module.css';
 import { EsgItemBlock } from '../SalaryWorkTime/EsgBlock/EsgBlock';
+import { EsgIndicator } from '../SalaryWorkTime/EsgBlock/esgIndicator';
 import SnippetBlock from '../SnippetBlock';
 
 const GenderFriendlySnippetBlock: React.FC = () => {
@@ -44,14 +44,11 @@ const GenderFriendlySnippetBlock: React.FC = () => {
       pageName={companyName}
     >
       <div className={styles.row}>
-        <AspectScoreCard
-          aspect={Aspect.GENDER}
-          emptyShareLinkTo={generateSharePolicyForm()}
-        />
+        <AspectScoreCard aspect={Aspect.GENDER} showEmptyState />
         {femaleManagerStatisticsItem && (
           <EsgItemBlock
             className={styles.fixedCard}
-            title="管理職女性主管佔比"
+            title={EsgIndicator.FEMALE_MANAGER_PERCENTAGE}
             year={femaleManagerStatisticsItem.year}
             value={femaleManagerStatisticsItem.percentage * 100}
             unit="%"

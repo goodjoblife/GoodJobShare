@@ -4,6 +4,10 @@
   margin-bottom: 50px;
 }
 
+.clickable {
+  cursor: pointer;
+}
+
 .toggle {
   display: inline-block;
   vertical-align: middle;
@@ -42,6 +46,7 @@
 }
 
 .itemCard {
+  cursor: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -52,7 +57,7 @@
     display: flex;
     align-items: center;
 
-    .icon {
+    .infoButton {
       margin-left: 8px;
     }
   }
@@ -93,6 +98,13 @@
   font-weight: 500;
   line-height: 27px;
   text-align: center;
+}
+
+.infoButton {
+  display: flex;
+  align-items: center;
+  flex: none;
+  cursor: pointer;
 }
 
 .icon {

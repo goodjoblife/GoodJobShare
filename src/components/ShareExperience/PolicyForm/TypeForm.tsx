@@ -1,6 +1,5 @@
 import { LocationDescriptor } from 'history';
 import React, { useCallback } from 'react';
-import { useDispatch } from 'react-redux';
 
 import { createPolicyReviewGroup } from 'actions/policyReviewGroup';
 import {
@@ -15,6 +14,8 @@ import {
   remoteWorkPolicyByLabel,
   YesNoOrUnknown,
 } from 'constants/policy';
+import useAppDispatch from 'hooks/useAppDispatch';
+import usePermission from 'hooks/usePermission';
 
 import SubmittableFormBuilder from '../common/SubmittableFormBuilder';
 import Header, { CompanyJobTitleHeader } from '../common/TypeFormHeader';
@@ -31,6 +32,8 @@ import {
   createSectorQuestion,
   createSubmitQuestion,
 } from '../questionCreators';
+
+type CreatedPolicyReviewGroup = CreatePolicyReviewGroupResult['policyReviewGroup'];
 
 const header = <Header title="請分享你的公司制度實況" />;
 
@@ -65,8 +68,7 @@ const hasPolicyMap: Record<string, YesNoOrUnknown> = {
 };
 
 const complianceMap: Record<string, YesNoOrUnknown> = {
-  '有，優於性別平等工作法': YesNoOrUnknown.yes,
-  '有，符合性別平等工作法': YesNoOrUnknown.yes,
+  '有，優於或符合性別平等工作法': YesNoOrUnknown.yes,
   '有，不符合性別平等工作法': YesNoOrUnknown.no,
   '有，不清楚是否符合性別平等工作法': YesNoOrUnknown.unknown,
 };
@@ -109,22 +111,13 @@ export const toPolicyReviewInput = ([
 const companyOverviewPathnameOf = (companyName: string): string =>
   generatePageURL({ pageType: PageType.COMPANY, pageName: companyName });
 
-export const companyOverviewWithPolicyReviewGroupOf = (
-  companyName: string,
-  groupId: string,
-): LocationDescriptor => ({
-  pathname: companyOverviewPathnameOf(companyName),
+export const companyOverviewWithPolicyReviewGroupOf = ({
+  company,
+  groupId,
+}: CreatedPolicyReviewGroup): LocationDescriptor => ({
+  pathname: companyOverviewPathnameOf(company.name),
   ...generatePolicyReviewGroupModal(groupId),
 });
-
-const redirectToCompanyOverview = (
-  groupId: string,
-  draft: Record<string, unknown>,
-): LocationDescriptor =>
-  companyOverviewWithPolicyReviewGroupOf(
-    draft[DATA_KEY_COMPANY_NAME] as string,
-    groupId,
-  );
 
 const TypeForm = ({
   open,
@@ -133,11 +126,12 @@ const TypeForm = ({
   open: boolean;
   onClose: () => void;
 }): React.ReactElement => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
+  const [, fetchPermission] = usePermission();
 
   const onSubmit = useCallback(
     async (draft: Record<string, unknown>) => {
-      const { policyReviewGroup } = ((await dispatch(
+      const { policyReviewGroup } = await dispatch(
         createPolicyReviewGroup({
           company: { query: draft[DATA_KEY_COMPANY_NAME] as string },
           jobTitle: draft[DATA_KEY_JOB_TITLE] as string,
@@ -146,10 +140,12 @@ const TypeForm = ({
             toPolicyReviewInput,
           ),
         }),
-      )) as unknown) as CreatePolicyReviewGroupResult;
-      return policyReviewGroup.groupId;
+      );
+      // 送出成功不再 reload，需自行重抓權限（填完制度會解鎖全站）
+      fetchPermission();
+      return policyReviewGroup;
     },
-    [dispatch],
+    [dispatch, fetchPermission],
   );
 
   // eslint-disable-next-line @typescript-eslint/no-empty-function
@@ -164,7 +160,8 @@ const TypeForm = ({
       onSubmitError={onSubmitError}
       onClose={onClose}
       hideProgressBar={false}
-      redirectLocationOnSuccess={redirectToCompanyOverview}
+      redirectLocationOnSuccess={companyOverviewWithPolicyReviewGroupOf}
+      reloadOnSuccess={false}
     />
   );
 };

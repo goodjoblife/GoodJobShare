@@ -74,18 +74,18 @@ import WorkTimeExample from './WorkTimeExample';
 import { QUESTION_TYPE } from '../common/FormBuilder/QuestionBuilder';
 import Emoji from '../common/icons/Emoji';
 
+// 由 common/ShareExpSection/shareLinkTo 放進 history state 的預填值
+const prefilledByShareLink = key => () => {
+  if (typeof window === 'undefined') return '';
+  const state = path(['history', 'state', 'state'], window) || {};
+  return state[key] || '';
+};
+
 export const createCompanyQuestion = ({ header }) => ({
   title: '公司名稱',
   type: QUESTION_TYPE.TEXT,
   dataKey: DATA_KEY_COMPANY_NAME,
-  defaultValue: () => {
-    const state =
-      typeof window === 'undefined'
-        ? {}
-        : path(['history', 'state', 'state'], window) || {};
-    const companyName = state.companyName || '';
-    return companyName;
-  },
+  defaultValue: prefilledByShareLink('companyName'),
   required: true,
   validateOrWarn: value => isEmpty(trim(value)) && '請填寫公司名稱',
   placeholder: 'ＯＯ 股份有限公司',
@@ -109,7 +109,7 @@ export const createJobTitleQuestion = ({ header }) => ({
   title: '職稱',
   type: QUESTION_TYPE.TEXT,
   dataKey: DATA_KEY_JOB_TITLE,
-  defaultValue: '',
+  defaultValue: prefilledByShareLink('jobTitle'),
   required: true,
   validateOrWarn: value => isEmpty(trim(value)) && '請填寫職稱',
   placeholder: '軟體工程師',
@@ -592,8 +592,7 @@ export const createMenstrualLeaveQuestion = () => ({
   options: ['是', '否', '不知道'],
   elseOptionValue: '是',
   elseOptions: [
-    '有，優於性別平等工作法',
-    '有，符合性別平等工作法',
+    '有，優於或符合性別平等工作法',
     '有，不符合性別平等工作法',
     '有，不清楚是否符合性別平等工作法',
   ],
@@ -615,16 +614,15 @@ export const createParentalLeaveQuestion = () => ({
   options: ['是', '否', '不知道'],
   elseOptionValue: '是',
   elseOptions: [
-    '有，優於性別平等工作法',
-    '有，符合性別平等工作法',
+    '有，優於或符合性別平等工作法',
     '有，不符合性別平等工作法',
     '有，不清楚是否符合性別平等工作法',
   ],
   footnote: (
     <PolicyLawNote lawName="性別平等工作法">
-      工作年資 6 個月以上，子女未滿 3
-      歲的雙親，可分別申請育嬰假（育嬰留職停薪），最長 2 年。2026
-      年起可以「日」為單位請育嬰假。
+      工作年資 6 個月以上，子女未滿 9
+      歲的雙親，可分別申請育嬰假（育兒留職停薪），最長 2 年。2027
+      年起每名子女每年可請 60 天育兒假，以「日」為單位，日數併入 2 年期間計算。
     </PolicyLawNote>
   ),
   validateOrWarn: validateOrWarnRadioElseRadio,
@@ -640,22 +638,21 @@ export const createFamilyCareLeaveQuestion = () => ({
   options: ['是', '否', '不知道'],
   elseOptionValue: '是',
   elseOptions: [
-    '有，優於性別平等工作法',
-    '有，符合性別平等工作法',
+    '有，優於或符合性別平等工作法',
     '有，不符合性別平等工作法',
     '有，不清楚是否符合性別平等工作法',
   ],
   footnote: (
     <PolicyLawNote lawName="性別平等工作法">
       家庭照顧假一年至多 7
-      天，不得扣全勤獎金、影響考績或其他不利行為，屬主不得拒絕。
+      天，不得扣全勤獎金、影響考績或其他不利行為，雇主不得拒絕。
     </PolicyLawNote>
   ),
   validateOrWarn: validateOrWarnRadioElseRadio,
 });
 
 export const createFlexibleWorkingHourQuestion = () => ({
-  label: '彈性上下班時間',
+  label: '彈性上下班',
   title: '是否有彈性上下班時間制度？',
   type: QUESTION_TYPE.RADIO,
   dataKey: DATA_KEY_POLICY_FLEXIBLE_WORKING_HOUR,
