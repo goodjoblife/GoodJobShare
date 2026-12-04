@@ -37,4 +37,24 @@ describe('NavigatorButton', () => {
       expect(notCanceled).toBe(true);
     });
   });
+
+  it('prevents mouse down from moving focus and still responds to the click', () => {
+    const onClick = jest.fn();
+    render(
+      <>
+        <input type="text" />
+        <NavigatorButton onClick={onClick}>下一題</NavigatorButton>
+      </>,
+    );
+    const input = screen.getByRole('textbox');
+    const button = screen.getByRole('button', { name: '下一題' });
+    input.focus();
+
+    expect(fireEvent.mouseDown(button)).toBe(false);
+    expect(document.activeElement).toBe(input);
+    expect(onClick).not.toHaveBeenCalled();
+
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
 });

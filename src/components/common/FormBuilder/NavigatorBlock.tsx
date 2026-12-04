@@ -35,6 +35,7 @@ export const NavigatorButton = ({
 }: NavigatorButtonProps): React.ReactElement => (
   <button
     {...restProps}
+    onMouseDown={(e): void => e.preventDefault()}
     onTouchEnd={clickOnTouchEnd}
     className={cn(className, styles.btn)}
   />
