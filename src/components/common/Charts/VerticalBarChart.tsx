@@ -15,8 +15,7 @@ type VerticalBarChartProps = {
   data: VerticalBarDatum[];
   categoryAxisLabel: string;
   valueAxisLabel: string;
-  // 小螢幕上把每個類別的刻度拆成多行
-  breakLabel?: (label: string) => string[];
+  breakLabelOnSmallDevice?: (label: string) => string[];
 };
 
 type ViewBox = { x: number; y: number; width: number; height: number };
@@ -27,7 +26,7 @@ type CategoryAxisLabelOnSmallDeviceProps = {
 };
 
 type CategoryTickOnSmallDeviceProps = {
-  breakLabel: (label: string) => string[];
+  breakLabelOnSmallDevice: (label: string) => string[];
   x?: number;
   y?: number;
   payload?: { value: string };
@@ -56,14 +55,14 @@ const CategoryAxisLabelOnSmallDevice: React.FC<
 );
 
 const CategoryTickOnSmallDevice: React.FC<CategoryTickOnSmallDeviceProps> = ({
-  breakLabel,
+  breakLabelOnSmallDevice,
   x = 0,
   y = 0,
   payload = { value: '' },
 }) => (
   <g transform={`translate(${x},${y})`}>
     <text x={0} y={0} dy={16} fill={AXIS_TEXT_FILL}>
-      {breakLabel(payload.value).map((line, index) => (
+      {breakLabelOnSmallDevice(payload.value).map((line, index) => (
         <tspan
           key={index}
           textAnchor="middle"
@@ -81,7 +80,7 @@ const VerticalBarChart: React.FC<VerticalBarChartProps> = ({
   data,
   categoryAxisLabel,
   valueAxisLabel,
-  breakLabel,
+  breakLabelOnSmallDevice,
 }) => {
   const { width } = useWindowSize();
   const isSmallDevice = width < breakpoints.xs;
@@ -107,8 +106,10 @@ const VerticalBarChart: React.FC<VerticalBarChartProps> = ({
           }
           height={CATEGORY_AXIS_HEIGHT}
           tick={
-            isSmallDevice && breakLabel ? (
-              <CategoryTickOnSmallDevice breakLabel={breakLabel} />
+            isSmallDevice && breakLabelOnSmallDevice ? (
+              <CategoryTickOnSmallDevice
+                breakLabelOnSmallDevice={breakLabelOnSmallDevice}
+              />
             ) : (
               {}
             )

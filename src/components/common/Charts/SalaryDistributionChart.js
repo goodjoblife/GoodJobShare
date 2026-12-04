@@ -18,7 +18,7 @@ const SalaryDistributionChart = ({ data }) => (
     }))}
     categoryAxisLabel="月薪"
     valueAxisLabel="人數"
-    breakLabel={breakRange}
+    breakLabelOnSmallDevice={breakRange}
   />
 );
 
