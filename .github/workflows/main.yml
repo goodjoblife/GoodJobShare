@@ -46,10 +46,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [20, 24]
+        node: [24]
         include:
-          - node: 20
-            node_options: '--openssl-legacy-provider'
           - node: 24
             node_options: '--openssl-legacy-provider'
     steps:
