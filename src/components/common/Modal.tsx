@@ -1,6 +1,7 @@
 import cn from 'classnames';
 import React from 'react';
 
+import useBodyScrollLock from 'hooks/useBodyScrollLock';
 import Cross from 'images/x.svg';
 
 import styles from './Modal.module.css';
@@ -61,29 +62,33 @@ const Modal: React.FC<ModalProps> = ({
   closableOnClickOutside = false,
   size = 's',
   contentClassName,
-}) => (
-  <div
-    className={cn(styles.modal, {
-      [styles.isOpen]: isOpen,
-    })}
-    onClick={(): void => {
-      if (closableOnClickOutside) {
-        close();
-      }
-    }}
-  >
-    <div className={styles.inner}>
-      <InlineModal
-        hasClose={hasClose}
-        close={close}
-        size={size}
-        contentClassName={contentClassName}
-      >
-        {children}
-      </InlineModal>
+}) => {
+  useBodyScrollLock(isOpen);
+
+  return (
+    <div
+      className={cn(styles.modal, {
+        [styles.isOpen]: isOpen,
+      })}
+      onClick={(): void => {
+        if (closableOnClickOutside) {
+          close();
+        }
+      }}
+    >
+      <div className={styles.inner}>
+        <InlineModal
+          hasClose={hasClose}
+          close={close}
+          size={size}
+          contentClassName={contentClassName}
+        >
+          {children}
+        </InlineModal>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default Modal;
 

@@ -17,6 +17,7 @@ import { useDispatch } from 'react-redux';
 import { pushErrorNotificationAndRollbar } from 'actions/toastNotification';
 import X from 'common/icons/X';
 import { ER0019, ER0021, ERROR_CODE_MSG } from 'constants/errorCodeMsg';
+import useBodyScrollLock from 'hooks/useBodyScrollLock';
 import rollbar from 'utils/rollbar';
 
 import AnimatedPager from './AnimatedPager';
@@ -302,13 +303,17 @@ FormBuilder.defaultProps = {
 };
 
 const withBackgroundMask = Modal => {
-  const Component = props => (
-    <div
-      className={cn(styles.backgroundMask, { [styles.hidden]: !props.open })}
-    >
-      <Modal {...props} />
-    </div>
-  );
+  const Component = props => {
+    useBodyScrollLock(props.open);
+
+    return (
+      <div
+        className={cn(styles.backgroundMask, { [styles.hidden]: !props.open })}
+      >
+        <Modal {...props} />
+      </div>
+    );
+  };
 
   Component.propTypes = {
     open: bool.isRequired,
