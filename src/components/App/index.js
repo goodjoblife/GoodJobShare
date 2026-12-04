@@ -1,3 +1,4 @@
+import { omit } from 'ramda';
 import React, { Fragment, useCallback, useRef } from 'react';
 import { Switch, useHistory, useLocation } from 'react-router-dom';
 import 'react-loading-skeleton/dist/skeleton.css';
@@ -24,9 +25,13 @@ import ToastNotification from '../ToastNotification/ToastNotification';
 
 const useShare = () => {
   const location = useLocation();
-  const share = (location.state || {}).share;
+  const state = location.state || {};
+  const share = state.share;
   const history = useHistory();
-  const exitShare = useCallback(() => history.goBack(), [history]);
+  const exitShare = useCallback(
+    () => history.push({ state: omit(['share'], state) }),
+    [history, state],
+  );
   return [share, exitShare];
 };
 
