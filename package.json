@@ -118,6 +118,6 @@
     "serialize-javascript": "^7.1.3"
   },
   "engines": {
-    "node": ">=20.x"
+    "node": ">=24.x"
   }
 }
