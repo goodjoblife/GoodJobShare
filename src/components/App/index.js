@@ -1,5 +1,5 @@
 import { omit } from 'ramda';
-import React, { Fragment, useCallback, useRef } from 'react';
+import React, { Fragment, useCallback, useEffect, useRef } from 'react';
 import { Switch, useHistory, useLocation } from 'react-router-dom';
 import 'react-loading-skeleton/dist/skeleton.css';
 
@@ -19,6 +19,7 @@ import routes from '../../routes';
 import tabBarStyles from './TabBar/TabBar.module.css';
 import ShareInterviewModal from '../ShareExperience/InterviewForm/TypeForm';
 import SharePolicyModal from '../ShareExperience/PolicyForm/TypeForm';
+import { rememberReturnTo } from '../ShareExperience/returnTo';
 import ShareSalaryWorkTimesModal from '../ShareExperience/TimeSalaryForm/TypeForm';
 import ShareWorkExperienceModal from '../ShareExperience/WorkExperiencesForm/TypeForm';
 import ToastNotification from '../ToastNotification/ToastNotification';
@@ -37,6 +38,8 @@ const useShare = () => {
 
 const App = () => {
   const [share, exitShare] = useShare();
+  const location = useLocation();
+  useEffect(() => rememberReturnTo(location), [location]);
   const searchInputRef = useRef(null);
 
   const focusSearch = useCallback(() => {
