@@ -11,9 +11,6 @@ type ScoreDistributionChartProps = {
   data: ScoreDistribution[];
 };
 
-const BAR_SIZE = 10;
-const TICK_FONT_SIZE = 12;
-
 const ScoreDistributionChart: React.FC<ScoreDistributionChartProps> = ({
   data,
 }) => (
@@ -23,8 +20,6 @@ const ScoreDistributionChart: React.FC<ScoreDistributionChartProps> = ({
       value: count,
     }))}
     formatValue={(count: number): string => (count ? `${count}` : '')}
-    barSize={BAR_SIZE}
-    tickFontSize={TICK_FONT_SIZE}
   />
 );
 

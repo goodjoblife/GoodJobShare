@@ -25,13 +25,12 @@ type HorizontalBarChartProps = {
   valueAxisLabel?: string;
   // 給了就把數值標在長條右側，回傳空字串可以不標
   formatValue?: (value: number) => string;
-  valueDomain?: [number, number];
-  barSize?: number;
-  tickFontSize?: number;
 };
 
 const TICK_FONT_SIZE_ON_SMALL_DEVICE = 12;
 const TICK_FONT_SIZE = 16;
+const BARE_AXIS_TICK_FONT_SIZE = 12;
+const BARE_AXIS_BAR_SIZE = 10;
 const VALUE_LABEL_MARGIN_RIGHT = 25;
 const VALUE_AXIS_HEIGHT = 70;
 // 數值軸的標籤已經佔掉 height，再把圖往下拉回來貼齊卡片
@@ -41,16 +40,12 @@ const HorizontalBarChart: React.FC<HorizontalBarChartProps> = ({
   data,
   valueAxisLabel,
   formatValue,
-  valueDomain,
-  barSize,
-  tickFontSize,
 }) => {
   const { width } = useWindowSize();
+  const hasValueAxis = valueAxisLabel !== undefined;
   const responsiveFontSize =
     width < breakpoints.xs ? TICK_FONT_SIZE_ON_SMALL_DEVICE : TICK_FONT_SIZE;
-  const fontSize =
-    tickFontSize === undefined ? responsiveFontSize : tickFontSize;
-  const hasValueAxis = valueAxisLabel !== undefined;
+  const fontSize = hasValueAxis ? responsiveFontSize : BARE_AXIS_TICK_FONT_SIZE;
 
   return (
     <ResponsiveContainer>
@@ -65,7 +60,6 @@ const HorizontalBarChart: React.FC<HorizontalBarChartProps> = ({
         <XAxis
           type="number"
           hide={!hasValueAxis}
-          domain={valueDomain}
           label={
             hasValueAxis
               ? { value: valueAxisLabel, fill: AXIS_TEXT_FILL }
@@ -84,7 +78,12 @@ const HorizontalBarChart: React.FC<HorizontalBarChartProps> = ({
             fontSize: `${fontSize}px`,
           }}
         />
-        <Bar dataKey="value" fill={BAR_FILL} barSize={barSize} minPointSize={1}>
+        <Bar
+          dataKey="value"
+          fill={BAR_FILL}
+          barSize={hasValueAxis ? undefined : BARE_AXIS_BAR_SIZE}
+          minPointSize={1}
+        >
           {formatValue && (
             <LabelList
               dataKey="value"
