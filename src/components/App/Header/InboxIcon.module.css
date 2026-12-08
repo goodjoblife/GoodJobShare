@@ -1,4 +1,4 @@
-@value main-black, below-small, text-gray from "../../common/variables.module.css";
+@value main-black, below-small, text-gray, TABBAR_ICON_SIZE, TABBAR_ICON_GAP from "../../common/variables.module.css";
 
 .inboxIconContainer {
   @media (max-width: below-small) {
@@ -70,12 +70,11 @@
   }
 
   &.tabBarIcon {
-    /* Match the box the other tab bar icons get from TabBar's .icon. */
-    margin-bottom: 6px;
+    margin-bottom: TABBAR_ICON_GAP;
 
     svg {
-      width: 26px;
-      height: 26px;
+      width: TABBAR_ICON_SIZE;
+      height: TABBAR_ICON_SIZE;
 
       path {
         fill: text-gray;

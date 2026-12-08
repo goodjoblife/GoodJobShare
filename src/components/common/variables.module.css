@@ -16,6 +16,8 @@
 @value PAGE_TOP: 64px;
 @value PAGE_TOP_S: 30px;
 @value TABBAR_HEIGHT: 60px;
+@value TABBAR_ICON_SIZE: 26px;
+@value TABBAR_ICON_GAP: 6px;
 
 @value INPUT_HEIGHT: 45px;
 

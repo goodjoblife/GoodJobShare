@@ -1,4 +1,4 @@
-@value TABBAR_HEIGHT, text-gray from "../../common/variables.module.css";
+@value TABBAR_HEIGHT, TABBAR_ICON_SIZE, TABBAR_ICON_GAP, text-gray from "../../common/variables.module.css";
 
 .aboveTabbar {
   @media (max-width: 850px) {
@@ -48,9 +48,9 @@
 }
 
 .icon {
-  width: 26px;
-  height: 26px;
-  margin-bottom: 6px;
+  width: TABBAR_ICON_SIZE;
+  height: TABBAR_ICON_SIZE;
+  margin-bottom: TABBAR_ICON_GAP;
 }
 
 svg.icon {
