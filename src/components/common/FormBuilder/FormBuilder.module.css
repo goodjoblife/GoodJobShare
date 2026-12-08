@@ -57,18 +57,13 @@
     padding-right: 110px;
   }
 
+  /* 標題列收起後，題目要讓開浮在上面的關閉鍵 */
+  @media (max-height: 700px) {
+    padding-top: 48px;
+  }
+
   .pager {
     flex: 1;
-  }
-}
-
-.header {
-  position: relative;
-
-  .closeBtn {
-    position: absolute;
-    top: 23px;
-    right: 23px;
   }
 }
 
@@ -79,21 +74,16 @@
 
   /* 螢幕不夠高時（如 iPhone 8）把標題的空間讓給題目，只留下關閉鍵 */
   @media (max-height: 700px) {
-    padding-top: 12px;
-    padding-bottom: 12px;
-    min-height: 43px;
-
-    > *:not(.closeBtn) {
-      display: none;
-    }
-
-    .closeBtn {
-      top: 12px;
-    }
+    display: none;
   }
 }
 
 .closeBtn {
+  position: absolute;
+  top: 23px;
+  right: 23px;
+  z-index: 1;
+
   .icon {
     width: 19px;
     height: 19px;
