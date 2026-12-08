@@ -19,6 +19,13 @@
   }
 }
 
+/* 讓 footer 的連結覆蓋整張 .scoreCard，整張卡片都可以點 */
+.stretchedLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
 .emptyScoreCard {
   display: flex;
   flex-direction: column;

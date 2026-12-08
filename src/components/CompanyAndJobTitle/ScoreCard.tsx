@@ -57,6 +57,7 @@ const ScoreCard: React.FC<ScoreCardProps> = ({
         valueSuffix={`/ ${maxValue.toFixed(1)}`}
         linkTo={linkTo}
         footer={`查看 ${dataCount} 筆資料 >>`}
+        linkClassName={styles.stretchedLink}
       />
     </Card>
   );

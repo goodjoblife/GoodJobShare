@@ -45,11 +45,4 @@
     text-align: right;
     font-weight: 600;
   }
-
-  /* 讓 footer 的連結覆蓋整張卡片，整張卡片都可以點 */
-  a.link::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
 }
