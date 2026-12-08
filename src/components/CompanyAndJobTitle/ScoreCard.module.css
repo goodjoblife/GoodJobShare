@@ -11,6 +11,7 @@
 }
 
 .scoreCard {
+  position: relative;
   display: flex;
 
   @media (max-width: below-tablet) {
