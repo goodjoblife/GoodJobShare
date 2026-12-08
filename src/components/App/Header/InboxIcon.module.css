@@ -70,7 +70,13 @@
   }
 
   &.tabBarIcon {
+    /* Match the box the other tab bar icons get from TabBar's .icon. */
+    margin-bottom: 6px;
+
     svg {
+      width: 26px;
+      height: 26px;
+
       path {
         fill: text-gray;
       }
