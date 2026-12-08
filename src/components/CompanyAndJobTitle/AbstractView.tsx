@@ -11,6 +11,7 @@ type AbstractViewProps = {
   valueSuffix: string;
   footer?: string;
   linkTo?: string;
+  linkClassName?: string;
 };
 
 const AbstractView: FC<AbstractViewProps> = ({
@@ -19,6 +20,7 @@ const AbstractView: FC<AbstractViewProps> = ({
   valueSuffix,
   footer,
   linkTo,
+  linkClassName,
 }) => (
   <div className={styles.abstractView}>
     <span className={styles.title}>{title}</span>
@@ -28,7 +30,7 @@ const AbstractView: FC<AbstractViewProps> = ({
     </span>
     <span className={cn(styles.footer, { [styles.link]: linkTo })}>
       {linkTo ? (
-        <Link to={linkTo} className={styles.link}>
+        <Link to={linkTo} className={cn(styles.link, linkClassName)}>
           {footer}
         </Link>
       ) : (
