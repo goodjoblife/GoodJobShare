@@ -21,6 +21,7 @@ import tabBarStyles from './TabBar/TabBar.module.css';
 import ShareInterviewModal from '../ShareExperience/InterviewForm/TypeForm';
 import SharePolicyModal from '../ShareExperience/PolicyForm/TypeForm';
 import ShareSalaryWorkTimesModal from '../ShareExperience/TimeSalaryForm/TypeForm';
+import { useRememberReturnTo } from '../ShareExperience/useReturnTo';
 import ShareWorkExperienceModal from '../ShareExperience/WorkExperiencesForm/TypeForm';
 import ToastNotification from '../ToastNotification/ToastNotification';
 
@@ -38,6 +39,7 @@ const useShare = () => {
 
 const App = () => {
   const [share, exitShare, shareState] = useShare();
+  useRememberReturnTo();
   const searchInputRef = useRef(null);
 
   const focusSearch = useCallback(() => {

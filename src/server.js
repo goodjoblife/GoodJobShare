@@ -100,7 +100,11 @@ server.get(
 
 server.use((req, res, next) => {
   res.on('finish', () => {
-    httpRequestCounter.labels(req.originalUrl, res.statusCode).inc();
+    // label 用路由樣式而不是實際網址：每個不同的 label 值都會在記憶體留下
+    // 一組時間序列，用網址會一直長到 OOM，query string 也會被存進 Prometheus
+    httpRequestCounter
+      .labels(res.locals.routePath || 'other', res.statusCode)
+      .inc();
   });
   next();
 });
@@ -117,10 +121,9 @@ server.get(
     const matchedRoutes = matchRoutes(location.pathname, rootRoutes);
     // don't do anything when there is no matched routes
     if (matchedRoutes) {
-      const { match, route: matchRoute } = matchRoutes(
-        location.pathname,
-        rootRoutes,
-      );
+      const { match, route: matchRoute } = matchedRoutes;
+      // 在 fetchData 之前記下，抓資料失敗時的 500 才會算在這個路由上
+      res.locals.routePath = match.path;
 
       function resolveComponent() {
         const component = matchRoute.component;
