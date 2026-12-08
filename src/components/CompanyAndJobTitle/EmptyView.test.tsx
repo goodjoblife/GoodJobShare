@@ -66,7 +66,7 @@ describe('EmptyView 的分享按鈕', () => {
       tabType: TabType.TIME_AND_SALARY,
     });
 
-    fireEvent.click(screen.getByText('分享你的薪水&加班狀況'));
+    fireEvent.click(screen.getByText('分享你的薪水 / 加班狀況'));
 
     expect(screen.getByTestId('location-state')).toHaveTextContent(
       JSON.stringify({
