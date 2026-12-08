@@ -60,15 +60,10 @@
   .pager {
     flex: 1;
   }
-}
 
-.header {
-  position: relative;
-
-  .closeBtn {
-    position: absolute;
-    top: 23px;
-    right: 23px;
+  /* 標題列收起後，題目要讓開浮在上面的關閉鍵 */
+  @media (max-height: 700px) {
+    padding-top: 48px;
   }
 }
 
@@ -76,9 +71,19 @@
   padding: 20px 24px;
   min-height: 65px;
   box-shadow: 0 1px 11px 0 rgba(0, 0, 0, 0.11);
+
+  /* 螢幕不夠高時整列收起，空間讓給題目；關閉鍵不在這裡面，收起後仍在 */
+  @media (max-height: 700px) {
+    display: none;
+  }
 }
 
 .closeBtn {
+  position: absolute;
+  top: 23px;
+  right: 23px;
+  z-index: 1;
+
   .icon {
     width: 19px;
     height: 19px;

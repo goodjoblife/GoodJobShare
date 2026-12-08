@@ -189,12 +189,10 @@ const FormBuilder = ({
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
-        <button className={styles.closeBtn} onClick={onClose}>
-          <X className={styles.icon} />
-        </button>
-        {header}
-      </div>
+      <button className={styles.closeBtn} onClick={onClose}>
+        <X className={styles.icon} />
+      </button>
+      <div className={styles.header}>{header}</div>
       <div className={styles.body}>
         <AnimatedPager className={styles.pager} page={page}>
           {questions.map(({ header, footer, ...restOptions }, i) => (
