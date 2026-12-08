@@ -57,13 +57,13 @@
     padding-right: 110px;
   }
 
+  .pager {
+    flex: 1;
+  }
+
   /* 標題列收起後，題目要讓開浮在上面的關閉鍵 */
   @media (max-height: 700px) {
     padding-top: 48px;
-  }
-
-  .pager {
-    flex: 1;
   }
 }
 
@@ -72,7 +72,7 @@
   min-height: 65px;
   box-shadow: 0 1px 11px 0 rgba(0, 0, 0, 0.11);
 
-  /* 螢幕不夠高時（如 iPhone 8）把標題的空間讓給題目，只留下關閉鍵 */
+  /* 螢幕不夠高時整列收起，空間讓給題目；關閉鍵不在這裡面，收起後仍在 */
   @media (max-height: 700px) {
     display: none;
   }
