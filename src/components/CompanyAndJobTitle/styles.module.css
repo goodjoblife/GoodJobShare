@@ -4,7 +4,8 @@
   display: flex;
   justify-content: center;
   margin: auto;
-  margin-top: 40px;
+  /* 手機版 header 固定定位，margin-top 會與 .content 的 margin 合併而消失 */
+  padding-top: 40px;
 }
 
 .leftContainer {
