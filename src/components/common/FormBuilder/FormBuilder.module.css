@@ -76,6 +76,21 @@
   padding: 20px 24px;
   min-height: 65px;
   box-shadow: 0 1px 11px 0 rgba(0, 0, 0, 0.11);
+
+  /* 螢幕不夠高時（如 iPhone 8）把標題的空間讓給題目，只留下關閉鍵 */
+  @media (max-height: 700px) {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    min-height: 43px;
+
+    > *:not(.closeBtn) {
+      display: none;
+    }
+
+    .closeBtn {
+      top: 12px;
+    }
+  }
 }
 
 .closeBtn {
