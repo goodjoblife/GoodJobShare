@@ -34,7 +34,7 @@ type Props = {
   companyName: string;
   jobTitle: string;
   sector?: string;
-  redirectLocationOnQuit: LocationDescriptor | (() => LocationDescriptor);
+  redirectLocationOnQuit: LocationDescriptor | null;
 };
 
 const SimpleTypeForm = ({
