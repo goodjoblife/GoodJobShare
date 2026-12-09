@@ -1,10 +1,12 @@
 import PropTypes from 'prop-types';
 import { head } from 'ramda';
-import React, { Fragment, useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import ReactGA from 'react-ga4';
 import { useDispatch } from 'react-redux';
+import { useHistory } from 'react-router-dom';
 
 import { createWorkExperienceWithRating } from 'actions/experiences';
+import { generateSharePolicySimpleForm } from 'common/ShareExpSection/shareLinkTo';
 import { TabType, tabTypeTranslation } from 'constants/companyJobTitle';
 import { ER0020, ERROR_CODE_MSG } from 'constants/errorCodeMsg';
 import { GA_ACTION, GA_CATEGORY } from 'constants/gaConstants';
@@ -27,7 +29,6 @@ import {
   DATA_KEY_WEEK_WORK_TIME,
   JOB_TENURE_OPTIONS,
 } from '../constants';
-import PolicySimpleTypeForm from '../PolicyForm/SimpleTypeForm';
 import {
   createCompanyQuestion,
   createCurrentlyEmployedQuestion,
@@ -118,12 +119,13 @@ const companyNameOf = ({ experience }) => experience.company.name;
 const redirectToExperience = ({ experience: { id } }) =>
   experiencePathnameOf(id);
 
-const toPolicyDraft = (result, workExperienceDraft) => ({
-  experienceId: result.experience.id,
-  companyName: companyNameOf(result),
-  jobTitle: workExperienceDraft[DATA_KEY_JOB_TITLE],
-  sector: workExperienceDraft[DATA_KEY_SECTOR],
-});
+const policySimpleFormOf = (result, workExperienceDraft) =>
+  generateSharePolicySimpleForm({
+    companyName: companyNameOf(result),
+    jobTitle: workExperienceDraft[DATA_KEY_JOB_TITLE],
+    sector: workExperienceDraft[DATA_KEY_SECTOR],
+    quitPathname: experiencePathnameOf(result.experience.id),
+  });
 
 const WorkExperiencesTypeForm = ({
   open,
@@ -209,36 +211,21 @@ WorkExperiencesTypeForm.propTypes = {
 };
 
 const TypeForm = ({ open, onClose, hideProgressBar = false }) => {
-  const [policyDraft, setPolicyDraft] = useState(null);
+  const history = useHistory();
   const onContinueToPolicyForm = useCallback(
     (result, workExperienceDraft) =>
-      setPolicyDraft(toPolicyDraft(result, workExperienceDraft)),
-    [],
-  );
-  const closePolicyForm = useCallback(() => setPolicyDraft(null), []);
-  const policyFormQuitPathname = useCallback(
-    () => experiencePathnameOf(policyDraft.experienceId),
-    [policyDraft],
+      history.push(policySimpleFormOf(result, workExperienceDraft)),
+    [history],
   );
 
   return (
-    <Fragment>
-      <WorkExperiencesTypeForm
-        open={open}
-        onClose={onClose}
-        hideProgressBar={hideProgressBar}
-        successDescription="再回答幾個問題，加碼解鎖 14 天。"
-        onSuccessContinue={onContinueToPolicyForm}
-      />
-      <PolicySimpleTypeForm
-        open={policyDraft !== null}
-        onClose={closePolicyForm}
-        companyName={policyDraft?.companyName || ''}
-        jobTitle={policyDraft?.jobTitle || ''}
-        sector={policyDraft?.sector || ''}
-        redirectLocationOnQuit={policyFormQuitPathname}
-      />
-    </Fragment>
+    <WorkExperiencesTypeForm
+      open={open}
+      onClose={onClose}
+      hideProgressBar={hideProgressBar}
+      successDescription="再回答幾個問題，加碼解鎖 14 天。"
+      onSuccessContinue={onContinueToPolicyForm}
+    />
   );
 };
 

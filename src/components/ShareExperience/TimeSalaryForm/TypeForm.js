@@ -1,9 +1,11 @@
 import PropTypes from 'prop-types';
-import React, { Fragment, useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import ReactGA from 'react-ga4';
 import { useDispatch } from 'react-redux';
+import { useHistory } from 'react-router-dom';
 
 import { createSalaryWorkTime } from 'actions/salaryWorkTime';
+import { generateSharePolicySimpleForm } from 'common/ShareExpSection/shareLinkTo';
 import {
   generateTabURL,
   PageType,
@@ -36,7 +38,6 @@ import {
   DATA_KEY_SECTOR,
   DATA_KEY_WEEK_WORK_TIME,
 } from '../constants';
-import PolicySimpleTypeForm from '../PolicyForm/SimpleTypeForm';
 import {
   createCompanyQuestion,
   createCompensatoryDayOffQuestion,
@@ -128,11 +129,13 @@ const companyNameOf = ({ working }) => working.company.name;
 const redirectToSalaryTab = result =>
   salaryTabPathnameOf(companyNameOf(result));
 
-const toPolicyDraft = (result, salaryDraft) => ({
-  companyName: companyNameOf(result),
-  jobTitle: salaryDraft[DATA_KEY_JOB_TITLE],
-  sector: salaryDraft[DATA_KEY_SECTOR],
-});
+const policySimpleFormOf = (result, salaryDraft) =>
+  generateSharePolicySimpleForm({
+    companyName: companyNameOf(result),
+    jobTitle: salaryDraft[DATA_KEY_JOB_TITLE],
+    sector: salaryDraft[DATA_KEY_SECTOR],
+    quitPathname: salaryTabPathnameOf(companyNameOf(result)),
+  });
 
 const SalaryTypeForm = ({
   open,
@@ -236,35 +239,21 @@ SalaryTypeForm.propTypes = {
 };
 
 const TypeForm = ({ open, onClose, hideProgressBar = false }) => {
-  const [policyDraft, setPolicyDraft] = useState(null);
+  const history = useHistory();
   const onContinueToPolicyForm = useCallback(
-    (result, salaryDraft) => setPolicyDraft(toPolicyDraft(result, salaryDraft)),
-    [],
-  );
-  const closePolicyForm = useCallback(() => setPolicyDraft(null), []);
-  const policyFormQuitPathname = useCallback(
-    () => salaryTabPathnameOf(policyDraft.companyName),
-    [policyDraft],
+    (result, salaryDraft) =>
+      history.push(policySimpleFormOf(result, salaryDraft)),
+    [history],
   );
 
   return (
-    <Fragment>
-      <SalaryTypeForm
-        open={open}
-        onClose={onClose}
-        hideProgressBar={hideProgressBar}
-        successDescription="再回答幾個問題，加碼解鎖 14 天。"
-        onSuccessContinue={onContinueToPolicyForm}
-      />
-      <PolicySimpleTypeForm
-        open={policyDraft !== null}
-        onClose={closePolicyForm}
-        companyName={policyDraft?.companyName || ''}
-        jobTitle={policyDraft?.jobTitle || ''}
-        sector={policyDraft?.sector || ''}
-        redirectLocationOnQuit={policyFormQuitPathname}
-      />
-    </Fragment>
+    <SalaryTypeForm
+      open={open}
+      onClose={onClose}
+      hideProgressBar={hideProgressBar}
+      successDescription="再回答幾個問題，加碼解鎖 14 天。"
+      onSuccessContinue={onContinueToPolicyForm}
+    />
   );
 };
 
