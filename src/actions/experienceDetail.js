@@ -1,4 +1,4 @@
-import { postExperienceReply as createExperienceReplyApi } from 'apis/experiencesApi';
+import createExperienceReplyApi from 'apis/createExperienceReply';
 import { tokenSelector } from 'selectors/authSelector';
 
 export const createReply = (experienceId, comment) => (dispatch, getState) => {
@@ -6,8 +6,8 @@ export const createReply = (experienceId, comment) => (dispatch, getState) => {
   const token = tokenSelector(state);
 
   return createExperienceReplyApi({
-    id: experienceId,
-    comment,
+    experienceId,
+    content: comment,
     token,
   });
 };
