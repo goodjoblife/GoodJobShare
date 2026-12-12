@@ -9,6 +9,8 @@ export const GA_CATEGORY = {
   SHARE_TIME_SALARY_TYPE_FORM_HIDE_PROGRESS_BAR:
     'share_time_salary_type_form_hide_progress_bar',
   SHARE_WORK: 'share_work',
+  SHARE_POLICY_TYPE_FORM: 'share_policy_type_form',
+  SHARE_POLICY_SIMPLE_TYPE_FORM: 'share_policy_simple_type_form',
   FORM_TIME: 'form_time',
   SEARCH_EXPERIENCE: 'search_experience',
   LOGIN: 'login',
