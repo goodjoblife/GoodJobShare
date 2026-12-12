@@ -14,6 +14,7 @@ import {
 import LeavePolicySection, {
   FilterOption,
 } from 'components/CompanyAndJobTitle/LeavePolicySection';
+import LeavePolicyHelmet from 'components/CompanyAndJobTitle/LeavePolicySection/Helmet';
 import { toLeaveSection } from 'components/CompanyAndJobTitle/policyReviewStatistics';
 import remoteWorkIcon from 'components/CompanyAndJobTitle/remoteWorkIcon.svg';
 import { PAGE_SIZE, PageType, TabType } from 'constants/companyJobTitle';
@@ -63,6 +64,12 @@ const CompanyFamilyChildcareRemoteWorkProvider: React.FC &
       pageName={companyName}
       tabType={TabType.FAMILY_CHILDCARE}
     >
+      <LeavePolicyHelmet
+        companyName={companyName}
+        policy={Policy.REMOTE_WORK}
+        page={page}
+        section={section}
+      />
       <LeavePolicySection
         title="遠端工作制度"
         icon={remoteWorkIcon}

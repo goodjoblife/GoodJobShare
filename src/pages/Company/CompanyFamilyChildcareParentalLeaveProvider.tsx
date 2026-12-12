@@ -11,6 +11,7 @@ import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJ
 import LeavePolicySection, {
   FilterOption,
 } from 'components/CompanyAndJobTitle/LeavePolicySection';
+import LeavePolicyHelmet from 'components/CompanyAndJobTitle/LeavePolicySection/Helmet';
 import parentalLeaveIcon from 'components/CompanyAndJobTitle/parentalLeaveIcon.svg';
 import { toLeaveSection } from 'components/CompanyAndJobTitle/policyReviewStatistics';
 import { LeaveBulletByLabel } from 'components/CompanyAndJobTitle/policyTypes';
@@ -74,6 +75,12 @@ const CompanyFamilyChildcareParentalLeaveProvider: React.FC &
       pageName={companyName}
       tabType={TabType.FAMILY_CHILDCARE}
     >
+      <LeavePolicyHelmet
+        companyName={companyName}
+        policy={Policy.PARENTAL_LEAVE}
+        page={page}
+        section={section}
+      />
       <LeavePolicySection
         title="育嬰假(育嬰留職停薪)"
         icon={parentalLeaveIcon}

@@ -12,6 +12,7 @@ import flexibleHoursIcon from 'components/CompanyAndJobTitle/flexibleHoursIcon.s
 import LeavePolicySection, {
   FilterOption,
 } from 'components/CompanyAndJobTitle/LeavePolicySection';
+import LeavePolicyHelmet from 'components/CompanyAndJobTitle/LeavePolicySection/Helmet';
 import { toLeaveSection } from 'components/CompanyAndJobTitle/policyReviewStatistics';
 import { PAGE_SIZE, PageType, TabType } from 'constants/companyJobTitle';
 import { Policy } from 'constants/policy';
@@ -63,6 +64,12 @@ const CompanyFamilyChildcareFlexibleHoursProvider: React.FC &
       pageName={companyName}
       tabType={TabType.FAMILY_CHILDCARE}
     >
+      <LeavePolicyHelmet
+        companyName={companyName}
+        policy={Policy.FLEXIBLE_WORKING_HOUR}
+        page={page}
+        section={section}
+      />
       <LeavePolicySection
         title="彈性上下班時間制度"
         icon={flexibleHoursIcon}
