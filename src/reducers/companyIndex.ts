@@ -8,6 +8,7 @@ import {
   SET_OVERVIEW,
   SET_OVERVIEW_STATISTICS,
   SET_POLICY_REVIEW_STATISTICS,
+  SET_POLICY_REVIEWS,
   SET_RATING_STATISTICS,
   SET_SALARY_WORK_TIME,
   SET_SALARY_WORK_TIME_STATISTICS,
@@ -26,6 +27,7 @@ import {
 } from 'apis/overview';
 import { CompanyInIndex } from 'apis/queryCompanies';
 import { CompanyIsSubscribed } from 'apis/queryCompanyIsSubscribed';
+import { Policy, PolicyReview } from 'apis/queryCompanyPolicyReviews';
 import { PolicyReviewStatistics } from 'apis/queryCompanyPolicyReviewStatistics';
 import { RatingStatistics } from 'apis/queryCompanyRatingStatistics';
 import { TopNJobTitles } from 'apis/queryCompanyTopNJobTitles';
@@ -120,6 +122,16 @@ export type CompanyAspectExperienceResult = {
   workExperiencesCount: number;
 };
 
+export type CompanyPolicyReviewsResult = {
+  name: string;
+  policy: Policy;
+  hasPolicyKey: string;
+  start: number;
+  limit: number;
+  policyReviews: PolicyReview[];
+  count: number;
+};
+
 type State = {
   indexesByPage: Record<number, FetchBox<CompanyInIndex[]>>;
   indexCountBox: FetchBox<number>;
@@ -157,6 +169,10 @@ type State = {
     string,
     FetchBox<PolicyReviewStatistics[] | null>
   >;
+  policyReviewsByName: Record<
+    string,
+    FetchBox<CompanyPolicyReviewsResult | null>
+  >;
 };
 
 const preloadedState: State = {
@@ -179,6 +195,7 @@ const preloadedState: State = {
   topNJobTitlesByName: {},
   esgSalaryData: {},
   policyReviewStatisticsByName: {},
+  policyReviewsByName: {},
 };
 
 const reducer = createReducer(preloadedState, {
@@ -227,6 +244,24 @@ const reducer = createReducer(preloadedState, {
       ...state,
       policyReviewStatisticsByName: {
         ...state.policyReviewStatisticsByName,
+        [companyName]: box,
+      },
+    };
+  },
+  [SET_POLICY_REVIEWS]: (
+    state,
+    {
+      companyName,
+      box,
+    }: {
+      companyName: string;
+      box: FetchBox<CompanyPolicyReviewsResult | null>;
+    },
+  ) => {
+    return {
+      ...state,
+      policyReviewsByName: {
+        ...state.policyReviewsByName,
         [companyName]: box,
       },
     };

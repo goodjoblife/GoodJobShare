@@ -1,19 +1,34 @@
 import { applyMiddleware, combineReducers, createStore } from 'redux';
 import thunk from 'redux-thunk';
 
+import queryCompanyPolicyReviewsApi, {
+  HasPolicy,
+  Policy,
+} from 'apis/queryCompanyPolicyReviews';
 import queryCompanyPolicyReviewStatisticsApi, {
   PolicyReviewStatistics,
 } from 'apis/queryCompanyPolicyReviewStatistics';
-import companyIndex from 'reducers/companyIndex';
-import { companyPolicyReviewStatisticsBoxSelectorByName } from 'selectors/companyAndJobTitle';
+import companyIndex, {
+  CompanyPolicyReviewsResult,
+} from 'reducers/companyIndex';
+import {
+  companyPolicyReviewsBoxSelectorByName,
+  companyPolicyReviewStatisticsBoxSelectorByName,
+} from 'selectors/companyAndJobTitle';
 import FetchBox, { getFetched, isError, isFetched } from 'utils/fetchBox';
 
 import {
+  queryCompanyPolicyReviews,
   queryCompanyPolicyReviewStatistics,
   SET_POLICY_REVIEW_STATISTICS,
 } from './company';
 
+jest.mock('apis/queryCompanyPolicyReviews');
 jest.mock('apis/queryCompanyPolicyReviewStatistics');
+
+const mockQueryPolicyReviews = queryCompanyPolicyReviewsApi as jest.MockedFunction<
+  typeof queryCompanyPolicyReviewsApi
+>;
 
 const mockQuery = queryCompanyPolicyReviewStatisticsApi as jest.MockedFunction<
   typeof queryCompanyPolicyReviewStatisticsApi
@@ -103,6 +118,110 @@ describe('queryCompanyPolicyReviewStatistics', () => {
       await query({ force: true });
 
       expect(isError(select())).toBe(true);
+    });
+  });
+});
+
+describe('queryCompanyPolicyReviews', () => {
+  beforeEach(() => {
+    mockQueryPolicyReviews.mockReset();
+  });
+
+  const setupPolicyReviews = (): {
+    select: () => FetchBox<CompanyPolicyReviewsResult | null>;
+    query: (params: {
+      policy: Policy;
+      hasPolicy: HasPolicy[];
+      start: number;
+      limit: number;
+    }) => Promise<unknown>;
+  } => {
+    const reducer = combineReducers({ companyIndex });
+    const store = createStore(reducer, applyMiddleware(thunk));
+    const select = (): FetchBox<CompanyPolicyReviewsResult | null> =>
+      companyPolicyReviewsBoxSelectorByName(COMPANY_NAME)(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        store.getState() as any,
+      );
+    const query = (params: {
+      policy: Policy;
+      hasPolicy: HasPolicy[];
+      start: number;
+      limit: number;
+    }): Promise<unknown> =>
+      (store.dispatch(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        queryCompanyPolicyReviews({
+          companyName: COMPANY_NAME,
+          ...params,
+        }) as any,
+      ) as unknown) as Promise<unknown>;
+    return { select, query };
+  };
+
+  it('fetches and caches policy reviews, skipping duplicate requests with identical params', async () => {
+    mockQueryPolicyReviews.mockResolvedValue({
+      name: COMPANY_NAME,
+      policyReviewsResult: {
+        count: 1,
+        policyReviews: [
+          {
+            id: 'r1',
+            jobTitle: 'Engineer',
+            sector: null,
+            hasPolicy: 'yes',
+            compliance: 'yes',
+            remoteWorkPolicy: null,
+            review: 'good',
+            createdAt: '2026-01-01T00:00:00.000Z',
+          },
+        ],
+      },
+    });
+    const { select, query } = setupPolicyReviews();
+
+    await query({
+      policy: 'PARENTAL_LEAVE',
+      hasPolicy: ['yes', 'no', 'unknown'],
+      start: 0,
+      limit: 10,
+    });
+
+    expect(mockQueryPolicyReviews).toHaveBeenCalledTimes(1);
+    expect(mockQueryPolicyReviews).toHaveBeenCalledWith({
+      companyName: COMPANY_NAME,
+      policy: 'PARENTAL_LEAVE',
+      hasPolicy: null,
+      start: 0,
+      limit: 10,
+    });
+    const box = select();
+    expect(isFetched(box) && box.data && box.data.count).toBe(1);
+
+    await query({
+      policy: 'PARENTAL_LEAVE',
+      hasPolicy: ['yes', 'no', 'unknown'],
+      start: 0,
+      limit: 10,
+    });
+    expect(mockQueryPolicyReviews).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns empty result without calling API when hasPolicy is empty', async () => {
+    const { select, query } = setupPolicyReviews();
+
+    await query({
+      policy: 'PARENTAL_LEAVE',
+      hasPolicy: [],
+      start: 0,
+      limit: 10,
+    });
+
+    expect(mockQueryPolicyReviews).not.toHaveBeenCalled();
+    const box = select();
+    expect(isFetched(box) && box.data).toMatchObject({
+      policyReviews: [],
+      count: 0,
     });
   });
 });

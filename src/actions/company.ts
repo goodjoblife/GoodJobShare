@@ -11,6 +11,10 @@ import queryCompanyIsSubscribedApi, {
 } from 'apis/queryCompanyIsSubscribed';
 import queryCompanyOverviewApi from 'apis/queryCompanyOverview';
 import queryCompanyOverviewStatisticsApi from 'apis/queryCompanyOverviewStatistics';
+import queryCompanyPolicyReviewsApi, {
+  HasPolicy,
+  Policy,
+} from 'apis/queryCompanyPolicyReviews';
 import queryCompanyPolicyReviewStatisticsApi, {
   PolicyReviewStatistics,
 } from 'apis/queryCompanyPolicyReviewStatistics';
@@ -43,6 +47,7 @@ import {
   CompanyInterviewExperienceResult,
   CompanyOverview,
   CompanyOverviewStatistics,
+  CompanyPolicyReviewsResult,
   CompanySalaryWorkTimeResult,
   CompanyWorkExperienceResult,
 } from 'reducers/companyIndex';
@@ -54,6 +59,7 @@ import {
   companyIsSubscribedBoxSelectorByName,
   companyOverviewBoxSelectorByName,
   companyOverviewStatisticsBoxSelectorByName,
+  companyPolicyReviewsBoxSelectorByName,
   companyPolicyReviewStatisticsBoxSelectorByName,
   companyRatingStatisticsBoxSelectorByName,
   companySalaryWorkTimeBoxSelectorByName,
@@ -63,6 +69,7 @@ import {
   companyWorkExperiencesAspectStatisticsBoxSelectorByName,
   companyWorkExperiencesBoxSelectorByName,
 } from 'selectors/companyAndJobTitle';
+import { HAS_POLICY_VALUES } from 'selectors/policyFilter';
 import { isGraphqlError } from 'utils/errors';
 import { EsgYearStatistics, toEsgYearStatisticsList } from 'utils/esgYearUtils';
 import FetchBox, {
@@ -93,6 +100,7 @@ export const SET_COMPANY_TOP_N_JOB_TITLES =
   '@@COMPANY/SET_COMPANY_TOP_N_JOB_TITLES';
 export const SET_COMPANY_ESG_SALARY_DATA =
   '@@COMPANY/SET_COMPANY_ESG_SALARY_DATA';
+export const SET_POLICY_REVIEWS = '@@COMPANY/SET_POLICY_REVIEWS';
 export const SET_IS_SUBSCRIBED = '@@COMPANY/SET_IS_SUBSCRIBED';
 export const SET_POLICY_REVIEW_STATISTICS =
   '@@COMPANY/SET_POLICY_REVIEW_STATISTICS';
@@ -211,6 +219,109 @@ export const queryCompanyPolicyReviewStatistics = (
     dispatch(setPolicyReviewStatistics(companyName, getFetched(data)));
   } catch (error) {
     dispatch(setPolicyReviewStatistics(companyName, getError(error)));
+  }
+};
+
+// 後端擋掉空陣列，所以只有真的篩掉某些答案時才帶這個變數
+const toHasPolicyVariable = (
+  selectedHasPolicy: HasPolicy[],
+): HasPolicy[] | null =>
+  selectedHasPolicy.length === HAS_POLICY_VALUES.length
+    ? null
+    : selectedHasPolicy;
+
+const setPolicyReviews = (
+  companyName: string,
+  box: FetchBox<CompanyPolicyReviewsResult | null>,
+): AnyAction => ({
+  type: SET_POLICY_REVIEWS,
+  companyName,
+  box,
+});
+
+export const queryCompanyPolicyReviews = ({
+  companyName,
+  policy,
+  hasPolicy,
+  start,
+  limit,
+}: {
+  companyName: string;
+  policy: Policy;
+  hasPolicy: HasPolicy[];
+  start: number;
+  limit: number;
+}): Thunk => async (dispatch, getState): Promise<unknown> => {
+  const hasPolicyKey = hasPolicy.join(',');
+  if (hasPolicy.length === 0) {
+    dispatch(
+      setPolicyReviews(
+        companyName,
+        getFetched({
+          name: companyName,
+          policy,
+          hasPolicyKey,
+          start,
+          limit,
+          policyReviews: [],
+          count: 0,
+        }),
+      ),
+    );
+    return;
+  }
+
+  const box = companyPolicyReviewsBoxSelectorByName(companyName)(getState());
+  if (
+    isFetching(box) ||
+    (isFetched(box) &&
+      box.data &&
+      box.data.name === companyName &&
+      box.data.policy === policy &&
+      box.data.hasPolicyKey === hasPolicyKey &&
+      box.data.start === start &&
+      box.data.limit === limit)
+  ) {
+    return;
+  }
+
+  dispatch(
+    setPolicyReviews(
+      companyName,
+      toFetching(box.data && box.data.policy === policy ? box : undefined),
+    ),
+  );
+
+  try {
+    const company = await queryCompanyPolicyReviewsApi({
+      companyName,
+      policy,
+      hasPolicy: toHasPolicyVariable(hasPolicy),
+      start,
+      limit,
+    });
+
+    if (company == null) {
+      return dispatch(setPolicyReviews(companyName, getFetched(null)));
+    }
+
+    const result = company.policyReviewsResult;
+    dispatch(
+      setPolicyReviews(
+        companyName,
+        getFetched({
+          name: companyName,
+          policy,
+          hasPolicyKey,
+          start,
+          limit,
+          policyReviews: result.policyReviews,
+          count: result.count,
+        }),
+      ),
+    );
+  } catch (error) {
+    dispatch(setPolicyReviews(companyName, getError(error)));
   }
 };
 
