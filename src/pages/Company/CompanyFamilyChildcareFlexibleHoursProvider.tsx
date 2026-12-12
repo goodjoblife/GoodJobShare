@@ -1,11 +1,7 @@
 import React, { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 
-import {
-  queryCompanyPolicyReviewStatistics,
-  queryRatingStatistics,
-} from 'actions/company';
-import { paramsSelector } from 'common/routing/selectors';
+import { queryRatingStatistics } from 'actions/company';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import { FLEXIBLE_HOURS_AVAILABILITY_BULLET_BY_LABEL } from 'components/CompanyAndJobTitle/constants';
 import flexibleHoursIcon from 'components/CompanyAndJobTitle/flexibleHoursIcon.svg';
@@ -18,10 +14,10 @@ import { Policy } from 'constants/policy';
 import { usePage } from 'hooks/routing/page';
 import { ServerSideRender } from 'types/serverSideRender';
 
-import useCompanyNameParam, {
-  companyNameSelector,
-} from './useCompanyNameParam';
-import useCompanyPolicyReviewsBox from './useCompanyPolicyReviewsBox';
+import useCompanyNameParam from './useCompanyNameParam';
+import useCompanyPolicyReviewsBox, {
+  createLeavePolicyFetchData,
+} from './useCompanyPolicyReviewsBox';
 import useCompanyPolicyReviewStatistics from './useCompanyPolicyReviewStatistics';
 import useHasPolicyFilter from './useHasPolicyFilter';
 
@@ -81,16 +77,8 @@ const CompanyFamilyChildcareFlexibleHoursProvider: React.FC &
   );
 };
 
-CompanyFamilyChildcareFlexibleHoursProvider.fetchData = async ({
-  store: { dispatch },
-  ...props
-}): Promise<unknown> => {
-  const params = paramsSelector<Params>(props);
-  const companyName = companyNameSelector(params);
-  return Promise.all([
-    dispatch(queryRatingStatistics(companyName)),
-    dispatch(queryCompanyPolicyReviewStatistics(companyName)),
-  ]);
-};
+CompanyFamilyChildcareFlexibleHoursProvider.fetchData = createLeavePolicyFetchData(
+  'FLEXIBLE_WORKING_HOUR',
+);
 
 export default CompanyFamilyChildcareFlexibleHoursProvider;

@@ -12,6 +12,7 @@ import {
   CompanyInterviewExperienceResult,
   CompanyOverview,
   CompanyOverviewStatistics,
+  CompanyPolicyReviewsResult,
   CompanySalaryWorkTimeResult,
   CompanyWorkExperienceResult,
 } from 'reducers/companyIndex';
@@ -45,6 +46,11 @@ export const companyPolicyReviewStatisticsBoxSelectorByName = (
 ) => (state: RootState): FetchBox<PolicyReviewStatistics[] | null> =>
   state.companyIndex.policyReviewStatisticsByName[companyName] ||
   getUnfetched();
+
+export const companyPolicyReviewsBoxSelectorByName = (companyName: string) => (
+  state: RootState,
+): FetchBox<CompanyPolicyReviewsResult | null> =>
+  state.companyIndex.policyReviewsByName[companyName] || getUnfetched();
 
 export const companyOverviewBoxSelectorByName = (companyName: string) => (
   state: RootState,
