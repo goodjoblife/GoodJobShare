@@ -1,7 +1,6 @@
 @value below-mobile from "../common/variables.module.css";
 
 .abstractView {
-  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
