@@ -8,6 +8,7 @@ import {
   SET_OVERVIEW,
   SET_OVERVIEW_STATISTICS,
   SET_POLICY_REVIEW_STATISTICS,
+  SET_POLICY_REVIEWS,
   SET_RATING_STATISTICS,
   SET_SALARY_WORK_TIME,
   SET_SALARY_WORK_TIME_STATISTICS,
@@ -26,6 +27,11 @@ import {
 } from 'apis/overview';
 import { CompanyInIndex } from 'apis/queryCompanies';
 import { CompanyIsSubscribed } from 'apis/queryCompanyIsSubscribed';
+import {
+  HasPolicy,
+  Policy,
+  PolicyReview,
+} from 'apis/queryCompanyPolicyReviews';
 import { PolicyReviewStatistics } from 'apis/queryCompanyPolicyReviewStatistics';
 import { RatingStatistics } from 'apis/queryCompanyRatingStatistics';
 import { TopNJobTitles } from 'apis/queryCompanyTopNJobTitles';
@@ -120,6 +126,23 @@ export type CompanyAspectExperienceResult = {
   workExperiencesCount: number;
 };
 
+export type CompanyPolicyReviewsParams = {
+  policy: Policy;
+  hasPolicy: HasPolicy[];
+  start: number;
+  limit: number;
+};
+
+export type CompanyPolicyReviewsResult = {
+  policyReviews: PolicyReview[];
+  count: number;
+};
+
+export type CompanyPolicyReviewsState = {
+  params: CompanyPolicyReviewsParams;
+  box: FetchBox<CompanyPolicyReviewsResult | null>;
+};
+
 type State = {
   indexesByPage: Record<number, FetchBox<CompanyInIndex[]>>;
   indexCountBox: FetchBox<number>;
@@ -157,6 +180,7 @@ type State = {
     string,
     FetchBox<PolicyReviewStatistics[] | null>
   >;
+  policyReviewsByName: Record<string, CompanyPolicyReviewsState>;
 };
 
 const preloadedState: State = {
@@ -179,6 +203,7 @@ const preloadedState: State = {
   topNJobTitlesByName: {},
   esgSalaryData: {},
   policyReviewStatisticsByName: {},
+  policyReviewsByName: {},
 };
 
 const reducer = createReducer(preloadedState, {
@@ -228,6 +253,24 @@ const reducer = createReducer(preloadedState, {
       policyReviewStatisticsByName: {
         ...state.policyReviewStatisticsByName,
         [companyName]: box,
+      },
+    };
+  },
+  [SET_POLICY_REVIEWS]: (
+    state,
+    {
+      companyName,
+      policyReviewsState,
+    }: {
+      companyName: string;
+      policyReviewsState: CompanyPolicyReviewsState;
+    },
+  ) => {
+    return {
+      ...state,
+      policyReviewsByName: {
+        ...state.policyReviewsByName,
+        [companyName]: policyReviewsState,
       },
     };
   },

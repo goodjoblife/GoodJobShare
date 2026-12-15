@@ -1,19 +1,36 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 
-import queryCompanyPolicyReviews, {
+import {
+  queryCompanyPolicyReviews,
+  queryCompanyPolicyReviewStatistics,
+  queryRatingStatistics,
+} from 'actions/company';
+import {
   HasPolicy,
   Policy,
   PolicyReview,
   RemoteWorkPolicy,
 } from 'apis/queryCompanyPolicyReviews';
+import { paramsSelector, querySelector } from 'common/routing/selectors';
 import { LeavePolicyRecord } from 'components/CompanyAndJobTitle/LeavePolicySection';
-import { HAS_POLICY_VALUES } from 'selectors/policyFilter';
+import { PAGE_SIZE } from 'constants/companyJobTitle';
+import { CompanyPolicyReviewsResult } from 'reducers/companyIndex';
+import { companyPolicyReviewsStateSelectorByName } from 'selectors/companyAndJobTitle';
+import { hasPolicyFromQuerySelector } from 'selectors/policyFilter';
+import { pageFromQuerySelector } from 'selectors/routing';
+import { ServerSideRender } from 'types/serverSideRender';
 import FetchBox, {
   getError,
   getFetched,
   getUnfetched,
+  isError,
+  isFetched,
+  isFetching,
   toFetching,
 } from 'utils/fetchBox';
+
+import { companyNameSelector } from './useCompanyNameParam';
 
 const HAS_POLICY_LABELS: Record<HasPolicy, string> = {
   yes: '是',
@@ -37,6 +54,7 @@ const REMOTE_WORK_LABELS: Record<RemoteWorkPolicy, string> = {
 
 const toDate = (value: string): string =>
   new Intl.DateTimeFormat('zh-TW', {
+    timeZone: 'Asia/Taipei',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -58,20 +76,45 @@ const toRecord = (review: PolicyReview): LeavePolicyRecord => ({
   sharedAt: toDate(review.createdAt),
 });
 
-// 後端擋掉空陣列，所以只有真的篩掉某些答案時才帶這個變數
-const toHasPolicyVariable = (
-  selectedHasPolicy: HasPolicy[],
-): HasPolicy[] | null =>
-  selectedHasPolicy.length === HAS_POLICY_VALUES.length
-    ? null
-    : selectedHasPolicy;
-
 export type PolicyReviewsResult = {
   records: LeavePolicyRecord[];
   totalCount: number;
 };
 
 const EMPTY_RESULT: PolicyReviewsResult = { records: [], totalCount: 0 };
+
+const toPolicyReviewsResult = (
+  data: CompanyPolicyReviewsResult,
+): PolicyReviewsResult => ({
+  records: data.policyReviews.map(toRecord),
+  totalCount: data.count,
+});
+
+export const createLeavePolicyFetchData = (
+  policy: Policy,
+): ServerSideRender<{ companyName: string }>['fetchData'] => ({
+  store: { dispatch },
+  ...props
+}): Promise<unknown> => {
+  const params = paramsSelector<{ companyName: string }>(props);
+  const companyName = companyNameSelector(params);
+  const query = querySelector(props);
+  const hasPolicy = hasPolicyFromQuerySelector(query);
+  const page = pageFromQuerySelector(query) as number;
+  return Promise.all([
+    dispatch(queryRatingStatistics(companyName)),
+    dispatch(queryCompanyPolicyReviewStatistics(companyName)),
+    dispatch(
+      queryCompanyPolicyReviews({
+        companyName,
+        policy,
+        hasPolicy,
+        start: (page - 1) * PAGE_SIZE,
+        limit: PAGE_SIZE,
+      }),
+    ),
+  ]);
+};
 
 const useCompanyPolicyReviewsBox = ({
   companyName,
@@ -86,48 +129,44 @@ const useCompanyPolicyReviewsBox = ({
   start: number;
   limit: number;
 }): FetchBox<PolicyReviewsResult> => {
-  const [box, setBox] = useState<FetchBox<PolicyReviewsResult>>(getUnfetched());
-
-  const isEmptySelection = hasPolicy.length === 0;
+  const dispatch = useDispatch();
 
   useEffect(() => {
-    if (isEmptySelection) {
-      setBox(getFetched(EMPTY_RESULT));
-      return;
+    dispatch(
+      queryCompanyPolicyReviews({
+        companyName,
+        policy,
+        hasPolicy,
+        start,
+        limit,
+      }),
+    );
+  }, [dispatch, companyName, policy, hasPolicy, start, limit]);
+
+  const current = useSelector(
+    companyPolicyReviewsStateSelectorByName(companyName),
+  );
+
+  return useMemo((): FetchBox<PolicyReviewsResult> => {
+    if (!current || current.params.policy !== policy) {
+      return getUnfetched();
     }
-    setBox(prev => toFetching(prev));
-
-    let isActive = true;
-    queryCompanyPolicyReviews({
-      companyName,
-      policy,
-      hasPolicy: toHasPolicyVariable(hasPolicy),
-      start,
-      limit,
-    })
-      .then(company => {
-        if (!isActive) return;
-        const result = company ? company.policyReviewsResult : undefined;
-        setBox(
-          getFetched(
-            result
-              ? {
-                  records: result.policyReviews.map(toRecord),
-                  totalCount: result.count,
-                }
-              : EMPTY_RESULT,
-          ),
-        );
-      })
-      .catch(error => {
-        if (isActive) setBox(getError(error));
-      });
-    return (): void => {
-      isActive = false;
-    };
-  }, [companyName, policy, hasPolicy, isEmptySelection, start, limit]);
-
-  return box;
+    const { box } = current;
+    if (isFetching(box)) {
+      return toFetching(
+        box.data ? getFetched(toPolicyReviewsResult(box.data)) : undefined,
+      );
+    }
+    if (isError(box)) {
+      return getError(box.error);
+    }
+    if (isFetched(box)) {
+      return getFetched(
+        box.data ? toPolicyReviewsResult(box.data) : EMPTY_RESULT,
+      );
+    }
+    return getUnfetched();
+  }, [current, policy]);
 };
 
 export default useCompanyPolicyReviewsBox;

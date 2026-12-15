@@ -1,12 +1,8 @@
 import React, { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 
-import {
-  queryCompanyPolicyReviewStatistics,
-  queryRatingStatistics,
-} from 'actions/company';
+import { queryRatingStatistics } from 'actions/company';
 import Glike from 'common/icons/Glike';
-import { paramsSelector } from 'common/routing/selectors';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import familyCareLeaveIcon from 'components/CompanyAndJobTitle/familyCareLeaveIcon.svg';
 import LeavePolicySection, {
@@ -19,10 +15,10 @@ import { Policy } from 'constants/policy';
 import { usePage } from 'hooks/routing/page';
 import { ServerSideRender } from 'types/serverSideRender';
 
-import useCompanyNameParam, {
-  companyNameSelector,
-} from './useCompanyNameParam';
-import useCompanyPolicyReviewsBox from './useCompanyPolicyReviewsBox';
+import useCompanyNameParam from './useCompanyNameParam';
+import useCompanyPolicyReviewsBox, {
+  createLeavePolicyFetchData,
+} from './useCompanyPolicyReviewsBox';
 import useCompanyPolicyReviewStatistics from './useCompanyPolicyReviewStatistics';
 import useHasPolicyFilter from './useHasPolicyFilter';
 
@@ -98,16 +94,8 @@ const CompanyFamilyChildcareFamilyCareLeaveProvider: React.FC &
   );
 };
 
-CompanyFamilyChildcareFamilyCareLeaveProvider.fetchData = async ({
-  store: { dispatch },
-  ...props
-}): Promise<unknown> => {
-  const params = paramsSelector<Params>(props);
-  const companyName = companyNameSelector(params);
-  return Promise.all([
-    dispatch(queryRatingStatistics(companyName)),
-    dispatch(queryCompanyPolicyReviewStatistics(companyName)),
-  ]);
-};
+CompanyFamilyChildcareFamilyCareLeaveProvider.fetchData = createLeavePolicyFetchData(
+  'FAMILY_CARE_LEAVE',
+);
 
 export default CompanyFamilyChildcareFamilyCareLeaveProvider;
