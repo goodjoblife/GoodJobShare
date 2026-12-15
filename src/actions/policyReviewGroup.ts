@@ -1,5 +1,6 @@
 import createPolicyReviewGroupApi, {
   CreatePolicyReviewGroupResult,
+  PolicyReviewExtraInput,
   PolicyReviewInput,
 } from 'apis/createPolicyReviewGroup';
 import { AppThunk } from 'reducers';
@@ -13,11 +14,13 @@ export const createPolicyReviewGroup = ({
   jobTitle,
   sector,
   policyReviews,
+  extra,
 }: {
   company: { query: string };
   jobTitle: string;
   sector?: string;
   policyReviews: PolicyReviewInput[];
+  extra?: PolicyReviewExtraInput;
 }): AppThunk<Promise<CreatePolicyReviewGroupResult>> => async (
   dispatch,
   getState,
@@ -29,6 +32,7 @@ export const createPolicyReviewGroup = ({
     jobTitle,
     sector,
     policyReviews,
+    extra,
     token,
   });
 
