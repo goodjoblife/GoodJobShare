@@ -27,7 +27,11 @@ import {
 } from 'apis/overview';
 import { CompanyInIndex } from 'apis/queryCompanies';
 import { CompanyIsSubscribed } from 'apis/queryCompanyIsSubscribed';
-import { Policy, PolicyReview } from 'apis/queryCompanyPolicyReviews';
+import {
+  HasPolicy,
+  Policy,
+  PolicyReview,
+} from 'apis/queryCompanyPolicyReviews';
 import { PolicyReviewStatistics } from 'apis/queryCompanyPolicyReviewStatistics';
 import { RatingStatistics } from 'apis/queryCompanyRatingStatistics';
 import { TopNJobTitles } from 'apis/queryCompanyTopNJobTitles';
@@ -122,14 +126,21 @@ export type CompanyAspectExperienceResult = {
   workExperiencesCount: number;
 };
 
-export type CompanyPolicyReviewsResult = {
-  name: string;
+export type CompanyPolicyReviewsParams = {
   policy: Policy;
-  hasPolicyKey: string;
+  hasPolicy: HasPolicy[];
   start: number;
   limit: number;
+};
+
+export type CompanyPolicyReviewsResult = {
   policyReviews: PolicyReview[];
   count: number;
+};
+
+export type CompanyPolicyReviewsState = {
+  params: CompanyPolicyReviewsParams;
+  box: FetchBox<CompanyPolicyReviewsResult | null>;
 };
 
 type State = {
@@ -169,10 +180,7 @@ type State = {
     string,
     FetchBox<PolicyReviewStatistics[] | null>
   >;
-  policyReviewsByName: Record<
-    string,
-    FetchBox<CompanyPolicyReviewsResult | null>
-  >;
+  policyReviewsByName: Record<string, CompanyPolicyReviewsState>;
 };
 
 const preloadedState: State = {
@@ -252,17 +260,17 @@ const reducer = createReducer(preloadedState, {
     state,
     {
       companyName,
-      box,
+      policyReviewsState,
     }: {
       companyName: string;
-      box: FetchBox<CompanyPolicyReviewsResult | null>;
+      policyReviewsState: CompanyPolicyReviewsState;
     },
   ) => {
     return {
       ...state,
       policyReviewsByName: {
         ...state.policyReviewsByName,
-        [companyName]: box,
+        [companyName]: policyReviewsState,
       },
     };
   },

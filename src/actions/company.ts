@@ -47,7 +47,8 @@ import {
   CompanyInterviewExperienceResult,
   CompanyOverview,
   CompanyOverviewStatistics,
-  CompanyPolicyReviewsResult,
+  CompanyPolicyReviewsParams,
+  CompanyPolicyReviewsState,
   CompanySalaryWorkTimeResult,
   CompanyWorkExperienceResult,
 } from 'reducers/companyIndex';
@@ -59,7 +60,7 @@ import {
   companyIsSubscribedBoxSelectorByName,
   companyOverviewBoxSelectorByName,
   companyOverviewStatisticsBoxSelectorByName,
-  companyPolicyReviewsBoxSelectorByName,
+  companyPolicyReviewsStateSelectorByName,
   companyPolicyReviewStatisticsBoxSelectorByName,
   companyRatingStatisticsBoxSelectorByName,
   companySalaryWorkTimeBoxSelectorByName,
@@ -230,13 +231,22 @@ const toHasPolicyVariable = (
     ? null
     : selectedHasPolicy;
 
+const isSamePolicyReviewsParams = (
+  a: CompanyPolicyReviewsParams,
+  b: CompanyPolicyReviewsParams,
+): boolean =>
+  a.policy === b.policy &&
+  a.start === b.start &&
+  a.limit === b.limit &&
+  a.hasPolicy.join(',') === b.hasPolicy.join(',');
+
 const setPolicyReviews = (
   companyName: string,
-  box: FetchBox<CompanyPolicyReviewsResult | null>,
+  policyReviewsState: CompanyPolicyReviewsState,
 ): AnyAction => ({
   type: SET_POLICY_REVIEWS,
   companyName,
-  box,
+  policyReviewsState,
 });
 
 export const queryCompanyPolicyReviews = ({
@@ -252,45 +262,37 @@ export const queryCompanyPolicyReviews = ({
   start: number;
   limit: number;
 }): Thunk => async (dispatch, getState): Promise<unknown> => {
-  const hasPolicyKey = hasPolicy.join(',');
+  const params: CompanyPolicyReviewsParams = {
+    policy,
+    hasPolicy,
+    start,
+    limit,
+  };
+  const select = companyPolicyReviewsStateSelectorByName(companyName);
+
   if (hasPolicy.length === 0) {
     dispatch(
-      setPolicyReviews(
-        companyName,
-        getFetched({
-          name: companyName,
-          policy,
-          hasPolicyKey,
-          start,
-          limit,
-          policyReviews: [],
-          count: 0,
-        }),
-      ),
+      setPolicyReviews(companyName, {
+        params,
+        box: getFetched({ policyReviews: [], count: 0 }),
+      }),
     );
     return;
   }
 
-  const box = companyPolicyReviewsBoxSelectorByName(companyName)(getState());
+  const current = select(getState());
   if (
-    isFetching(box) ||
-    (isFetched(box) &&
-      box.data &&
-      box.data.name === companyName &&
-      box.data.policy === policy &&
-      box.data.hasPolicyKey === hasPolicyKey &&
-      box.data.start === start &&
-      box.data.limit === limit)
+    current &&
+    isSamePolicyReviewsParams(current.params, params) &&
+    (isFetching(current.box) || isFetched(current.box))
   ) {
     return;
   }
 
-  dispatch(
-    setPolicyReviews(
-      companyName,
-      toFetching(box.data && box.data.policy === policy ? box : undefined),
-    ),
-  );
+  // 換制度時不沿用舊資料
+  const prevBox =
+    current && current.params.policy === policy ? current.box : undefined;
+  dispatch(setPolicyReviews(companyName, { params, box: toFetching(prevBox) }));
 
   try {
     const company = await queryCompanyPolicyReviewsApi({
@@ -301,27 +303,33 @@ export const queryCompanyPolicyReviews = ({
       limit,
     });
 
+    const latest = select(getState());
+    if (!latest || !isSamePolicyReviewsParams(latest.params, params)) {
+      return;
+    }
+
     if (company == null) {
-      return dispatch(setPolicyReviews(companyName, getFetched(null)));
+      return dispatch(
+        setPolicyReviews(companyName, { params, box: getFetched(null) }),
+      );
     }
 
     const result = company.policyReviewsResult;
     dispatch(
-      setPolicyReviews(
-        companyName,
-        getFetched({
-          name: companyName,
-          policy,
-          hasPolicyKey,
-          start,
-          limit,
+      setPolicyReviews(companyName, {
+        params,
+        box: getFetched({
           policyReviews: result.policyReviews,
           count: result.count,
         }),
-      ),
+      }),
     );
   } catch (error) {
-    dispatch(setPolicyReviews(companyName, getError(error)));
+    const latest = select(getState());
+    if (!latest || !isSamePolicyReviewsParams(latest.params, params)) {
+      return;
+    }
+    dispatch(setPolicyReviews(companyName, { params, box: getError(error) }));
   }
 };
 

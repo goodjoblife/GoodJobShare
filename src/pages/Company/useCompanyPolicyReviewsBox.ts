@@ -16,7 +16,7 @@ import { paramsSelector, querySelector } from 'common/routing/selectors';
 import { LeavePolicyRecord } from 'components/CompanyAndJobTitle/LeavePolicySection';
 import { PAGE_SIZE } from 'constants/companyJobTitle';
 import { CompanyPolicyReviewsResult } from 'reducers/companyIndex';
-import { companyPolicyReviewsBoxSelectorByName } from 'selectors/companyAndJobTitle';
+import { companyPolicyReviewsStateSelectorByName } from 'selectors/companyAndJobTitle';
 import { hasPolicyFromQuerySelector } from 'selectors/policyFilter';
 import { pageFromQuerySelector } from 'selectors/routing';
 import { ServerSideRender } from 'types/serverSideRender';
@@ -54,6 +54,7 @@ const REMOTE_WORK_LABELS: Record<RemoteWorkPolicy, string> = {
 
 const toDate = (value: string): string =>
   new Intl.DateTimeFormat('zh-TW', {
+    timeZone: 'Asia/Taipei',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -142,14 +143,18 @@ const useCompanyPolicyReviewsBox = ({
     );
   }, [dispatch, companyName, policy, hasPolicy, start, limit]);
 
-  const box = useSelector(companyPolicyReviewsBoxSelectorByName(companyName));
+  const current = useSelector(
+    companyPolicyReviewsStateSelectorByName(companyName),
+  );
 
   return useMemo((): FetchBox<PolicyReviewsResult> => {
+    if (!current || current.params.policy !== policy) {
+      return getUnfetched();
+    }
+    const { box } = current;
     if (isFetching(box)) {
       return toFetching(
-        box.data && box.data.policy === policy
-          ? getFetched(toPolicyReviewsResult(box.data))
-          : undefined,
+        box.data ? getFetched(toPolicyReviewsResult(box.data)) : undefined,
       );
     }
     if (isError(box)) {
@@ -157,13 +162,11 @@ const useCompanyPolicyReviewsBox = ({
     }
     if (isFetched(box)) {
       return getFetched(
-        box.data && box.data.policy === policy
-          ? toPolicyReviewsResult(box.data)
-          : EMPTY_RESULT,
+        box.data ? toPolicyReviewsResult(box.data) : EMPTY_RESULT,
       );
     }
     return getUnfetched();
-  }, [box, policy]);
+  }, [current, policy]);
 };
 
 export default useCompanyPolicyReviewsBox;
