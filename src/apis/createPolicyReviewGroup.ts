@@ -35,6 +35,11 @@ export type PolicyReviewInput = {
   remoteWorkPolicy?: RemoteWorkPolicy;
 };
 
+export type PolicyReviewExtraInput = {
+  form_type?: string;
+  ga_user_pseudo_id?: string | null;
+};
+
 export type CreatePolicyReviewGroupResult = CreatePolicyReviewGroupData['createPolicyReviewGroup'];
 
 const createPolicyReviewGroup = ({
@@ -42,18 +47,20 @@ const createPolicyReviewGroup = ({
   jobTitle,
   sector,
   policyReviews,
+  extra,
   token,
 }: {
   company: { query: string };
   jobTitle: string;
   sector?: string;
   policyReviews: PolicyReviewInput[];
+  extra?: PolicyReviewExtraInput;
   token?: string;
 }): Promise<CreatePolicyReviewGroupResult> =>
   graphqlClient<CreatePolicyReviewGroupData>({
     query: createPolicyReviewGroupGql,
     variables: {
-      input: { company, jobTitle, sector, policyReviews },
+      input: { company, jobTitle, sector, policyReviews, extra },
     },
     token,
   }).then(data => data.createPolicyReviewGroup);

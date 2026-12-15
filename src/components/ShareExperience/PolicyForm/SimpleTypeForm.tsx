@@ -1,10 +1,15 @@
 import { LocationDescriptor } from 'history';
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
+import ReactGA from 'react-ga4';
 
 import { createPolicyReviewGroup } from 'actions/policyReviewGroup';
 import { PolicyReviewInput } from 'apis/createPolicyReviewGroup';
+import { GA_MEASUREMENT_ID } from 'config';
+import { GA_ACTION, GA_CATEGORY } from 'constants/gaConstants';
 import useAppDispatch from 'hooks/useAppDispatch';
 import usePermission from 'hooks/usePermission';
+import { getUserPseudoId } from 'utils/GAUtils';
+import { sendEvent } from 'utils/hotjarUtil';
 
 import {
   companyOverviewWithPolicyReviewGroupOf,
@@ -48,16 +53,36 @@ const SimpleTypeForm = ({
   const dispatch = useAppDispatch();
   const [, fetchPermission] = usePermission();
 
+  useEffect(() => {
+    if (open) {
+      sendEvent('enter_simple_policy_form');
+      ReactGA.event({
+        category: GA_CATEGORY.SHARE_POLICY_SIMPLE_TYPE_FORM,
+        action: GA_ACTION.START_WRITING,
+      });
+    }
+  }, [open]);
+
   const onSubmit = useCallback(
     async (draft: Record<string, unknown>) => {
+      const ga_user_pseudo_id = await getUserPseudoId(GA_MEASUREMENT_ID);
       const { policyReviewGroup } = await dispatch(
         createPolicyReviewGroup({
           company: { query: companyName },
           jobTitle,
           sector: sector || undefined,
           policyReviews: toPolicyReviews(draft),
+          extra: {
+            form_type: GA_CATEGORY.SHARE_POLICY_SIMPLE_TYPE_FORM,
+            ga_user_pseudo_id,
+          },
         }),
       );
+      ReactGA.event({
+        category: GA_CATEGORY.SHARE_POLICY_SIMPLE_TYPE_FORM,
+        action: GA_ACTION.UPLOAD_SUCCESS,
+        label: policyReviewGroup.groupId,
+      });
       // 送出成功不再 reload，需自行重抓權限（填完制度會解鎖全站）
       fetchPermission();
       return policyReviewGroup;
@@ -65,8 +90,12 @@ const SimpleTypeForm = ({
     [companyName, dispatch, fetchPermission, jobTitle, sector],
   );
 
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  const onSubmitError = useCallback(() => {}, []);
+  const onSubmitError = useCallback(() => {
+    ReactGA.event({
+      category: GA_CATEGORY.SHARE_POLICY_SIMPLE_TYPE_FORM,
+      action: GA_ACTION.UPLOAD_FAIL,
+    });
+  }, []);
 
   return (
     <SubmittableFormBuilder
