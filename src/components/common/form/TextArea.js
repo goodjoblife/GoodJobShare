@@ -9,10 +9,12 @@ const TextInput = ({
   warningWording,
   wrapperClassName,
   className,
+  inputRef,
   ...props
 }) => (
   <div className={cn(styles.wrapper, wrapperClassName)}>
     <textarea
+      ref={inputRef}
       className={cn(isWarning ? styles.warning : styles.input, className)}
       {...props}
     />
@@ -30,6 +32,7 @@ const TextInput = ({
 
 TextInput.propTypes = {
   className: PropTypes.string,
+  inputRef: PropTypes.object,
   isWarning: PropTypes.bool,
   warningWording: PropTypes.string,
   wrapperClassName: PropTypes.string,
