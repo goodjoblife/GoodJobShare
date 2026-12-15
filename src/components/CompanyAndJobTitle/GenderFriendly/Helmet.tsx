@@ -1,6 +1,7 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
 
+import HelmetMeta from 'common/HelmetMeta';
 import {
   Aspect,
   generateTabURL,
@@ -12,10 +13,7 @@ import { companyWorkExperiencesAspectStatisticsBoxSelectorByName } from 'selecto
 import { isFetched } from 'utils/fetchBox';
 import { formatCanonicalPath } from 'utils/helmetHelper';
 
-import {
-  formatPolicySummaryItem,
-  PolicyHelmetMeta,
-} from '../policyHelmetHelper';
+import { formatPolicySummaryItem } from '../policyHelmetHelper';
 import { FemaleManagerItem, GenderFriendlyData } from './GenderFriendly';
 
 type GenderFriendlyHelmetProps = {
@@ -80,7 +78,7 @@ const GenderFriendlyHelmet: React.FC<GenderFriendlyHelmetProps> = ({
   );
 
   return (
-    <PolicyHelmetMeta
+    <HelmetMeta
       title={title}
       description={description}
       keywords={keywords}

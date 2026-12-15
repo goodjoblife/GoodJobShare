@@ -1,9 +1,4 @@
-import React from 'react';
-import Helmet from 'react-helmet';
-
-import { SITE_NAME } from 'constants/helmetData';
 import { Policy, policyTranslation } from 'constants/policy';
-import { formatTitle } from 'utils/helmetHelper';
 
 import { PolicyDistribution } from './policyTypes';
 
@@ -57,29 +52,3 @@ export const formatPolicySummaryItem = (
   const phrase = formatAvailabilityPhrase(policy, dominant.label, false);
   return `${policyTranslation[policy]} ${distribution.dataCount} 筆分享（${dominant.percentage}% 回報${phrase}）`;
 };
-
-type PolicyHelmetMetaProps = {
-  title: string;
-  description: string;
-  keywords: string;
-  url: string;
-};
-
-export const PolicyHelmetMeta: React.FC<PolicyHelmetMetaProps> = ({
-  title,
-  description,
-  keywords,
-  url,
-}) => (
-  <Helmet>
-    <title itemProp="name" lang="zh-TW">
-      {title}
-    </title>
-    <meta name="description" content={description} />
-    <meta property="og:title" content={formatTitle(title, SITE_NAME)} />
-    <meta property="og:description" content={description} />
-    <meta name="keywords" content={keywords} />
-    <meta property="og:url" content={url} />
-    <link rel="canonical" href={url} />
-  </Helmet>
-);

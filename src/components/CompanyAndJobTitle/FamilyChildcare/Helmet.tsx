@@ -1,13 +1,11 @@
 import React from 'react';
 
+import HelmetMeta from 'common/HelmetMeta';
 import { generateTabURL, PageType, TabType } from 'constants/companyJobTitle';
 import { Policy } from 'constants/policy';
 import { formatCanonicalPath } from 'utils/helmetHelper';
 
-import {
-  formatPolicySummaryItem,
-  PolicyHelmetMeta,
-} from '../policyHelmetHelper';
+import { formatPolicySummaryItem } from '../policyHelmetHelper';
 import { FamilyChildcareData } from './FamilyChildcareSection';
 
 type FamilyChildcareHelmetProps = {
@@ -59,7 +57,7 @@ const FamilyChildcareHelmet: React.FC<FamilyChildcareHelmetProps> = ({
   );
 
   return (
-    <PolicyHelmetMeta
+    <HelmetMeta
       title={title}
       description={description}
       keywords={keywords}

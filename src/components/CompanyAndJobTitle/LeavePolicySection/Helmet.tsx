@@ -1,6 +1,7 @@
 import React from 'react';
 import { generatePath } from 'react-router';
 
+import HelmetMeta from 'common/HelmetMeta';
 import {
   companyFamilyChildcareFamilyCareLeave,
   companyFamilyChildcareFlexibleHoursPath,
@@ -15,7 +16,6 @@ import {
   dominantItemOf,
   formatAvailabilityPhrase,
   formatCompliancePhrase,
-  PolicyHelmetMeta,
 } from '../policyHelmetHelper';
 import { LeaveSection } from '../policyTypes';
 
@@ -114,7 +114,7 @@ const LeavePolicyHelmet: React.FC<LeavePolicyHelmetProps> = ({
   );
 
   return (
-    <PolicyHelmetMeta
+    <HelmetMeta
       title={title}
       description={description}
       keywords={keywords}
