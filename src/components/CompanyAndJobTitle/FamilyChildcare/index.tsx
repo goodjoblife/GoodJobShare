@@ -7,6 +7,7 @@ import { usePageContext } from '../PageContextProvider';
 import FamilyChildcareSection, {
   FamilyChildcareData,
 } from './FamilyChildcareSection';
+import FamilyChildcareHelmet from './Helmet';
 
 type Props = {
   data: FamilyChildcareData;
@@ -17,6 +18,7 @@ const FamilyChildcare: React.FC<Props> = ({ data }) => {
   const tabBase = generateTabURL({ pageType, pageName, tabType });
   return (
     <Wrapper size="l">
+      <FamilyChildcareHelmet companyName={pageName} data={data} />
       <FamilyChildcareSection
         data={data}
         parentalLeaveLinkTo={`${tabBase}/parental-leave`}

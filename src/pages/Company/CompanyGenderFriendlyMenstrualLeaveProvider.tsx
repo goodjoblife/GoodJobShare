@@ -7,6 +7,7 @@ import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJ
 import LeavePolicySection, {
   FilterOption,
 } from 'components/CompanyAndJobTitle/LeavePolicySection';
+import LeavePolicyHelmet from 'components/CompanyAndJobTitle/LeavePolicySection/Helmet';
 import menstrualLeaveIcon from 'components/CompanyAndJobTitle/menstrualLeaveIcon.svg';
 import { toLeaveSection } from 'components/CompanyAndJobTitle/policyReviewStatistics';
 import { LeaveBulletByLabel } from 'components/CompanyAndJobTitle/policyTypes';
@@ -73,6 +74,12 @@ const CompanyGenderFriendlyMenstrualLeaveProvider: React.FC &
       pageName={companyName}
       tabType={TabType.GENDER_FRIENDLY}
     >
+      <LeavePolicyHelmet
+        companyName={companyName}
+        policy={Policy.MENSTRUAL_LEAVE}
+        page={page}
+        section={section}
+      />
       <LeavePolicySection
         title="生理假"
         icon={menstrualLeaveIcon}

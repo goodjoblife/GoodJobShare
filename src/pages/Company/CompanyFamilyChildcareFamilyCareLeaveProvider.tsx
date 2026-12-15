@@ -8,6 +8,7 @@ import familyCareLeaveIcon from 'components/CompanyAndJobTitle/familyCareLeaveIc
 import LeavePolicySection, {
   FilterOption,
 } from 'components/CompanyAndJobTitle/LeavePolicySection';
+import LeavePolicyHelmet from 'components/CompanyAndJobTitle/LeavePolicySection/Helmet';
 import { toLeaveSection } from 'components/CompanyAndJobTitle/policyReviewStatistics';
 import { LeaveBulletByLabel } from 'components/CompanyAndJobTitle/policyTypes';
 import { PAGE_SIZE, PageType, TabType } from 'constants/companyJobTitle';
@@ -73,6 +74,12 @@ const CompanyFamilyChildcareFamilyCareLeaveProvider: React.FC &
       pageName={companyName}
       tabType={TabType.FAMILY_CHILDCARE}
     >
+      <LeavePolicyHelmet
+        companyName={companyName}
+        policy={Policy.FAMILY_CARE_LEAVE}
+        page={page}
+        section={section}
+      />
       <LeavePolicySection
         title="家庭照顧假"
         icon={familyCareLeaveIcon}

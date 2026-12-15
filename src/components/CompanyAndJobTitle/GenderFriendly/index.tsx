@@ -8,6 +8,7 @@ import GenderFriendlySection, {
   FemaleManagerItem,
   GenderFriendlyData,
 } from './GenderFriendly';
+import GenderFriendlyHelmet from './Helmet';
 
 type Props = {
   data: GenderFriendlyData;
@@ -22,6 +23,11 @@ const GenderFriendly: React.FC<Props> = ({
   const tabBase = generateTabURL({ pageType, pageName, tabType });
   return (
     <Wrapper size="l">
+      <GenderFriendlyHelmet
+        companyName={pageName}
+        data={data}
+        femaleManagerStatisticsItem={femaleManagerStatisticsItem}
+      />
       <GenderFriendlySection
         data={data}
         femaleManagerStatisticsItem={femaleManagerStatisticsItem}
