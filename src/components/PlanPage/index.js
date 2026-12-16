@@ -27,12 +27,7 @@ const PlanPage = () => {
   }, [dispatch, needsFetching]);
 
   if (!isReady) {
-    return (
-      <>
-        <StaticHelmet.Plans />
-        <Loading size="l" />
-      </>
-    );
+    return <Loading size="l" />;
   }
 
   let plans = subscriptionPlansBox.data;
