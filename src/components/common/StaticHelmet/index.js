@@ -60,7 +60,7 @@ export default {
       <meta property="og:image" content={DefaultOgImage} />
       <meta
         property="og:description"
-        content="這裡是一個勞工互相分享資訊的網站，匿名分享你的薪水、加班狀況、面試心得、評價，就可以查詢其他勞工分享的所有資訊。"
+        content="這裡是一個勞工互相分享資訊的網站，匿名分享你的薪水、加班狀況、面試心得、評價，就可以查詢超過萬筆由其他勞工分享的資訊。"
       />
       <meta property="og:locale" content="zh_TW" />
       <meta property="og:site_name" content={SITE_NAME} />
