@@ -133,7 +133,6 @@ export default {
       <title itemProp="name" lang="zh-TW">
         隱私權政策
       </title>
-      <meta name="description" content="" />
       <meta
         property="og:title"
         content={formatTitle('隱私權政策', SITE_NAME)}
@@ -150,7 +149,6 @@ export default {
       <title itemProp="name" lang="zh-TW">
         商品與退款政策
       </title>
-      <meta name="description" content="" />
       <meta
         property="og:title"
         content={formatTitle('商品與退款政策', SITE_NAME)}
@@ -167,7 +165,6 @@ export default {
       <title itemProp="name" lang="zh-TW">
         使用者條款
       </title>
-      <meta name="description" content="" />
       <meta
         property="og:title"
         content={formatTitle('使用者條款', SITE_NAME)}
@@ -181,7 +178,6 @@ export default {
       <title itemProp="name" lang="zh-TW">
         常見問答
       </title>
-      <meta name="description" content="" />
       <meta property="og:title" content={formatTitle('常見問答', SITE_NAME)} />
       <meta property="og:url" content={formatCanonicalPath('/faq')} />
       <meta property="og:image" content={FaqOgImage} />
@@ -193,7 +189,6 @@ export default {
       <title itemProp="name" lang="zh-TW">
         發文留言規則
       </title>
-      <meta name="description" content="" />
       <meta
         property="og:title"
         content={formatTitle('發文留言規則', SITE_NAME)}
