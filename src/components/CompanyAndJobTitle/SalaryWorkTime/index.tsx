@@ -106,7 +106,6 @@ const SalaryWorkTime: React.FC<Props> = ({
       </Wrapper>
       <Wrapper size="l">
         <PageBoxRenderer
-          pageType={pageType}
           pageName={pageName}
           tabType={tabType}
           box={salaryWorkTimeBox}

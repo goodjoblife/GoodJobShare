@@ -8,6 +8,7 @@ import {
   queryRatingStatistics,
 } from 'actions/company';
 import { paramsSelector } from 'common/routing/selectors';
+import CanonicalNameRedirect from 'components/CompanyAndJobTitle/CanonicalNameRedirect';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import GenderFriendly from 'components/CompanyAndJobTitle/GenderFriendly';
 import useFemaleManagerStatisticsItem from 'components/CompanyAndJobTitle/GenderFriendly/useFemaleManagerStatisticsItem';
@@ -43,7 +44,10 @@ const CompanyGenderFriendlyProvider: React.FC &
     companyName,
   );
 
-  const policyReviewStatistics = useCompanyPolicyReviewStatistics(companyName);
+  const {
+    canonicalName,
+    policyReviewStatistics,
+  } = useCompanyPolicyReviewStatistics(companyName);
   const data = toGenderFriendlyData(policyReviewStatistics);
 
   return (
@@ -52,10 +56,12 @@ const CompanyGenderFriendlyProvider: React.FC &
       pageName={companyName}
       tabType={TabType.GENDER_FRIENDLY}
     >
-      <GenderFriendly
-        data={data}
-        femaleManagerStatisticsItem={femaleManagerStatisticsItem}
-      />
+      <CanonicalNameRedirect canonicalName={canonicalName}>
+        <GenderFriendly
+          data={data}
+          femaleManagerStatisticsItem={femaleManagerStatisticsItem}
+        />
+      </CanonicalNameRedirect>
     </CompanyAndJobTitleWrapper>
   );
 };

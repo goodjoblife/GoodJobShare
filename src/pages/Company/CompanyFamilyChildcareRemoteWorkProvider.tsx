@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 
 import { queryRatingStatistics } from 'actions/company';
+import CanonicalNameRedirect from 'components/CompanyAndJobTitle/CanonicalNameRedirect';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import {
   REMOTE_WORK_AVAILABILITY_BULLET_BY_LABEL,
@@ -51,7 +52,10 @@ const CompanyFamilyChildcareRemoteWorkProvider: React.FC &
     dispatch(queryRatingStatistics(companyName));
   }, [dispatch, companyName]);
 
-  const policyReviewStatistics = useCompanyPolicyReviewStatistics(companyName);
+  const {
+    canonicalName,
+    policyReviewStatistics,
+  } = useCompanyPolicyReviewStatistics(companyName);
   const section = toLeaveSection(policyReviewStatistics, Policy.REMOTE_WORK);
 
   return (
@@ -60,29 +64,31 @@ const CompanyFamilyChildcareRemoteWorkProvider: React.FC &
       pageName={companyName}
       tabType={TabType.FAMILY_CHILDCARE}
     >
-      <LeavePolicyHelmet
-        companyName={companyName}
-        policy={Policy.REMOTE_WORK}
-        page={page}
-        section={section}
-      />
-      <LeavePolicySection
-        title="遠端工作制度"
-        icon={remoteWorkIcon}
-        availabilityTitle="是否可以遠端工作？"
-        availabilityBulletByLabel={REMOTE_WORK_AVAILABILITY_BULLET_BY_LABEL}
-        complianceTitle="遠端工作每週天數？"
-        complianceBulletByLabel={REMOTE_WORK_FREQUENCY_BULLET_BY_LABEL}
-        section={section}
-        availabilityColumnTitle="是否可以遠端工作"
-        complianceColumnTitle="每週遠端工作天數"
-        filterOptions={FILTER_OPTIONS}
-        selectedHasPolicy={selectedHasPolicy}
-        onToggleHasPolicy={toggleHasPolicy}
-        reviewsBox={reviewsBox}
-        page={page}
-        pageSize={PAGE_SIZE}
-      />
+      <CanonicalNameRedirect canonicalName={canonicalName}>
+        <LeavePolicyHelmet
+          companyName={companyName}
+          policy={Policy.REMOTE_WORK}
+          page={page}
+          section={section}
+        />
+        <LeavePolicySection
+          title="遠端工作制度"
+          icon={remoteWorkIcon}
+          availabilityTitle="是否可以遠端工作？"
+          availabilityBulletByLabel={REMOTE_WORK_AVAILABILITY_BULLET_BY_LABEL}
+          complianceTitle="遠端工作每週天數？"
+          complianceBulletByLabel={REMOTE_WORK_FREQUENCY_BULLET_BY_LABEL}
+          section={section}
+          availabilityColumnTitle="是否可以遠端工作"
+          complianceColumnTitle="每週遠端工作天數"
+          filterOptions={FILTER_OPTIONS}
+          selectedHasPolicy={selectedHasPolicy}
+          onToggleHasPolicy={toggleHasPolicy}
+          reviewsBox={reviewsBox}
+          page={page}
+          pageSize={PAGE_SIZE}
+        />
+      </CanonicalNameRedirect>
     </CompanyAndJobTitleWrapper>
   );
 };

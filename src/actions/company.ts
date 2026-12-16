@@ -16,7 +16,7 @@ import queryCompanyPolicyReviewsApi, {
   Policy,
 } from 'apis/queryCompanyPolicyReviews';
 import queryCompanyPolicyReviewStatisticsApi, {
-  PolicyReviewStatistics,
+  CompanyPolicyReviewStatistics,
 } from 'apis/queryCompanyPolicyReviewStatistics';
 import queryCompanyRatingStatisticsApi, {
   RatingStatistics,
@@ -194,7 +194,7 @@ export const queryRatingStatistics = (companyName: string): Thunk => async (
 
 const setPolicyReviewStatistics = (
   companyName: string,
-  box: FetchBox<PolicyReviewStatistics[] | null>,
+  box: FetchBox<CompanyPolicyReviewStatistics | null>,
 ): AnyAction => ({
   type: SET_POLICY_REVIEW_STATISTICS,
   companyName,

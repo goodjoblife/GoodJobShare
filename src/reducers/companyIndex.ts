@@ -32,7 +32,7 @@ import {
   Policy,
   PolicyReview,
 } from 'apis/queryCompanyPolicyReviews';
-import { PolicyReviewStatistics } from 'apis/queryCompanyPolicyReviewStatistics';
+import { CompanyPolicyReviewStatistics } from 'apis/queryCompanyPolicyReviewStatistics';
 import { RatingStatistics } from 'apis/queryCompanyRatingStatistics';
 import { TopNJobTitles } from 'apis/queryCompanyTopNJobTitles';
 import {
@@ -178,7 +178,7 @@ type State = {
   esgSalaryData: Record<string, FetchBox<EsgYearStatistics[] | null>>;
   policyReviewStatisticsByName: Record<
     string,
-    FetchBox<PolicyReviewStatistics[] | null>
+    FetchBox<CompanyPolicyReviewStatistics | null>
   >;
   policyReviewsByName: Record<string, CompanyPolicyReviewsState>;
 };
@@ -245,7 +245,7 @@ const reducer = createReducer(preloadedState, {
       box,
     }: {
       companyName: string;
-      box: FetchBox<PolicyReviewStatistics[] | null>;
+      box: FetchBox<CompanyPolicyReviewStatistics | null>;
     },
   ) => {
     return {

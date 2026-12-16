@@ -64,7 +64,6 @@ const WorkExperiences: React.FC<Props> = ({
       </Wrapper>
       <Wrapper size="m">
         <PageBoxRenderer
-          pageType={pageType}
           pageName={pageName}
           tabType={tabType}
           box={workExperiencesBox}

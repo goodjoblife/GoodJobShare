@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 
 import { queryRatingStatistics } from 'actions/company';
 import Glike from 'common/icons/Glike';
+import CanonicalNameRedirect from 'components/CompanyAndJobTitle/CanonicalNameRedirect';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import familyCareLeaveIcon from 'components/CompanyAndJobTitle/familyCareLeaveIcon.svg';
 import LeavePolicySection, {
@@ -62,7 +63,10 @@ const CompanyFamilyChildcareFamilyCareLeaveProvider: React.FC &
     dispatch(queryRatingStatistics(companyName));
   }, [dispatch, companyName]);
 
-  const policyReviewStatistics = useCompanyPolicyReviewStatistics(companyName);
+  const {
+    canonicalName,
+    policyReviewStatistics,
+  } = useCompanyPolicyReviewStatistics(companyName);
   const section = toLeaveSection(
     policyReviewStatistics,
     Policy.FAMILY_CARE_LEAVE,
@@ -74,29 +78,31 @@ const CompanyFamilyChildcareFamilyCareLeaveProvider: React.FC &
       pageName={companyName}
       tabType={TabType.FAMILY_CHILDCARE}
     >
-      <LeavePolicyHelmet
-        companyName={companyName}
-        policy={Policy.FAMILY_CARE_LEAVE}
-        page={page}
-        section={section}
-      />
-      <LeavePolicySection
-        title="家庭照顧假"
-        icon={familyCareLeaveIcon}
-        availabilityTitle="是否請得到家庭照顧假？"
-        availabilityBulletByLabel={AVAILABILITY_BULLET_BY_LABEL}
-        complianceTitle="家庭照顧假法規符合度"
-        complianceBulletByLabel={COMPLIANCE_BULLET_BY_LABEL}
-        section={section}
-        availabilityColumnTitle="是否請得到家庭照顧假"
-        complianceColumnTitle="勞基法符合度"
-        filterOptions={FILTER_OPTIONS}
-        selectedHasPolicy={selectedHasPolicy}
-        onToggleHasPolicy={toggleHasPolicy}
-        reviewsBox={reviewsBox}
-        page={page}
-        pageSize={PAGE_SIZE}
-      />
+      <CanonicalNameRedirect canonicalName={canonicalName}>
+        <LeavePolicyHelmet
+          companyName={companyName}
+          policy={Policy.FAMILY_CARE_LEAVE}
+          page={page}
+          section={section}
+        />
+        <LeavePolicySection
+          title="家庭照顧假"
+          icon={familyCareLeaveIcon}
+          availabilityTitle="是否請得到家庭照顧假？"
+          availabilityBulletByLabel={AVAILABILITY_BULLET_BY_LABEL}
+          complianceTitle="家庭照顧假法規符合度"
+          complianceBulletByLabel={COMPLIANCE_BULLET_BY_LABEL}
+          section={section}
+          availabilityColumnTitle="是否請得到家庭照顧假"
+          complianceColumnTitle="勞基法符合度"
+          filterOptions={FILTER_OPTIONS}
+          selectedHasPolicy={selectedHasPolicy}
+          onToggleHasPolicy={toggleHasPolicy}
+          reviewsBox={reviewsBox}
+          page={page}
+          pageSize={PAGE_SIZE}
+        />
+      </CanonicalNameRedirect>
     </CompanyAndJobTitleWrapper>
   );
 };

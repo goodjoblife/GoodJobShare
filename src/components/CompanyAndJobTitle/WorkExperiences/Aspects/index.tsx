@@ -46,7 +46,6 @@ const AspectSection: React.FC<AspectProps> = ({
         <Link to={parentPath}>&lt;&lt;回到評價分頁</Link>
         <Heading className={styles.title}>{aspectTranslation[aspect]}</Heading>
         <PageBoxRenderer
-          pageType={pageType}
           pageName={pageName}
           tabType={tabType}
           box={statisticsBox}
@@ -77,7 +76,6 @@ const AspectSection: React.FC<AspectProps> = ({
       <Wrapper ref={handleSectionRef} size="m">
         <RatingFilter />
         <PageBoxRenderer
-          pageType={pageType}
           pageName={pageName}
           tabType={tabType}
           box={experiencesBox}

@@ -1,11 +1,11 @@
 import React from 'react';
 
 import NotFoundStatus from 'common/routing/NotFound';
-import Redirect from 'common/routing/Redirect';
 import BoxRenderer from 'common/StatusRenderer';
-import { generateTabURL, PageType, TabType } from 'constants/companyJobTitle';
+import { TabType } from 'constants/companyJobTitle';
 import FetchBox from 'utils/fetchBox';
 
+import CanonicalNameRedirect from './CanonicalNameRedirect';
 import EmptyView from './EmptyView';
 
 interface PageData {
@@ -15,7 +15,6 @@ interface PageData {
 
 interface PageBoxRendererProps<T extends PageData> {
   pageName: string;
-  pageType: PageType;
   tabType: TabType;
   box: FetchBox<T | null>;
   render: (data: T) => React.ReactNode;
@@ -23,7 +22,6 @@ interface PageBoxRendererProps<T extends PageData> {
 
 const PageBoxRenderer = <T extends PageData>({
   pageName,
-  pageType,
   tabType,
   box,
   render,
@@ -46,15 +44,11 @@ const PageBoxRenderer = <T extends PageData>({
             </NotFoundStatus>
           );
         }
-        if (data.name !== pageName) {
-          const path = generateTabURL({
-            pageType,
-            pageName: data.name,
-            tabType,
-          });
-          return <Redirect to={path} />;
-        }
-        return render(data);
+        return (
+          <CanonicalNameRedirect canonicalName={data.name}>
+            {render(data)}
+          </CanonicalNameRedirect>
+        );
       }}
     />
   );

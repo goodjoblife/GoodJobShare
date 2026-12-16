@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 
 import { queryRatingStatistics } from 'actions/company';
+import CanonicalNameRedirect from 'components/CompanyAndJobTitle/CanonicalNameRedirect';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import { FLEXIBLE_HOURS_AVAILABILITY_BULLET_BY_LABEL } from 'components/CompanyAndJobTitle/constants';
 import flexibleHoursIcon from 'components/CompanyAndJobTitle/flexibleHoursIcon.svg';
@@ -48,7 +49,10 @@ const CompanyFamilyChildcareFlexibleHoursProvider: React.FC &
     dispatch(queryRatingStatistics(companyName));
   }, [dispatch, companyName]);
 
-  const policyReviewStatistics = useCompanyPolicyReviewStatistics(companyName);
+  const {
+    canonicalName,
+    policyReviewStatistics,
+  } = useCompanyPolicyReviewStatistics(companyName);
   const section = toLeaveSection(
     policyReviewStatistics,
     Policy.FLEXIBLE_WORKING_HOUR,
@@ -60,26 +64,30 @@ const CompanyFamilyChildcareFlexibleHoursProvider: React.FC &
       pageName={companyName}
       tabType={TabType.FAMILY_CHILDCARE}
     >
-      <LeavePolicyHelmet
-        companyName={companyName}
-        policy={Policy.FLEXIBLE_WORKING_HOUR}
-        page={page}
-        section={section}
-      />
-      <LeavePolicySection
-        title="彈性上下班時間制度"
-        icon={flexibleHoursIcon}
-        availabilityTitle="是否有彈性上下班時間制度？"
-        availabilityBulletByLabel={FLEXIBLE_HOURS_AVAILABILITY_BULLET_BY_LABEL}
-        section={section}
-        availabilityColumnTitle="是否有彈性上下班時間制度"
-        filterOptions={FILTER_OPTIONS}
-        selectedHasPolicy={selectedHasPolicy}
-        onToggleHasPolicy={toggleHasPolicy}
-        reviewsBox={reviewsBox}
-        page={page}
-        pageSize={PAGE_SIZE}
-      />
+      <CanonicalNameRedirect canonicalName={canonicalName}>
+        <LeavePolicyHelmet
+          companyName={companyName}
+          policy={Policy.FLEXIBLE_WORKING_HOUR}
+          page={page}
+          section={section}
+        />
+        <LeavePolicySection
+          title="彈性上下班時間制度"
+          icon={flexibleHoursIcon}
+          availabilityTitle="是否有彈性上下班時間制度？"
+          availabilityBulletByLabel={
+            FLEXIBLE_HOURS_AVAILABILITY_BULLET_BY_LABEL
+          }
+          section={section}
+          availabilityColumnTitle="是否有彈性上下班時間制度"
+          filterOptions={FILTER_OPTIONS}
+          selectedHasPolicy={selectedHasPolicy}
+          onToggleHasPolicy={toggleHasPolicy}
+          reviewsBox={reviewsBox}
+          page={page}
+          pageSize={PAGE_SIZE}
+        />
+      </CanonicalNameRedirect>
     </CompanyAndJobTitleWrapper>
   );
 };

@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 
 import { queryRatingStatistics } from 'actions/company';
 import Glike from 'common/icons/Glike';
+import CanonicalNameRedirect from 'components/CompanyAndJobTitle/CanonicalNameRedirect';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import LeavePolicySection, {
   FilterOption,
@@ -62,7 +63,10 @@ const CompanyFamilyChildcareParentalLeaveProvider: React.FC &
     dispatch(queryRatingStatistics(companyName));
   }, [dispatch, companyName]);
 
-  const policyReviewStatistics = useCompanyPolicyReviewStatistics(companyName);
+  const {
+    canonicalName,
+    policyReviewStatistics,
+  } = useCompanyPolicyReviewStatistics(companyName);
   const section = toLeaveSection(policyReviewStatistics, Policy.PARENTAL_LEAVE);
 
   return (
@@ -71,29 +75,31 @@ const CompanyFamilyChildcareParentalLeaveProvider: React.FC &
       pageName={companyName}
       tabType={TabType.FAMILY_CHILDCARE}
     >
-      <LeavePolicyHelmet
-        companyName={companyName}
-        policy={Policy.PARENTAL_LEAVE}
-        page={page}
-        section={section}
-      />
-      <LeavePolicySection
-        title="育嬰假(育嬰留職停薪)"
-        icon={parentalLeaveIcon}
-        availabilityTitle="是否請得到育嬰假?"
-        availabilityBulletByLabel={AVAILABILITY_BULLET_BY_LABEL}
-        complianceTitle="育嬰假法規符合度"
-        complianceBulletByLabel={COMPLIANCE_BULLET_BY_LABEL}
-        section={section}
-        availabilityColumnTitle="是否請得到育嬰假"
-        complianceColumnTitle="勞基法符合度"
-        filterOptions={FILTER_OPTIONS}
-        selectedHasPolicy={selectedHasPolicy}
-        onToggleHasPolicy={toggleHasPolicy}
-        reviewsBox={reviewsBox}
-        page={page}
-        pageSize={PAGE_SIZE}
-      />
+      <CanonicalNameRedirect canonicalName={canonicalName}>
+        <LeavePolicyHelmet
+          companyName={companyName}
+          policy={Policy.PARENTAL_LEAVE}
+          page={page}
+          section={section}
+        />
+        <LeavePolicySection
+          title="育嬰假(育嬰留職停薪)"
+          icon={parentalLeaveIcon}
+          availabilityTitle="是否請得到育嬰假?"
+          availabilityBulletByLabel={AVAILABILITY_BULLET_BY_LABEL}
+          complianceTitle="育嬰假法規符合度"
+          complianceBulletByLabel={COMPLIANCE_BULLET_BY_LABEL}
+          section={section}
+          availabilityColumnTitle="是否請得到育嬰假"
+          complianceColumnTitle="勞基法符合度"
+          filterOptions={FILTER_OPTIONS}
+          selectedHasPolicy={selectedHasPolicy}
+          onToggleHasPolicy={toggleHasPolicy}
+          reviewsBox={reviewsBox}
+          page={page}
+          pageSize={PAGE_SIZE}
+        />
+      </CanonicalNameRedirect>
     </CompanyAndJobTitleWrapper>
   );
 };

@@ -30,7 +30,6 @@ const Overview: React.FC<OverviewProps> = ({ overviewBox, statisticsBox }) => {
   return (
     <Wrapper size="l">
       <PageBoxRenderer
-        pageType={pageType}
         pageName={pageName}
         tabType={tabType}
         box={overviewBox}

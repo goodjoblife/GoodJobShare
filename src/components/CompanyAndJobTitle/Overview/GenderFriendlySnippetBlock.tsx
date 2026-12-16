@@ -35,7 +35,7 @@ const GenderFriendlySnippetBlock: React.FC = () => {
     companyPolicyReviewStatisticsBoxSelectorByName(companyName),
   );
   const { menstrualLeave } = toGenderFriendlyData(
-    isFetched(box) ? box.data : null,
+    isFetched(box) && box.data ? box.data.policyReviewStatistics : null,
   );
 
   return (
