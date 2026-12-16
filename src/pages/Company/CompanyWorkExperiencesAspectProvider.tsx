@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import {
   queryCompanyWorkExperiencesAspectExperiences,
   queryCompanyWorkExperiencesAspectStatistics,
+  queryRatingStatistics,
 } from 'actions/company';
 import { ExperienceType } from 'apis/experience';
 import Redirect from 'common/routing/Redirect';
@@ -75,6 +76,10 @@ const CompanyWorkExperiencesAspectPage: React.FC<{ aspect: Aspect }> = ({
   useEffect(() => {
     dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName }));
   }, [dispatch, companyName, aspect]);
+
+  useEffect(() => {
+    dispatch(queryRatingStatistics(companyName));
+  }, [dispatch, companyName]);
 
   useEffect(() => {
     dispatch(
@@ -160,6 +165,7 @@ CompanyWorkExperiencesAspectProvider.fetchData = async ({
 
   return Promise.all([
     dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName })),
+    dispatch(queryRatingStatistics(companyName)),
     dispatch(
       queryCompanyWorkExperiencesAspectExperiences({
         companyName,
