@@ -7,9 +7,9 @@ import {
   queryRatingStatistics,
 } from 'actions/company';
 import { paramsSelector } from 'common/routing/selectors';
-import CanonicalNameRedirect from 'components/CompanyAndJobTitle/CanonicalNameRedirect';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import FamilyChildcare from 'components/CompanyAndJobTitle/FamilyChildcare';
+import PageBoxRenderer from 'components/CompanyAndJobTitle/PageBoxRenderer';
 import { toFamilyChildcareData } from 'components/CompanyAndJobTitle/policyReviewStatistics';
 import { PageType, TabType } from 'constants/companyJobTitle';
 import { ServerSideRender } from 'types/serverSideRender';
@@ -17,7 +17,7 @@ import { ServerSideRender } from 'types/serverSideRender';
 import useCompanyNameParam, {
   companyNameSelector,
 } from './useCompanyNameParam';
-import useCompanyPolicyReviewStatistics from './useCompanyPolicyReviewStatistics';
+import useCompanyPolicyReviewStatisticsBox from './useCompanyPolicyReviewStatisticsBox';
 
 type Params = { companyName: string };
 
@@ -34,12 +34,7 @@ const CompanyFamilyChildcareProvider: React.FC &
     dispatch(queryRatingStatistics(companyName));
   }, [dispatch, companyName]);
 
-  const {
-    canonicalName,
-    policyReviewStatistics,
-  } = useCompanyPolicyReviewStatistics(companyName);
-
-  const data = toFamilyChildcareData(policyReviewStatistics);
+  const statisticsBox = useCompanyPolicyReviewStatisticsBox(companyName);
 
   return (
     <CompanyAndJobTitleWrapper
@@ -47,9 +42,17 @@ const CompanyFamilyChildcareProvider: React.FC &
       pageName={companyName}
       tabType={TabType.FAMILY_CHILDCARE}
     >
-      <CanonicalNameRedirect canonicalName={canonicalName}>
-        <FamilyChildcare data={data} />
-      </CanonicalNameRedirect>
+      <PageBoxRenderer
+        pageType={PageType.COMPANY}
+        pageName={companyName}
+        tabType={TabType.FAMILY_CHILDCARE}
+        box={statisticsBox}
+        render={({ policyReviewStatistics }): React.ReactNode => (
+          <FamilyChildcare
+            data={toFamilyChildcareData(policyReviewStatistics)}
+          />
+        )}
+      />
     </CompanyAndJobTitleWrapper>
   );
 };

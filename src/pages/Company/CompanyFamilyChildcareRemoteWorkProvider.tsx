@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 
 import { queryRatingStatistics } from 'actions/company';
-import CanonicalNameRedirect from 'components/CompanyAndJobTitle/CanonicalNameRedirect';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import {
   REMOTE_WORK_AVAILABILITY_BULLET_BY_LABEL,
@@ -12,6 +11,7 @@ import LeavePolicySection, {
   FilterOption,
 } from 'components/CompanyAndJobTitle/LeavePolicySection';
 import LeavePolicyHelmet from 'components/CompanyAndJobTitle/LeavePolicySection/Helmet';
+import PageBoxRenderer from 'components/CompanyAndJobTitle/PageBoxRenderer';
 import { toLeaveSection } from 'components/CompanyAndJobTitle/policyReviewStatistics';
 import remoteWorkIcon from 'components/CompanyAndJobTitle/remoteWorkIcon.svg';
 import { PAGE_SIZE, PageType, TabType } from 'constants/companyJobTitle';
@@ -23,7 +23,7 @@ import useCompanyNameParam from './useCompanyNameParam';
 import useCompanyPolicyReviewsBox, {
   createLeavePolicyFetchData,
 } from './useCompanyPolicyReviewsBox';
-import useCompanyPolicyReviewStatistics from './useCompanyPolicyReviewStatistics';
+import useCompanyPolicyReviewStatisticsBox from './useCompanyPolicyReviewStatisticsBox';
 import useHasPolicyFilter from './useHasPolicyFilter';
 
 const FILTER_OPTIONS: FilterOption[] = [
@@ -52,11 +52,7 @@ const CompanyFamilyChildcareRemoteWorkProvider: React.FC &
     dispatch(queryRatingStatistics(companyName));
   }, [dispatch, companyName]);
 
-  const {
-    canonicalName,
-    policyReviewStatistics,
-  } = useCompanyPolicyReviewStatistics(companyName);
-  const section = toLeaveSection(policyReviewStatistics, Policy.REMOTE_WORK);
+  const statisticsBox = useCompanyPolicyReviewStatisticsBox(companyName);
 
   return (
     <CompanyAndJobTitleWrapper
@@ -64,31 +60,48 @@ const CompanyFamilyChildcareRemoteWorkProvider: React.FC &
       pageName={companyName}
       tabType={TabType.FAMILY_CHILDCARE}
     >
-      <CanonicalNameRedirect canonicalName={canonicalName}>
-        <LeavePolicyHelmet
-          companyName={companyName}
-          policy={Policy.REMOTE_WORK}
-          page={page}
-          section={section}
-        />
-        <LeavePolicySection
-          title="遠端工作制度"
-          icon={remoteWorkIcon}
-          availabilityTitle="是否可以遠端工作？"
-          availabilityBulletByLabel={REMOTE_WORK_AVAILABILITY_BULLET_BY_LABEL}
-          complianceTitle="遠端工作每週天數？"
-          complianceBulletByLabel={REMOTE_WORK_FREQUENCY_BULLET_BY_LABEL}
-          section={section}
-          availabilityColumnTitle="是否可以遠端工作"
-          complianceColumnTitle="每週遠端工作天數"
-          filterOptions={FILTER_OPTIONS}
-          selectedHasPolicy={selectedHasPolicy}
-          onToggleHasPolicy={toggleHasPolicy}
-          reviewsBox={reviewsBox}
-          page={page}
-          pageSize={PAGE_SIZE}
-        />
-      </CanonicalNameRedirect>
+      <PageBoxRenderer
+        pageType={PageType.COMPANY}
+        pageName={companyName}
+        tabType={TabType.FAMILY_CHILDCARE}
+        box={statisticsBox}
+        render={({ policyReviewStatistics }): React.ReactNode => {
+          const section = toLeaveSection(
+            policyReviewStatistics,
+            Policy.REMOTE_WORK,
+          );
+
+          return (
+            <>
+              <LeavePolicyHelmet
+                companyName={companyName}
+                policy={Policy.REMOTE_WORK}
+                page={page}
+                section={section}
+              />
+              <LeavePolicySection
+                title="遠端工作制度"
+                icon={remoteWorkIcon}
+                availabilityTitle="是否可以遠端工作？"
+                availabilityBulletByLabel={
+                  REMOTE_WORK_AVAILABILITY_BULLET_BY_LABEL
+                }
+                complianceTitle="遠端工作每週天數？"
+                complianceBulletByLabel={REMOTE_WORK_FREQUENCY_BULLET_BY_LABEL}
+                section={section}
+                availabilityColumnTitle="是否可以遠端工作"
+                complianceColumnTitle="每週遠端工作天數"
+                filterOptions={FILTER_OPTIONS}
+                selectedHasPolicy={selectedHasPolicy}
+                onToggleHasPolicy={toggleHasPolicy}
+                reviewsBox={reviewsBox}
+                page={page}
+                pageSize={PAGE_SIZE}
+              />
+            </>
+          );
+        }}
+      />
     </CompanyAndJobTitleWrapper>
   );
 };

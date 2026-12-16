@@ -3,13 +3,13 @@ import { useDispatch } from 'react-redux';
 
 import { queryRatingStatistics } from 'actions/company';
 import Glike from 'common/icons/Glike';
-import CanonicalNameRedirect from 'components/CompanyAndJobTitle/CanonicalNameRedirect';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import familyCareLeaveIcon from 'components/CompanyAndJobTitle/familyCareLeaveIcon.svg';
 import LeavePolicySection, {
   FilterOption,
 } from 'components/CompanyAndJobTitle/LeavePolicySection';
 import LeavePolicyHelmet from 'components/CompanyAndJobTitle/LeavePolicySection/Helmet';
+import PageBoxRenderer from 'components/CompanyAndJobTitle/PageBoxRenderer';
 import { toLeaveSection } from 'components/CompanyAndJobTitle/policyReviewStatistics';
 import { LeaveBulletByLabel } from 'components/CompanyAndJobTitle/policyTypes';
 import { PAGE_SIZE, PageType, TabType } from 'constants/companyJobTitle';
@@ -21,7 +21,7 @@ import useCompanyNameParam from './useCompanyNameParam';
 import useCompanyPolicyReviewsBox, {
   createLeavePolicyFetchData,
 } from './useCompanyPolicyReviewsBox';
-import useCompanyPolicyReviewStatistics from './useCompanyPolicyReviewStatistics';
+import useCompanyPolicyReviewStatisticsBox from './useCompanyPolicyReviewStatisticsBox';
 import useHasPolicyFilter from './useHasPolicyFilter';
 
 const AVAILABILITY_BULLET_BY_LABEL: LeaveBulletByLabel = {
@@ -63,14 +63,7 @@ const CompanyFamilyChildcareFamilyCareLeaveProvider: React.FC &
     dispatch(queryRatingStatistics(companyName));
   }, [dispatch, companyName]);
 
-  const {
-    canonicalName,
-    policyReviewStatistics,
-  } = useCompanyPolicyReviewStatistics(companyName);
-  const section = toLeaveSection(
-    policyReviewStatistics,
-    Policy.FAMILY_CARE_LEAVE,
-  );
+  const statisticsBox = useCompanyPolicyReviewStatisticsBox(companyName);
 
   return (
     <CompanyAndJobTitleWrapper
@@ -78,31 +71,46 @@ const CompanyFamilyChildcareFamilyCareLeaveProvider: React.FC &
       pageName={companyName}
       tabType={TabType.FAMILY_CHILDCARE}
     >
-      <CanonicalNameRedirect canonicalName={canonicalName}>
-        <LeavePolicyHelmet
-          companyName={companyName}
-          policy={Policy.FAMILY_CARE_LEAVE}
-          page={page}
-          section={section}
-        />
-        <LeavePolicySection
-          title="家庭照顧假"
-          icon={familyCareLeaveIcon}
-          availabilityTitle="是否請得到家庭照顧假？"
-          availabilityBulletByLabel={AVAILABILITY_BULLET_BY_LABEL}
-          complianceTitle="家庭照顧假法規符合度"
-          complianceBulletByLabel={COMPLIANCE_BULLET_BY_LABEL}
-          section={section}
-          availabilityColumnTitle="是否請得到家庭照顧假"
-          complianceColumnTitle="勞基法符合度"
-          filterOptions={FILTER_OPTIONS}
-          selectedHasPolicy={selectedHasPolicy}
-          onToggleHasPolicy={toggleHasPolicy}
-          reviewsBox={reviewsBox}
-          page={page}
-          pageSize={PAGE_SIZE}
-        />
-      </CanonicalNameRedirect>
+      <PageBoxRenderer
+        pageType={PageType.COMPANY}
+        pageName={companyName}
+        tabType={TabType.FAMILY_CHILDCARE}
+        box={statisticsBox}
+        render={({ policyReviewStatistics }): React.ReactNode => {
+          const section = toLeaveSection(
+            policyReviewStatistics,
+            Policy.FAMILY_CARE_LEAVE,
+          );
+
+          return (
+            <>
+              <LeavePolicyHelmet
+                companyName={companyName}
+                policy={Policy.FAMILY_CARE_LEAVE}
+                page={page}
+                section={section}
+              />
+              <LeavePolicySection
+                title="家庭照顧假"
+                icon={familyCareLeaveIcon}
+                availabilityTitle="是否請得到家庭照顧假？"
+                availabilityBulletByLabel={AVAILABILITY_BULLET_BY_LABEL}
+                complianceTitle="家庭照顧假法規符合度"
+                complianceBulletByLabel={COMPLIANCE_BULLET_BY_LABEL}
+                section={section}
+                availabilityColumnTitle="是否請得到家庭照顧假"
+                complianceColumnTitle="勞基法符合度"
+                filterOptions={FILTER_OPTIONS}
+                selectedHasPolicy={selectedHasPolicy}
+                onToggleHasPolicy={toggleHasPolicy}
+                reviewsBox={reviewsBox}
+                page={page}
+                pageSize={PAGE_SIZE}
+              />
+            </>
+          );
+        }}
+      />
     </CompanyAndJobTitleWrapper>
   );
 };

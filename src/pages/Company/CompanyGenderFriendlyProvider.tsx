@@ -8,10 +8,10 @@ import {
   queryRatingStatistics,
 } from 'actions/company';
 import { paramsSelector } from 'common/routing/selectors';
-import CanonicalNameRedirect from 'components/CompanyAndJobTitle/CanonicalNameRedirect';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import GenderFriendly from 'components/CompanyAndJobTitle/GenderFriendly';
 import useFemaleManagerStatisticsItem from 'components/CompanyAndJobTitle/GenderFriendly/useFemaleManagerStatisticsItem';
+import PageBoxRenderer from 'components/CompanyAndJobTitle/PageBoxRenderer';
 import { toGenderFriendlyData } from 'components/CompanyAndJobTitle/policyReviewStatistics';
 import { PageType, TabType } from 'constants/companyJobTitle';
 import { ServerSideRender } from 'types/serverSideRender';
@@ -19,7 +19,7 @@ import { ServerSideRender } from 'types/serverSideRender';
 import useCompanyNameParam, {
   companyNameSelector,
 } from './useCompanyNameParam';
-import useCompanyPolicyReviewStatistics from './useCompanyPolicyReviewStatistics';
+import useCompanyPolicyReviewStatisticsBox from './useCompanyPolicyReviewStatisticsBox';
 
 type Params = { companyName: string };
 
@@ -44,11 +44,7 @@ const CompanyGenderFriendlyProvider: React.FC &
     companyName,
   );
 
-  const {
-    canonicalName,
-    policyReviewStatistics,
-  } = useCompanyPolicyReviewStatistics(companyName);
-  const data = toGenderFriendlyData(policyReviewStatistics);
+  const statisticsBox = useCompanyPolicyReviewStatisticsBox(companyName);
 
   return (
     <CompanyAndJobTitleWrapper
@@ -56,12 +52,18 @@ const CompanyGenderFriendlyProvider: React.FC &
       pageName={companyName}
       tabType={TabType.GENDER_FRIENDLY}
     >
-      <CanonicalNameRedirect canonicalName={canonicalName}>
-        <GenderFriendly
-          data={data}
-          femaleManagerStatisticsItem={femaleManagerStatisticsItem}
-        />
-      </CanonicalNameRedirect>
+      <PageBoxRenderer
+        pageType={PageType.COMPANY}
+        pageName={companyName}
+        tabType={TabType.GENDER_FRIENDLY}
+        box={statisticsBox}
+        render={({ policyReviewStatistics }): React.ReactNode => (
+          <GenderFriendly
+            data={toGenderFriendlyData(policyReviewStatistics)}
+            femaleManagerStatisticsItem={femaleManagerStatisticsItem}
+          />
+        )}
+      />
     </CompanyAndJobTitleWrapper>
   );
 };
