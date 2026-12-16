@@ -1,14 +1,13 @@
 import React from 'react';
-import Helmet from 'react-helmet';
 
+import HelmetMeta from 'common/HelmetMeta';
 import {
   Aspect,
   aspectTranslation,
   generateAspectURL,
 } from 'constants/companyJobTitle';
-import { SITE_NAME } from 'constants/helmetData';
 import { AspectRatingStatisticsInIndex } from 'reducers/companyIndex';
-import { formatCanonicalPath, formatTitle } from 'utils/helmetHelper';
+import { formatCanonicalPath } from 'utils/helmetHelper';
 
 // 各面向的延伸關鍵字，會接在公司名稱後面
 const aspectKeywords: Record<Aspect, string[]> = {
@@ -55,17 +54,12 @@ const CompanyWorkExperiencesAspectHelmet: React.FC<
   const url = formatCanonicalPath(path);
 
   return (
-    <Helmet>
-      <title itemProp="name" lang="zh-TW">
-        {title}
-      </title>
-      <meta name="description" content={description} />
-      <meta property="og:title" content={formatTitle(title, SITE_NAME)} />
-      <meta property="og:description" content={description} />
-      <meta name="keywords" content={formatKeywords(companyName, aspect)} />
-      <meta property="og:url" content={url} />
-      <link rel="canonical" href={url} />
-    </Helmet>
+    <HelmetMeta
+      title={title}
+      description={description}
+      keywords={formatKeywords(companyName, aspect)}
+      url={url}
+    />
   );
 };
 

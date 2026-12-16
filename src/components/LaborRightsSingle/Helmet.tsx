@@ -1,14 +1,9 @@
 import React from 'react';
-import Helmet from 'react-helmet';
 import { generatePath } from 'react-router';
 
 import { LaborRightEntry } from 'apis/queryLaborRights';
-import { SITE_NAME } from 'constants/helmetData';
-import {
-  formatCanonicalPath,
-  formatTitle,
-  formatUrl,
-} from 'utils/helmetHelper';
+import HelmetMeta from 'common/HelmetMeta';
+import { formatCanonicalPath, formatUrl } from 'utils/helmetHelper';
 
 type EntryHelmetProps = {
   entry: LaborRightEntry;
@@ -20,19 +15,12 @@ const EntryHelmet: React.FC<EntryHelmetProps> = ({ entry }) => {
   const path = generatePath('/labor-rights/:entryId', { entryId: entry.id });
 
   return (
-    <Helmet>
-      <title itemProp="name" lang="zh-TW">
-        {seoTitle}
-      </title>
-      <meta name="description" content={seoDescription} />
-      <meta property="og:title" content={formatTitle(seoTitle, SITE_NAME)} />
-      <meta property="og:description" content={seoDescription} />
-      {entry.coverUrl && (
-        <meta property="og:image" content={formatUrl(entry.coverUrl)} />
-      )}
-      <meta property="og:url" content={formatCanonicalPath(path)} />
-      <link rel="canonical" href={formatCanonicalPath(path)} />
-    </Helmet>
+    <HelmetMeta
+      title={seoTitle}
+      description={seoDescription}
+      url={formatCanonicalPath(path)}
+      image={entry.coverUrl ? formatUrl(entry.coverUrl) : undefined}
+    />
   );
 };
 

@@ -1,10 +1,9 @@
 import PropTypes from 'prop-types';
 import React, { Fragment } from 'react';
-import Helmet from 'react-helmet';
 
+import HelmetMeta from 'common/HelmetMeta';
 import SeoStructure from 'common/Seo/SeoStructure';
-import { SITE_NAME } from 'constants/helmetData';
-import { formatCanonicalPath, formatTitle } from 'utils/helmetHelper';
+import { formatCanonicalPath } from 'utils/helmetHelper';
 
 import {
   metaDescriptionSelector,
@@ -18,19 +17,11 @@ const SeoHelmet = ({ experience }) => {
   let description = metaDescriptionSelector(experience);
   description = description.slice(0, 160);
   return (
-    <Helmet>
-      <title itemProp="name" lang="zh-TW">
-        {title}
-      </title>
-      <meta name="description" content={description} />
-      <meta property="og:title" content={formatTitle(title, SITE_NAME)} />
-      <meta property="og:description" content={description} />
-      <meta
-        property="og:url"
-        content={formatCanonicalPath(`/experiences/${id}`)}
-      />
-      <link rel="canonical" href={formatCanonicalPath(`/experiences/${id}`)} />
-    </Helmet>
+    <HelmetMeta
+      title={title}
+      description={description}
+      url={formatCanonicalPath(`/experiences/${id}`)}
+    />
   );
 };
 
