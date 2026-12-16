@@ -46,7 +46,7 @@ const FamilyChildcareSnippetBlock: React.FC = () => {
     familyCareLeave,
     flexibleHours,
     remoteWork,
-  } = toFamilyChildcareData(box.data);
+  } = toFamilyChildcareData(box.data && box.data.policyReviewStatistics);
   const flexibleHoursSection = {
     dataCount: flexibleHours.dataCount,
     availability: flexibleHours,

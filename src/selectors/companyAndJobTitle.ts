@@ -1,6 +1,6 @@
 import { CompanyInIndex } from 'apis/queryCompanies';
 import { CompanyIsSubscribed } from 'apis/queryCompanyIsSubscribed';
-import { PolicyReviewStatistics } from 'apis/queryCompanyPolicyReviewStatistics';
+import { CompanyPolicyReviewStatistics } from 'apis/queryCompanyPolicyReviewStatistics';
 import { RatingStatistics } from 'apis/queryCompanyRatingStatistics';
 import { TopNJobTitles } from 'apis/queryCompanyTopNJobTitles';
 import { JobTitleInIndex } from 'apis/queryJobTitles';
@@ -43,7 +43,7 @@ export const companyRatingStatisticsBoxSelectorByName = (
 
 export const companyPolicyReviewStatisticsBoxSelectorByName = (
   companyName: string,
-) => (state: RootState): FetchBox<PolicyReviewStatistics[] | null> =>
+) => (state: RootState): FetchBox<CompanyPolicyReviewStatistics | null> =>
   state.companyIndex.policyReviewStatisticsByName[companyName] ||
   getUnfetched();
 

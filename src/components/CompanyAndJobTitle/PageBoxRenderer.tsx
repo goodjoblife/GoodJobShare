@@ -1,16 +1,20 @@
 import React from 'react';
+import { useLocation } from 'react-router-dom';
 
 import NotFoundStatus from 'common/routing/NotFound';
 import Redirect from 'common/routing/Redirect';
 import BoxRenderer from 'common/StatusRenderer';
-import { generateTabURL, PageType, TabType } from 'constants/companyJobTitle';
+import {
+  PageType,
+  replacePageNameInPath,
+  TabType,
+} from 'constants/companyJobTitle';
 import FetchBox from 'utils/fetchBox';
 
 import EmptyView from './EmptyView';
 
 interface PageData {
   name: string;
-  [key: string]: unknown;
 }
 
 interface PageBoxRendererProps<T extends PageData> {
@@ -28,6 +32,8 @@ const PageBoxRenderer = <T extends PageData>({
   box,
   render,
 }: PageBoxRendererProps<T>): React.ReactNode => {
+  const { pathname } = useLocation();
+
   /* 處理
    * 1. 當 fetching                   --> 應顯示 Loading (目前由 BoxRenderer 處理)
    * 2. 當 box.data === null          --> 應顯示 NotFoundStatus (後端無公司)
@@ -47,10 +53,10 @@ const PageBoxRenderer = <T extends PageData>({
           );
         }
         if (data.name !== pageName) {
-          const path = generateTabURL({
+          const path = replacePageNameInPath({
+            pathname,
             pageType,
             pageName: data.name,
-            tabType,
           });
           return <Redirect to={path} />;
         }

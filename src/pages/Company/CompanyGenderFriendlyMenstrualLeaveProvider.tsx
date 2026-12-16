@@ -9,6 +9,7 @@ import LeavePolicySection, {
 } from 'components/CompanyAndJobTitle/LeavePolicySection';
 import LeavePolicyHelmet from 'components/CompanyAndJobTitle/LeavePolicySection/Helmet';
 import menstrualLeaveIcon from 'components/CompanyAndJobTitle/menstrualLeaveIcon.svg';
+import PageBoxRenderer from 'components/CompanyAndJobTitle/PageBoxRenderer';
 import { toLeaveSection } from 'components/CompanyAndJobTitle/policyReviewStatistics';
 import { LeaveBulletByLabel } from 'components/CompanyAndJobTitle/policyTypes';
 import { PAGE_SIZE, PageType, TabType } from 'constants/companyJobTitle';
@@ -20,7 +21,7 @@ import useCompanyNameParam from './useCompanyNameParam';
 import useCompanyPolicyReviewsBox, {
   createLeavePolicyFetchData,
 } from './useCompanyPolicyReviewsBox';
-import useCompanyPolicyReviewStatistics from './useCompanyPolicyReviewStatistics';
+import useCompanyPolicyReviewStatisticsBox from './useCompanyPolicyReviewStatisticsBox';
 import useHasPolicyFilter from './useHasPolicyFilter';
 
 const AVAILABILITY_BULLET_BY_LABEL: LeaveBulletByLabel = {
@@ -62,11 +63,7 @@ const CompanyGenderFriendlyMenstrualLeaveProvider: React.FC &
     dispatch(queryRatingStatistics(companyName));
   }, [dispatch, companyName]);
 
-  const policyReviewStatistics = useCompanyPolicyReviewStatistics(companyName);
-  const section = toLeaveSection(
-    policyReviewStatistics,
-    Policy.MENSTRUAL_LEAVE,
-  );
+  const statisticsBox = useCompanyPolicyReviewStatisticsBox(companyName);
 
   return (
     <CompanyAndJobTitleWrapper
@@ -74,28 +71,45 @@ const CompanyGenderFriendlyMenstrualLeaveProvider: React.FC &
       pageName={companyName}
       tabType={TabType.GENDER_FRIENDLY}
     >
-      <LeavePolicyHelmet
-        companyName={companyName}
-        policy={Policy.MENSTRUAL_LEAVE}
-        page={page}
-        section={section}
-      />
-      <LeavePolicySection
-        title="生理假"
-        icon={menstrualLeaveIcon}
-        availabilityTitle="是否請得到生理假"
-        availabilityBulletByLabel={AVAILABILITY_BULLET_BY_LABEL}
-        complianceTitle="生理假法規符合度"
-        complianceBulletByLabel={COMPLIANCE_BULLET_BY_LABEL}
-        section={section}
-        availabilityColumnTitle="是否請得到生理假"
-        complianceColumnTitle="勞基法符合度"
-        filterOptions={FILTER_OPTIONS}
-        selectedHasPolicy={selectedHasPolicy}
-        onToggleHasPolicy={toggleHasPolicy}
-        reviewsBox={reviewsBox}
-        page={page}
-        pageSize={PAGE_SIZE}
+      <PageBoxRenderer
+        pageType={PageType.COMPANY}
+        pageName={companyName}
+        tabType={TabType.GENDER_FRIENDLY}
+        box={statisticsBox}
+        render={({ policyReviewStatistics }): React.ReactNode => {
+          const section = toLeaveSection(
+            policyReviewStatistics,
+            Policy.MENSTRUAL_LEAVE,
+          );
+
+          return (
+            <>
+              <LeavePolicyHelmet
+                companyName={companyName}
+                policy={Policy.MENSTRUAL_LEAVE}
+                page={page}
+                section={section}
+              />
+              <LeavePolicySection
+                title="生理假"
+                icon={menstrualLeaveIcon}
+                availabilityTitle="是否請得到生理假"
+                availabilityBulletByLabel={AVAILABILITY_BULLET_BY_LABEL}
+                complianceTitle="生理假法規符合度"
+                complianceBulletByLabel={COMPLIANCE_BULLET_BY_LABEL}
+                section={section}
+                availabilityColumnTitle="是否請得到生理假"
+                complianceColumnTitle="勞基法符合度"
+                filterOptions={FILTER_OPTIONS}
+                selectedHasPolicy={selectedHasPolicy}
+                onToggleHasPolicy={toggleHasPolicy}
+                reviewsBox={reviewsBox}
+                page={page}
+                pageSize={PAGE_SIZE}
+              />
+            </>
+          );
+        }}
       />
     </CompanyAndJobTitleWrapper>
   );

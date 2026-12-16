@@ -9,6 +9,7 @@ import LeavePolicySection, {
   FilterOption,
 } from 'components/CompanyAndJobTitle/LeavePolicySection';
 import LeavePolicyHelmet from 'components/CompanyAndJobTitle/LeavePolicySection/Helmet';
+import PageBoxRenderer from 'components/CompanyAndJobTitle/PageBoxRenderer';
 import { toLeaveSection } from 'components/CompanyAndJobTitle/policyReviewStatistics';
 import { PAGE_SIZE, PageType, TabType } from 'constants/companyJobTitle';
 import { Policy } from 'constants/policy';
@@ -19,7 +20,7 @@ import useCompanyNameParam from './useCompanyNameParam';
 import useCompanyPolicyReviewsBox, {
   createLeavePolicyFetchData,
 } from './useCompanyPolicyReviewsBox';
-import useCompanyPolicyReviewStatistics from './useCompanyPolicyReviewStatistics';
+import useCompanyPolicyReviewStatisticsBox from './useCompanyPolicyReviewStatisticsBox';
 import useHasPolicyFilter from './useHasPolicyFilter';
 
 const FILTER_OPTIONS: FilterOption[] = [
@@ -48,11 +49,7 @@ const CompanyFamilyChildcareFlexibleHoursProvider: React.FC &
     dispatch(queryRatingStatistics(companyName));
   }, [dispatch, companyName]);
 
-  const policyReviewStatistics = useCompanyPolicyReviewStatistics(companyName);
-  const section = toLeaveSection(
-    policyReviewStatistics,
-    Policy.FLEXIBLE_WORKING_HOUR,
-  );
+  const statisticsBox = useCompanyPolicyReviewStatisticsBox(companyName);
 
   return (
     <CompanyAndJobTitleWrapper
@@ -60,25 +57,44 @@ const CompanyFamilyChildcareFlexibleHoursProvider: React.FC &
       pageName={companyName}
       tabType={TabType.FAMILY_CHILDCARE}
     >
-      <LeavePolicyHelmet
-        companyName={companyName}
-        policy={Policy.FLEXIBLE_WORKING_HOUR}
-        page={page}
-        section={section}
-      />
-      <LeavePolicySection
-        title="彈性上下班時間制度"
-        icon={flexibleHoursIcon}
-        availabilityTitle="是否有彈性上下班時間制度？"
-        availabilityBulletByLabel={FLEXIBLE_HOURS_AVAILABILITY_BULLET_BY_LABEL}
-        section={section}
-        availabilityColumnTitle="是否有彈性上下班時間制度"
-        filterOptions={FILTER_OPTIONS}
-        selectedHasPolicy={selectedHasPolicy}
-        onToggleHasPolicy={toggleHasPolicy}
-        reviewsBox={reviewsBox}
-        page={page}
-        pageSize={PAGE_SIZE}
+      <PageBoxRenderer
+        pageType={PageType.COMPANY}
+        pageName={companyName}
+        tabType={TabType.FAMILY_CHILDCARE}
+        box={statisticsBox}
+        render={({ policyReviewStatistics }): React.ReactNode => {
+          const section = toLeaveSection(
+            policyReviewStatistics,
+            Policy.FLEXIBLE_WORKING_HOUR,
+          );
+
+          return (
+            <>
+              <LeavePolicyHelmet
+                companyName={companyName}
+                policy={Policy.FLEXIBLE_WORKING_HOUR}
+                page={page}
+                section={section}
+              />
+              <LeavePolicySection
+                title="彈性上下班時間制度"
+                icon={flexibleHoursIcon}
+                availabilityTitle="是否有彈性上下班時間制度？"
+                availabilityBulletByLabel={
+                  FLEXIBLE_HOURS_AVAILABILITY_BULLET_BY_LABEL
+                }
+                section={section}
+                availabilityColumnTitle="是否有彈性上下班時間制度"
+                filterOptions={FILTER_OPTIONS}
+                selectedHasPolicy={selectedHasPolicy}
+                onToggleHasPolicy={toggleHasPolicy}
+                reviewsBox={reviewsBox}
+                page={page}
+                pageSize={PAGE_SIZE}
+              />
+            </>
+          );
+        }}
       />
     </CompanyAndJobTitleWrapper>
   );

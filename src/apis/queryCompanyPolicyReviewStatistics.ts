@@ -42,22 +42,22 @@ export type PolicyReviewStatistics = {
   remoteWorkPolicyCount: RemoteWorkPolicyCount[] | null;
 };
 
+export type CompanyPolicyReviewStatistics = Company & {
+  policyReviewStatistics: PolicyReviewStatistics[];
+};
+
 type QueryCompanyPolicyReviewStatisticsData = {
-  company:
-    | (Company & {
-        policyReviewStatistics: PolicyReviewStatistics[];
-      })
-    | null;
+  company: CompanyPolicyReviewStatistics | null;
 };
 
 const queryCompanyPolicyReviewStatistics = ({
   companyName,
 }: {
   companyName: string;
-}): Promise<PolicyReviewStatistics[] | null> =>
+}): Promise<QueryCompanyPolicyReviewStatisticsData['company']> =>
   graphqlClient<QueryCompanyPolicyReviewStatisticsData>({
     query: queryCompanyPolicyReviewStatisticsGql,
     variables: { companyName },
-  }).then(data => (data.company ? data.company.policyReviewStatistics : null));
+  }).then(data => data.company);
 
 export default queryCompanyPolicyReviewStatistics;

@@ -2,23 +2,22 @@ import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { queryCompanyPolicyReviewStatistics } from 'actions/company';
-import { PolicyReviewStatistics } from 'apis/queryCompanyPolicyReviewStatistics';
+import { CompanyPolicyReviewStatistics } from 'apis/queryCompanyPolicyReviewStatistics';
 import { companyPolicyReviewStatisticsBoxSelectorByName } from 'selectors/companyAndJobTitle';
-import { isFetched } from 'utils/fetchBox';
+import FetchBox from 'utils/fetchBox';
 
-const useCompanyPolicyReviewStatistics = (
+const useCompanyPolicyReviewStatisticsBox = (
   companyName: string,
-): PolicyReviewStatistics[] | null => {
+): FetchBox<CompanyPolicyReviewStatistics | null> => {
   const dispatch = useDispatch();
 
   useEffect(() => {
     dispatch(queryCompanyPolicyReviewStatistics(companyName));
   }, [dispatch, companyName]);
 
-  const box = useSelector(
+  return useSelector(
     companyPolicyReviewStatisticsBoxSelectorByName(companyName),
   );
-  return isFetched(box) ? box.data : null;
 };
 
-export default useCompanyPolicyReviewStatistics;
+export default useCompanyPolicyReviewStatisticsBox;

@@ -6,6 +6,7 @@ import queryCompanyPolicyReviewsApi, {
   Policy,
 } from 'apis/queryCompanyPolicyReviews';
 import queryCompanyPolicyReviewStatisticsApi, {
+  CompanyPolicyReviewStatistics,
   PolicyReviewStatistics,
 } from 'apis/queryCompanyPolicyReviewStatistics';
 import companyIndex, { CompanyPolicyReviewsState } from 'reducers/companyIndex';
@@ -34,19 +35,22 @@ const mockQuery = queryCompanyPolicyReviewStatisticsApi as jest.MockedFunction<
 
 const COMPANY_NAME = 'TEST COMPANY';
 
-const statistics = (yes: number): PolicyReviewStatistics[] => [
-  {
-    policy: 'MENSTRUAL_LEAVE',
-    hasPolicyCount: { yes, no: 0, unknown: 0 },
-    complianceCount: null,
-    remoteWorkPolicyCount: null,
-  } as PolicyReviewStatistics,
-];
+const statistics = (yes: number): CompanyPolicyReviewStatistics => ({
+  name: COMPANY_NAME,
+  policyReviewStatistics: [
+    {
+      policy: 'MENSTRUAL_LEAVE',
+      hasPolicyCount: { yes, no: 0, unknown: 0 },
+      complianceCount: null,
+      remoteWorkPolicyCount: null,
+    } as PolicyReviewStatistics,
+  ],
+});
 
 const setup = (
-  initialData?: PolicyReviewStatistics[],
+  initialData?: CompanyPolicyReviewStatistics,
 ): {
-  select: () => FetchBox<PolicyReviewStatistics[] | null>;
+  select: () => FetchBox<CompanyPolicyReviewStatistics | null>;
   query: (options?: { force?: boolean }) => Promise<unknown>;
 } => {
   const reducer = combineReducers({ companyIndex });
@@ -58,7 +62,7 @@ const setup = (
       box: getFetched(initialData),
     });
   }
-  const select = (): FetchBox<PolicyReviewStatistics[] | null> =>
+  const select = (): FetchBox<CompanyPolicyReviewStatistics | null> =>
     companyPolicyReviewStatisticsBoxSelectorByName(COMPANY_NAME)(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       store.getState() as any,

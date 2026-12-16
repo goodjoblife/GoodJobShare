@@ -171,6 +171,22 @@ export const generatePageURL = ({
     pageName,
   });
 
+// 網址固定是 /:pageTypeURL/:pageName/...，只換掉 pageName 這一段，保留後面的分頁與子頁
+export const replacePageNameInPath = ({
+  pathname,
+  pageType,
+  pageName,
+}: {
+  pathname: string;
+  pageType: PageType;
+  pageName: string;
+}): string => {
+  const subPathSegments = pathname.split('/').slice(3);
+  return [generatePageURL({ pageType, pageName }), ...subPathSegments].join(
+    '/',
+  );
+};
+
 export const generateTabURL = ({
   pageType,
   pageName,
