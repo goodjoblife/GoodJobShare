@@ -4,12 +4,11 @@ import { useDispatch } from 'react-redux';
 
 import { fetchSubscriptionPlans } from 'actions/payment';
 import Heading from 'common/base/Heading';
-import HelmetMeta from 'common/HelmetMeta';
 import Loading from 'common/Loader';
+import StaticHelmet from 'common/StaticHelmet';
 import { subscriptionType } from 'constants/subscription';
 import { useSubscriptionPlans } from 'hooks/payment/usePayment';
 import { isFetched, isUnfetched } from 'utils/fetchBox';
-import { formatCanonicalPath } from 'utils/helmetHelper';
 
 import CardSection from './CardSection';
 import styles from './PlanPage.module.css';
@@ -39,10 +38,7 @@ const PlanPage = () => {
 
   return (
     <div className={styles.container}>
-      <HelmetMeta
-        title="解鎖全站資料方式"
-        url={formatCanonicalPath('/plans')}
-      />
+      <StaticHelmet.Plans />
       <div className={styles.content}>
         <Heading className={styles.title} size="l">
           解鎖全站資料方式
