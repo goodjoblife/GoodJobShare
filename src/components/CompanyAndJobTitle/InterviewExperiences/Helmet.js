@@ -19,7 +19,7 @@ const CompanyInterviewExperienceHelmet = ({
       : `${companyName} 面試心得 - 第${page}頁`;
 
   // description
-  let description = `目前還沒有${companyName}}的面試心得。分享你的面試心得，一起讓職場更透明！`;
+  let description = `目前還沒有${companyName}的面試心得。分享你的面試心得，一起讓職場更透明！`;
   if (totalCount > 0) {
     const jobTitles = topNJobTitles
       ? topNJobTitles.map(item => item.name).join('、')
