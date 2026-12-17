@@ -7,6 +7,7 @@ import {
   queryCompanySalaryWorkTime,
   queryCompanySalaryWorkTimeStatistics,
   queryCompanyTopNJobTitles,
+  queryCompanyWorkExperiencesAspectStatistics,
   queryRatingStatistics,
 } from 'actions/company';
 import { paramsSelector, querySelector } from 'common/routing/selectors';
@@ -133,6 +134,10 @@ const CompanySalaryWorkTimeProvider = () => {
   }, [dispatch, companyName]);
 
   useEffect(() => {
+    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName }));
+  }, [dispatch, companyName]);
+
+  useEffect(() => {
     dispatch(
       queryCompanySalaryWorkTimeStatistics({
         companyName,
@@ -235,6 +240,7 @@ CompanySalaryWorkTimeProvider.fetchData = ({
     ),
     dispatch(queryCompanyOverviewStatistics(companyName)),
     dispatch(queryRatingStatistics(companyName)),
+    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName })),
     dispatch(
       queryCompanyTopNJobTitles({
         companyName,
