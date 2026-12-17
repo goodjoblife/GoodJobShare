@@ -14,6 +14,7 @@ import { isFetched } from 'utils/fetchBox';
 import { formatCanonicalPath } from 'utils/helmetHelper';
 
 import { formatPolicySummaryItem } from '../policyHelmetHelper';
+import formatFemaleManagerPercentage from './formatFemaleManagerPercentage';
 import { FemaleManagerItem, GenderFriendlyData } from './GenderFriendly';
 
 type GenderFriendlyHelmetProps = {
@@ -45,7 +46,9 @@ const GenderFriendlyHelmet: React.FC<GenderFriendlyHelmetProps> = ({
       data.menstrualLeave.availability,
     ),
     femaleManagerStatisticsItem
-      ? `女性主管比例 ${femaleManagerStatisticsItem.percentage}%`
+      ? `女性主管比例 ${formatFemaleManagerPercentage(
+          femaleManagerStatisticsItem.percentage,
+        )}%`
       : null,
     genderAspect && genderAspect.ratingCount > 0
       ? `性別友善度平均 ${genderAspect.averageRating.toFixed(1)} 分（${
