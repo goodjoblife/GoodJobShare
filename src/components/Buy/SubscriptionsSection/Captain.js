@@ -3,16 +3,13 @@ import PropTypes from 'prop-types';
 import React from 'react';
 
 import { Link, P, Section } from 'common/base';
-import { formatCommaSeparatedNumber } from 'utils/stringUtil';
+import UnlockScope from 'common/UnlockScope';
 
 import styles from './SubscriptionsSection.module.css';
 
-const Captain = ({ dataCount, endDateTime }) => (
+const Captain = ({ endDateTime }) => (
   <Section className={styles.captain}>
-    <P>
-      解鎖範圍：全站 {formatCommaSeparatedNumber(dataCount || 0)}{' '}
-      筆面試經驗、評價、薪資工時、制度資料，及期間內新增的資料
-    </P>
+    <UnlockScope />
     <P>
       使用期間：現在 ~ {format(endDateTime || new Date(), 'yyyy-MM-dd hh:mm a')}
     </P>
@@ -26,7 +23,6 @@ const Captain = ({ dataCount, endDateTime }) => (
 );
 
 Captain.propTypes = {
-  dataCount: PropTypes.number.isRequired,
   endDateTime: PropTypes.instanceOf(Date).isRequired,
 };
 

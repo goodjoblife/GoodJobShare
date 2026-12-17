@@ -2,7 +2,6 @@ import PropTypes from 'prop-types';
 import React, { useMemo } from 'react';
 
 import { Section } from 'common/base';
-import { useTotalCount } from 'hooks/useCount';
 import { calcEndTime } from 'utils/dateUtil';
 
 import Captain from './Captain';
@@ -14,7 +13,6 @@ const SubscriptionsSection = ({
   setSelectedId,
   ...props
 }) => {
-  const dataCount = useTotalCount();
   const endDateTime = useMemo(() => {
     if (Array.isArray(plans) && selectedId !== undefined) {
       const currentPlan = plans.find(plan => plan.skuId === selectedId);
@@ -33,7 +31,7 @@ const SubscriptionsSection = ({
         selectedId={selectedId}
         setSelectedId={setSelectedId}
       />
-      <Captain dataCount={dataCount} endDateTime={endDateTime} />
+      <Captain endDateTime={endDateTime} />
     </Section>
   );
 };
