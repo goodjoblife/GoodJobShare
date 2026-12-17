@@ -8,7 +8,7 @@ import {
   generateAspectURL,
 } from 'constants/companyJobTitle';
 import { AspectRatingStatisticsInIndex } from 'reducers/companyIndex';
-import { companyWorkExperiencesAspectStatisticsBoxSelectorByName } from 'selectors/companyAndJobTitle';
+import { companyAspectStatisticsBoxSelectorByName } from 'selectors/companyAndJobTitle';
 import { isFetched } from 'utils/fetchBox';
 
 import { useCompanyName } from './PageContextProvider';
@@ -18,7 +18,7 @@ const useAllAspectRatingStatistics = (
   companyName: string,
 ): AspectRatingStatisticsInIndex[] => {
   const box = useSelector(
-    companyWorkExperiencesAspectStatisticsBoxSelectorByName(companyName),
+    companyAspectStatisticsBoxSelectorByName(companyName),
   );
   if (!isFetched(box) || !box.data) return [];
   return box.data.companyAspectRatingStatistics;
@@ -26,7 +26,7 @@ const useAllAspectRatingStatistics = (
 
 const useIsAspectStatisticsFetched = (companyName: string): boolean => {
   const box = useSelector(
-    companyWorkExperiencesAspectStatisticsBoxSelectorByName(companyName),
+    companyAspectStatisticsBoxSelectorByName(companyName),
   );
   return isFetched(box);
 };

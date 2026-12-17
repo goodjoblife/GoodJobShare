@@ -1,4 +1,5 @@
 import {
+  SET_ASPECT_STATISTICS,
   SET_COMPANY_ESG_SALARY_DATA,
   SET_COMPANY_TOP_N_JOB_TITLES,
   SET_INDEX,
@@ -14,7 +15,6 @@ import {
   SET_SALARY_WORK_TIME_STATISTICS,
   SET_WORK_EXPERIENCES,
   SET_WORK_EXPERIENCES_ASPECT_EXPERIENCES,
-  SET_WORK_EXPERIENCES_ASPECT_STATISTICS,
 } from 'actions/company';
 import {
   AspectRatingStatistics,
@@ -165,7 +165,7 @@ type State = {
     string,
     FetchBox<CompanyWorkExperienceResult | null>
   >;
-  workExperiencesAspectStatisticsByName: Record<
+  aspectStatisticsByName: Record<
     string,
     FetchBox<AspectStatisticsDataInIndex | null>
   >;
@@ -195,7 +195,7 @@ const preloadedState: State = {
   timeAndSalaryStatisticsByName: {},
   interviewExperiencesByName: {},
   workExperiencesByName: {},
-  workExperiencesAspectStatisticsByName: {},
+  aspectStatisticsByName: {},
   workExperiencesAspectExperiencesByName: {},
   isSubscribedByName: {},
   // companyName --> box
@@ -376,7 +376,7 @@ const reducer = createReducer(preloadedState, {
       },
     };
   },
-  [SET_WORK_EXPERIENCES_ASPECT_STATISTICS]: (
+  [SET_ASPECT_STATISTICS]: (
     state,
     {
       companyName,
@@ -388,8 +388,8 @@ const reducer = createReducer(preloadedState, {
   ) => {
     return {
       ...state,
-      workExperiencesAspectStatisticsByName: {
-        ...state.workExperiencesAspectStatisticsByName,
+      aspectStatisticsByName: {
+        ...state.aspectStatisticsByName,
         [companyName]: box,
       },
     };

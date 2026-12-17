@@ -54,6 +54,7 @@ import {
 } from 'reducers/companyIndex';
 import { tokenSelector } from 'selectors/authSelector';
 import {
+  companyAspectStatisticsBoxSelectorByName,
   companyEsgSalaryDataBoxSelectorByName,
   companyIndexesBoxSelectorAtPage,
   companyInterviewExperiencesBoxSelectorByName,
@@ -67,7 +68,6 @@ import {
   companySalaryWorkTimeStatisticsBoxSelectorByName,
   companyTopNJobTitlesBoxSelectorByName,
   companyWorkExperiencesAspectExperiencesBoxSelectorByName,
-  companyWorkExperiencesAspectStatisticsBoxSelectorByName,
   companyWorkExperiencesBoxSelectorByName,
 } from 'selectors/companyAndJobTitle';
 import { HAS_POLICY_VALUES } from 'selectors/policyFilter';
@@ -91,8 +91,7 @@ export const SET_SALARY_WORK_TIME_STATISTICS =
   '@@COMPANY/SET_SALARY_WORK_TIME_STATISTICS';
 export const SET_INTERVIEW_EXPERIENCES = '@@COMPANY/SET_INTERVIEW_EXPERIENCES';
 export const SET_WORK_EXPERIENCES = '@@COMPANY/SET_WORK_EXPERIENCES';
-export const SET_WORK_EXPERIENCES_ASPECT_STATISTICS =
-  '@@COMPANY/SET_WORK_EXPERIENCES_ASPECT_STATISTICS';
+export const SET_ASPECT_STATISTICS = '@@COMPANY/SET_ASPECT_STATISTICS';
 export const SET_WORK_EXPERIENCES_ASPECT_EXPERIENCES =
   '@@COMPANY/SET_WORK_EXPERIENCES_ASPECT_EXPERIENCES';
 export const SET_INDEX = '@@COMPANY/SET_INDEX';
@@ -811,42 +810,40 @@ const normalizeAspectStatistics = (
   return { ...data, companyAspectRatingStatistics };
 };
 
-const setWorkExperiencesAspectStatistics = (
+const setAspectStatistics = (
   companyName: string,
   box: FetchBox<AspectStatisticsDataInIndex | null>,
 ): AnyAction => ({
-  type: SET_WORK_EXPERIENCES_ASPECT_STATISTICS,
+  type: SET_ASPECT_STATISTICS,
   companyName,
   box,
 });
 
-export const queryCompanyWorkExperiencesAspectStatistics = ({
+export const queryCompanyAspectStatistics = ({
   companyName,
 }: {
   companyName: string;
 }): Thunk => async (dispatch, getState): Promise<unknown> => {
-  const box = companyWorkExperiencesAspectStatisticsBoxSelectorByName(
-    companyName,
-  )(getState());
+  const box = companyAspectStatisticsBoxSelectorByName(companyName)(getState());
 
   if (isFetching(box) || isFetched(box)) {
     return;
   }
 
-  dispatch(setWorkExperiencesAspectStatistics(companyName, toFetching(box)));
+  dispatch(setAspectStatistics(companyName, toFetching(box)));
 
   try {
     const data = await queryCompanyAspectRatingStatisticsApi({
       companyName,
     });
     dispatch(
-      setWorkExperiencesAspectStatistics(
+      setAspectStatistics(
         companyName,
         getFetched(normalizeAspectStatistics(data)),
       ),
     );
   } catch (error) {
-    dispatch(setWorkExperiencesAspectStatistics(companyName, getError(error)));
+    dispatch(setAspectStatistics(companyName, getError(error)));
   }
 };
 
