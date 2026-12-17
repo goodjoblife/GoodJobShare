@@ -55,9 +55,10 @@ UI 層元件**一律不讀 route params**（`useParams`、`useCompanyNameParam`�
 - 多處讀同一個 box 沒有關係：action 會跳過已在抓或已抓到的 box，只會發一次請求。
 - 透過 props 拿到 box 的元件不用抓，責任在呼叫 `useSelector` 的那一層（例如 Provider 讀出 box 交給 `PageBoxRenderer`）。
 - 讀 UI 狀態、登入狀態這類不需要向後端抓的 store 資料，不在此限。
+- Helmet 只讀不抓：它的內容是給爬蟲的，要不要有資料取決於 SSR 的 `fetchData`，客戶端補抓幫不上忙。Helmet 讀了哪些資料，就要確認該頁的 `fetchData` 有列出。
 - SSR 不適用：`fetchData` 只能掛在 route 元件上，要預先抓的資料仍由各頁 Provider 的 `fetchData` 列出（見下方 Provider 層）。
 
-`StatisticsCard`、`SubscribeNotificationButton` 已照此辦理；面向評分（`AspectScoreCard`、`useAspectsData`、Helmet）與 ESG（`useFemaleManagerStatisticsItem`）仍靠 Provider 抓，尚待遷移。
+`StatisticsCard`、`SubscribeNotificationButton` 已照此辦理；面向評分（`AspectScoreCard`、`useAspectsData`）與 ESG（`useFemaleManagerStatisticsItem`）仍靠 Provider 抓，尚待遷移。
 
 ### `PageContextProvider` — 頁面身分
 
