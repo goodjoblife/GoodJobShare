@@ -192,3 +192,21 @@ describe('清除', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 });
+
+describe('文字頁自動聚焦', () => {
+  it('內容空白時聚焦輸入框', () => {
+    renderActiveItem({ defaultValue: savedItem.slice(0, 3).concat('') });
+
+    fireEvent.click(screen.getByText('繼續'));
+
+    expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+
+  it('已有內容時不聚焦', () => {
+    renderActiveItem({ defaultValue: savedItem });
+
+    fireEvent.click(screen.getByText('繼續'));
+
+    expect(screen.getByRole('textbox')).not.toHaveFocus();
+  });
+});

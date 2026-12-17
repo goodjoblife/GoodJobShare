@@ -1,18 +1,19 @@
 import { withShape } from 'airbnb-prop-types';
 import cn from 'classnames';
 import PropTypes from 'prop-types';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { NavigatorButton } from 'common/FormBuilder/NavigatorBlock';
 
 import Option from './Option';
 import formStyles from '../../FormBuilder.module.css';
 import { OptionPropType } from '../Checkbox/PropTypes';
+import focusNextEmptyInput from '../focusNextEmptyInput';
 import Rating from '../Rating';
-import Textarea from '../TextArea';
 import styles from './styles.module.css';
 import commonStyles from '../styles.module.css';
 import Text from '../Text';
+import Textarea from '../TextArea';
 
 const ActiveItem = ({
   page,
@@ -40,6 +41,18 @@ const ActiveItem = ({
   const [text, setText] = useState(defaultText);
 
   const [warning, setWarning] = useState(null);
+
+  const subjectRef = useRef(null);
+  const textRef = useRef(null);
+  const inputs = [
+    { isEmpty: isElseOption && subject === '', ref: subjectRef },
+    { isEmpty: hasRating([subject, rating, text]) && rating === 0 },
+    { isEmpty: text === '', ref: textRef },
+  ];
+
+  useEffect(() => {
+    focusNextEmptyInput(inputs, -1);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onClear = useCallback(() => {
     onChange(null);
@@ -99,6 +112,8 @@ const ActiveItem = ({
             defaultValue={defaultSubject}
             value={subject}
             onChange={setSubject}
+            onConfirm={() => focusNextEmptyInput(inputs, 0)}
+            inputRef={subjectRef}
             placeholder={isElseOption ? placeholder : null}
           />
         )}
@@ -109,7 +124,10 @@ const ActiveItem = ({
             dataKey={dataKey}
             defaultValue={defaultRating}
             value={rating}
-            onChange={setRating}
+            onChange={rating => {
+              setRating(rating);
+              focusNextEmptyInput(inputs, 1);
+            }}
             ratingLabels={ratingLabels}
           />
         )}
@@ -122,6 +140,7 @@ const ActiveItem = ({
           placeholder={!isElseOption ? placeholder : null}
           value={text}
           onChange={setText}
+          inputRef={textRef}
           footnote={footnote}
           warning={warning}
         />
