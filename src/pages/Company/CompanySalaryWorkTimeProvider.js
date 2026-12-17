@@ -130,10 +130,6 @@ const CompanySalaryWorkTimeProvider = () => {
   );
 
   useEffect(() => {
-    dispatch(queryRatingStatistics(companyName));
-  }, [dispatch, companyName]);
-
-  useEffect(() => {
     dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName }));
   }, [dispatch, companyName]);
 
@@ -239,6 +235,7 @@ CompanySalaryWorkTimeProvider.fetchData = ({
       }),
     ),
     dispatch(queryCompanyOverviewStatistics(companyName)),
+    // 讓 SSR 的 HTML 就有標題下的評分（SEO）；客戶端由 StatisticsCard 自己抓
     dispatch(queryRatingStatistics(companyName)),
     dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName })),
     dispatch(

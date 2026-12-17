@@ -102,6 +102,7 @@ export const createLeavePolicyFetchData = (
   const hasPolicy = hasPolicyFromQuerySelector(query);
   const page = pageFromQuerySelector(query) as number;
   return Promise.all([
+    // 讓 SSR 的 HTML 就有標題下的評分（SEO）；客戶端由 StatisticsCard 自己抓
     dispatch(queryRatingStatistics(companyName)),
     dispatch(queryCompanyPolicyReviewStatistics(companyName)),
     dispatch(

@@ -63,10 +63,6 @@ const CompanyInterviewExperiencesProvider: React.FC &
   const limit = PAGE_SIZE;
 
   useEffect(() => {
-    dispatch(queryRatingStatistics(companyName));
-  }, [dispatch, companyName]);
-
-  useEffect(() => {
     dispatch(queryCompanyTopNJobTitles({ companyName }));
   }, [dispatch, companyName]);
 
@@ -129,6 +125,7 @@ CompanyInterviewExperiencesProvider.fetchData = async ({
         sortBy,
       }),
     ),
+    // 讓 SSR 的 HTML 就有標題下的評分（SEO）；客戶端由 StatisticsCard 自己抓
     dispatch(queryRatingStatistics(companyName)),
     dispatch(
       queryCompanyTopNJobTitles({

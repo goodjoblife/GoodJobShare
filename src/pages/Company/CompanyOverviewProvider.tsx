@@ -62,10 +62,6 @@ const CompanyOverviewProvider: React.FC & ServerSideRender<Params> = () => {
   );
 
   useEffect(() => {
-    dispatch(queryRatingStatistics(companyName));
-  }, [dispatch, companyName]);
-
-  useEffect(() => {
     dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName }));
   }, [dispatch, companyName]);
 
@@ -120,6 +116,7 @@ CompanyOverviewProvider.fetchData = ({
   return Promise.all([
     dispatch(queryCompanyOverview(companyName)),
     dispatch(queryCompanyOverviewStatistics(companyName)),
+    // 讓 SSR 的 HTML 就有標題下的評分（SEO）；客戶端由 StatisticsCard 自己抓
     dispatch(queryRatingStatistics(companyName)),
     dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName })),
     dispatch(queryCompanyPolicyReviewStatistics(companyName)),

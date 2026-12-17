@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import Skeleton from 'react-loading-skeleton';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
+import { queryRatingStatistics } from 'actions/company';
 import ThumbImage from 'common/icons/thumb.svg';
 import { PageType } from 'constants/companyJobTitle';
 import { companyRatingStatisticsBoxSelectorByName } from 'selectors/companyAndJobTitle';
@@ -18,6 +19,13 @@ const StatisticsCard: React.FC<StatisticsCardProps> = ({
   pageType,
   pageName,
 }) => {
+  const dispatch = useDispatch();
+  useEffect(() => {
+    if (pageType === PageType.COMPANY) {
+      dispatch(queryRatingStatistics(pageName));
+    }
+  }, [dispatch, pageType, pageName]);
+
   const ratingStatistcsBox = useSelector(
     companyRatingStatisticsBoxSelectorByName(pageName),
   );
