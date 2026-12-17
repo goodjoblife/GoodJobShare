@@ -18,7 +18,7 @@ const StatisticsCard: React.FC<StatisticsCardProps> = ({
   pageType,
   pageName,
 }) => {
-  const ratingStatistcsBox = useSelector(
+  const ratingStatisticsBox = useSelector(
     companyRatingStatisticsBoxSelectorByName(pageName),
   );
 
@@ -26,8 +26,8 @@ const StatisticsCard: React.FC<StatisticsCardProps> = ({
     return null;
   }
 
-  const data = ratingStatistcsBox.data;
-  const isLoading = isFetching(ratingStatistcsBox);
+  const data = ratingStatisticsBox.data;
+  const isLoading = isFetching(ratingStatisticsBox);
   if (!data && !isLoading) {
     return null;
   }
