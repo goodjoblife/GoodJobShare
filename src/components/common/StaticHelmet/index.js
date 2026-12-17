@@ -176,6 +176,19 @@ export default {
       <link rel="canonical" href={formatCanonicalPath('/user-terms')} />
     </Helmet>
   ),
+  Plans: () => (
+    <Helmet>
+      <title itemProp="name" lang="zh-TW">
+        解鎖全站資料方式
+      </title>
+      <meta
+        property="og:title"
+        content={formatTitle('解鎖全站資料方式', SITE_NAME)}
+      />
+      <meta property="og:url" content={formatCanonicalPath('/plans')} />
+      <link rel="canonical" href={formatCanonicalPath('/plans')} />
+    </Helmet>
+  ),
   Faq: () => (
     <Helmet>
       <title itemProp="name" lang="zh-TW">
