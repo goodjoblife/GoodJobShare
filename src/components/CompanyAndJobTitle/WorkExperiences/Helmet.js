@@ -1,10 +1,9 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import Helmet from 'react-helmet';
 
+import HelmetMeta from 'common/HelmetMeta';
 import { generateTabURL, PageType, TabType } from 'constants/companyJobTitle';
-import { SITE_NAME } from 'constants/helmetData';
-import { formatCanonicalPath, formatTitle } from 'utils/helmetHelper';
+import { formatCanonicalPath } from 'utils/helmetHelper';
 
 const CompanyWorkExperienceHelmet = ({ companyName, page, totalCount }) => {
   // title
@@ -26,20 +25,12 @@ const CompanyWorkExperienceHelmet = ({ companyName, page, totalCount }) => {
   const url = formatCanonicalPath(path);
 
   return (
-    <Helmet>
-      <title itemProp="name" lang="zh-TW">
-        {title}
-      </title>
-      <meta name="description" content={description} />
-      <meta property="og:title" content={formatTitle(title, SITE_NAME)} />
-      <meta property="og:description" content={description} />
-      <meta
-        name="keywords"
-        content={`${companyName}評價, ${companyName}內部實況, ${companyName}企業文化, ${companyName}職場甘苦談`}
-      />
-      <meta property="og:url" content={url} />
-      <link rel="canonical" href={url} />
-    </Helmet>
+    <HelmetMeta
+      title={title}
+      description={description}
+      keywords={`${companyName}評價, ${companyName}內部實況, ${companyName}企業文化, ${companyName}職場甘苦談`}
+      url={url}
+    />
   );
 };
 
@@ -68,20 +59,12 @@ const JobTitleWorkExperienceHelmet = ({ jobTitle, page, totalCount }) => {
   const url = formatCanonicalPath(path);
 
   return (
-    <Helmet>
-      <title itemProp="name" lang="zh-TW">
-        {title}
-      </title>
-      <meta name="description" content={description} />
-      <meta property="og:title" content={formatTitle(title, SITE_NAME)} />
-      <meta property="og:description" content={description} />
-      <meta
-        name="keywords"
-        content={`${jobTitle}評價, ${jobTitle}職場甘苦談`}
-      />
-      <meta property="og:url" content={url} />
-      <link rel="canonical" href={url} />
-    </Helmet>
+    <HelmetMeta
+      title={title}
+      description={description}
+      keywords={`${jobTitle}評價, ${jobTitle}職場甘苦談`}
+      url={url}
+    />
   );
 };
 

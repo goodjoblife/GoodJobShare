@@ -1,7 +1,7 @@
 import React from 'react';
-import Helmet from 'react-helmet';
 import { useSelector } from 'react-redux';
 
+import HelmetMeta from 'common/HelmetMeta';
 import { generatePageURL, PageType } from 'constants/companyJobTitle';
 import { SITE_NAME } from 'constants/helmetData';
 import {
@@ -79,17 +79,12 @@ export const CompanyOverviewHelmet: React.FC<CompanyOverviewHelmetProps> = ({
 
   return (
     <>
-      <Helmet>
-        <title itemProp="name" lang="zh-TW">
-          {title}
-        </title>
-        <meta name="description" content={description} />
-        <meta property="og:title" content={formatTitle(title, SITE_NAME)} />
-        <meta property="og:description" content={description} />
-        <meta name="keywords" content={formatKeyword(companyName)} />
-        <meta property="og:url" content={url} />
-        <link rel="canonical" href={url} />
-      </Helmet>
+      <HelmetMeta
+        title={title}
+        description={description}
+        keywords={formatKeyword(companyName)}
+        url={url}
+      />
       {isFetched(ratingStatistcsBox) && ratingStatistcsBox.data && (
         <EmployerAggregateRatingSeo
           title={formatTitle(title, SITE_NAME)}
@@ -134,16 +129,11 @@ export const JobTitleOverviewHelmet: React.FC<JobTitleOverviewHelmetProps> = ({
   const url = formatCanonicalPath(path);
 
   return (
-    <Helmet>
-      <title itemProp="name" lang="zh-TW">
-        {title}
-      </title>
-      <meta name="description" content={description} />
-      <meta property="og:title" content={formatTitle(title, SITE_NAME)} />
-      <meta property="og:description" content={description} />
-      <meta name="keywords" content={formatKeyword(jobTitle)} />
-      <meta property="og:url" content={url} />
-      <link rel="canonical" href={url} />
-    </Helmet>
+    <HelmetMeta
+      title={title}
+      description={description}
+      keywords={formatKeyword(jobTitle)}
+      url={url}
+    />
   );
 };
