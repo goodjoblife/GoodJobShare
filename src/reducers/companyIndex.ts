@@ -17,8 +17,8 @@ import {
   SET_WORK_EXPERIENCES_ASPECT_EXPERIENCES,
 } from 'actions/company';
 import {
-  AspectRatingStatistics,
-  AspectStatisticsData,
+  AspectRatingStatisticsResponse,
+  AspectStatisticsResponse,
 } from 'apis/aspectRatingStatistics';
 import { InterviewExperience, WorkExperience } from 'apis/experience';
 import {
@@ -101,18 +101,18 @@ export type CompanyWorkExperienceResult = {
 
 // API 的 aspect 是 wire 值（中文），進 store 前由 actions/company.ts 正規化成
 // Aspect，因此 store 裡的形狀與 apis/aspectRatingStatistics 的不同
-export type AspectRatingStatisticsInIndex = Omit<
-  AspectRatingStatistics,
+export type AspectRatingStatistics = Omit<
+  AspectRatingStatisticsResponse,
   'aspect'
 > & {
   aspect: Aspect;
 };
 
-export type AspectStatisticsDataInIndex = Omit<
-  AspectStatisticsData,
+export type AspectStatisticsData = Omit<
+  AspectStatisticsResponse,
   'companyAspectRatingStatistics'
 > & {
-  companyAspectRatingStatistics: AspectRatingStatisticsInIndex[];
+  companyAspectRatingStatistics: AspectRatingStatistics[];
 };
 
 // Flattened from QueryCompanyWorkExperiencesData, so a type is defined here
@@ -165,10 +165,7 @@ type State = {
     string,
     FetchBox<CompanyWorkExperienceResult | null>
   >;
-  aspectStatisticsByName: Record<
-    string,
-    FetchBox<AspectStatisticsDataInIndex | null>
-  >;
+  aspectStatisticsByName: Record<string, FetchBox<AspectStatisticsData | null>>;
   workExperiencesAspectExperiencesByName: Record<
     string,
     FetchBox<CompanyAspectExperienceResult | null>
@@ -383,7 +380,7 @@ const reducer = createReducer(preloadedState, {
       box,
     }: {
       companyName: string;
-      box: FetchBox<AspectStatisticsDataInIndex | null>;
+      box: FetchBox<AspectStatisticsData | null>;
     },
   ) => {
     return {

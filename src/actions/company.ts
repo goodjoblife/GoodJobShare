@@ -1,7 +1,7 @@
 import R from 'ramda';
 import { AnyAction } from 'redux';
 
-import { AspectStatisticsData } from 'apis/aspectRatingStatistics';
+import { AspectStatisticsResponse } from 'apis/aspectRatingStatistics';
 import queryCompaniesApi, { CompanyInIndex } from 'apis/queryCompanies';
 import queryCompanyAspectRatingStatisticsApi from 'apis/queryCompanyAspectRatingStatistics';
 import queryCompanyEsgSalaryDataApi from 'apis/queryCompanyEsgSalaryData';
@@ -41,8 +41,8 @@ import {
 } from 'constants/companyJobTitle';
 import { AppThunk, Thunk } from 'reducers';
 import {
-  AspectRatingStatisticsInIndex,
-  AspectStatisticsDataInIndex,
+  AspectRatingStatistics,
+  AspectStatisticsData,
   CompanyAspectExperienceResult,
   CompanyInterviewExperienceResult,
   CompanyOverview,
@@ -797,11 +797,11 @@ export const queryCompanyWorkExperiences = ({
 // 後端的 aspect 是 wire 值（中文）。在此正規化成 Aspect，store 之後一律是 enum；
 // 未知的值捨棄，不讓它冒充 Aspect
 const normalizeAspectStatistics = (
-  data: AspectStatisticsData | null,
-): AspectStatisticsDataInIndex | null => {
+  data: AspectStatisticsResponse | null,
+): AspectStatisticsData | null => {
   if (data === null) return null;
   const companyAspectRatingStatistics = data.companyAspectRatingStatistics.reduce(
-    (acc: AspectRatingStatisticsInIndex[], stat) => {
+    (acc: AspectRatingStatistics[], stat) => {
       const aspect = aspectFromAPIValue(stat.aspect);
       return aspect === undefined ? acc : [...acc, { ...stat, aspect }];
     },
@@ -812,7 +812,7 @@ const normalizeAspectStatistics = (
 
 const setAspectStatistics = (
   companyName: string,
-  box: FetchBox<AspectStatisticsDataInIndex | null>,
+  box: FetchBox<AspectStatisticsData | null>,
 ): AnyAction => ({
   type: SET_ASPECT_STATISTICS,
   companyName,
