@@ -3,39 +3,32 @@ import Skeleton from 'react-loading-skeleton';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { queryRatingStatistics } from 'actions/company';
+import { RatingStatistics } from 'apis/queryCompanyRatingStatistics';
 import ThumbImage from 'common/icons/thumb.svg';
-import { PageType } from 'constants/companyJobTitle';
 import { companyRatingStatisticsBoxSelectorByName } from 'selectors/companyAndJobTitle';
-import { isFetching } from 'utils/fetchBox';
+import FetchBox, { isFetching } from 'utils/fetchBox';
 
 import styles from './StatisticsCard.module.css';
+import { useCompanyName } from '../PageContextProvider';
 
-type StatisticsCardProps = {
-  pageName: string;
-  pageType: PageType;
-};
-
-const StatisticsCard: React.FC<StatisticsCardProps> = ({
-  pageType,
-  pageName,
-}) => {
+const useRatingStatisticsBox = (
+  companyName: string,
+): FetchBox<RatingStatistics | null> => {
   const dispatch = useDispatch();
   useEffect(() => {
-    if (pageType === PageType.COMPANY) {
-      dispatch(queryRatingStatistics(pageName));
-    }
-  }, [dispatch, pageType, pageName]);
+    dispatch(queryRatingStatistics(companyName));
+  }, [dispatch, companyName]);
 
-  const ratingStatistcsBox = useSelector(
-    companyRatingStatisticsBoxSelectorByName(pageName),
-  );
+  return useSelector(companyRatingStatisticsBoxSelectorByName(companyName));
+};
 
-  if (pageType !== PageType.COMPANY) {
-    return null;
-  }
+// 只在公司頁渲染，由呼叫端判斷 pageType
+const StatisticsCard: React.FC = () => {
+  const companyName = useCompanyName();
+  const ratingStatisticsBox = useRatingStatisticsBox(companyName);
 
-  const data = ratingStatistcsBox.data;
-  const isLoading = isFetching(ratingStatistcsBox);
+  const data = ratingStatisticsBox.data;
+  const isLoading = isFetching(ratingStatisticsBox);
   if (!data && !isLoading) {
     return null;
   }

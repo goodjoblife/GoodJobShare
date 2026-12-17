@@ -79,7 +79,7 @@ const CompanyAndJobTitleWrapper: React.FC<CompanyAndJobTitleWrapperProps> = ({
                 <SubscribeNotificationButton companyName={pageName} />
               )}
             </div>
-            <StatisticsCard pageType={pageType} pageName={pageName} />
+            {pageType === PageType.COMPANY && <StatisticsCard />}
           </div>
           <TabLinkGroup
             className=""
