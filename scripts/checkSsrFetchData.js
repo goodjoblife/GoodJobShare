@@ -343,6 +343,15 @@ const componentFile = route => {
   return declaration && declaration.getSourceFile().fileName;
 };
 
+// 頁面顯示成網址，path 是常數時把常數名稱放在括號裡
+const routeLabel = routePath => {
+  if (!routePath) return '（沒有 path）';
+  const expression = routePath.initializer;
+  if (ts.isStringLiteralLike(expression)) return expression.text;
+  const value = ts.isIdentifier(expression) && stringConstant(expression);
+  return value ? `${value}（${expression.text}）` : expression.getText();
+};
+
 // 跟 server 的 matchRoutes 一樣：有 routes 就往下找，最內層的 route 才是頁面，
 // 外層 route 的元件會一起 render
 const collectPages = (routes, parentFiles = []) =>
@@ -357,10 +366,9 @@ const collectPages = (routes, parentFiles = []) =>
       );
     }
     if (!fileName) return [];
-    const routePath = propertyOf(route, 'path');
     return [
       {
-        label: routePath ? routePath.initializer.getText() : '（沒有 path）',
+        label: routeLabel(propertyOf(route, 'path')),
         fileName,
         renderedFiles: [...parentFiles, fileName],
         fetchData: findFetchData(fileName),
@@ -537,6 +545,12 @@ const sum = (results, pick) =>
   results.reduce((total, result) => total + pick(result), 0);
 
 // 要補的地方：這頁的 fetchData；沒有 fetchData 就指向頁面元件
+const READ_LABEL = '讀取 store key 的 selector';
+const FIX_LABEL = '要補的 fetchData';
+
+const uncoveredReason = page =>
+  page.fetchData ? 'fetchData 沒抓' : '沒有 fetchData';
+
 const fixLocation = page =>
   page.fetchData
     ? location(page.fetchData.statement)
@@ -582,14 +596,11 @@ const printConsole = ({ results, unknownHandlers }) => {
   }
   failed.forEach(({ page, uncovered }) => {
     const { file, line } = fixLocation(page);
-    console.log(`\n${page.label} → ${file}:${line}`);
+    console.log(`\n頁面 ${page.label}`);
     uncovered.forEach(([key, wheres]) => {
-      console.log(
-        `  有讀 ${key}，${
-          page.fetchData ? 'fetchData 沒抓' : '沒有 fetchData'
-        }`,
-      );
-      wheres.forEach(where => console.log(`    讀取：${where}`));
+      console.log(`  store key ${key}：有讀，${uncoveredReason(page)}`);
+      wheres.forEach(where => console.log(`    ${READ_LABEL}：${where}`));
+      console.log(`    ${FIX_LABEL}：${file}:${line}`);
     });
   });
   if (markerErrors.size > 0) console.log('\n錯誤：標記');
@@ -630,15 +641,13 @@ const printGithub = ({ results, summary }) => {
     }),
   );
   pagesByKey.forEach(({ pages, wheres }, key) => {
-    const readLines = [...wheres].map(where => `讀取：${where}`);
+    const readLines = [...wheres].map(where => `${READ_LABEL}：${where}`);
     if (pages.length === 1) {
       const [page] = pages;
       annotate({
         ...fixLocation(page),
-        title: `有讀 ${key}，${
-          page.fetchData ? 'fetchData 沒抓' : '沒有 fetchData'
-        }`,
-        message: [...readLines, RESOLUTION].join('\n'),
+        title: `store key ${key}：有讀，${uncoveredReason(page)}`,
+        message: [`頁面：${page.label}`, ...readLines, RESOLUTION].join('\n'),
       });
       return;
     }
@@ -646,7 +655,7 @@ const printGithub = ({ results, summary }) => {
     annotate({
       file,
       line,
-      title: `${pages.length} 頁有讀 ${key}，fetchData 都沒抓`,
+      title: `store key ${key}：${pages.length} 頁有讀，fetchData 都沒抓`,
       message: [
         ...readLines,
         `頁面：${pages
@@ -678,7 +687,7 @@ const printGithub = ({ results, summary }) => {
       '',
       RESOLUTION,
       '',
-      '| 頁面 | fetchData | 有讀的 key | 讀取位置 |',
+      `| 頁面 | ${FIX_LABEL} | 有讀的 store key | ${READ_LABEL} |`,
       '|---|---|---|---|',
     );
     failed.forEach(({ page, uncovered }) =>
