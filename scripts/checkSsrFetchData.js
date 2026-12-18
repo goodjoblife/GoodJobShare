@@ -6,6 +6,8 @@
 //   useSelector(selector) → selector 讀 state.<slice>.<key>
 //   fetchData → (thunk/helper…) → { type: SET_X } → reducer 的 [SET_X] 寫 <key>
 //
+// 刻意只在客戶端抓的讀取，在 useSelector 上一行標 `// ssr-client-only: 原因`。
+//
 // 限制：import tree 比實際 render 多（例如職稱頁也 import 公司評分卡），會有誤報。
 
 const path = require('path');
@@ -261,6 +263,28 @@ const importTree = rootFileName => {
   return files;
 };
 
+const CLIENT_ONLY_MARKER = /ssr-client-only:?(.*)/;
+const markerErrors = new Set();
+
+// useSelector 所在敘述的上一行註解 `// ssr-client-only: 原因`：刻意只在客戶端抓
+const isMarkedClientOnly = node => {
+  let statement = node;
+  while (statement && !ts.isStatement(statement)) {
+    statement = statement.parent;
+  }
+  if (!statement) return false;
+  const text = statement.getSourceFile().getFullText();
+  const ranges = ts.getLeadingCommentRanges(text, statement.getFullStart());
+  return (ranges || []).some(range => {
+    const match = text.slice(range.pos, range.end).match(CLIENT_ONLY_MARKER);
+    if (!match) return false;
+    if (!match[1].trim()) {
+      markerErrors.add(`ssr-client-only 要寫原因：${position(statement)}`);
+    }
+    return true;
+  });
+};
+
 // <slice>.<key> → 讀取位置
 const collectSelectorReads = fileNames => {
   const reads = new Map();
@@ -270,7 +294,8 @@ const collectSelectorReads = fileNames => {
         ts.isCallExpression(node) &&
         ts.isIdentifier(node.expression) &&
         node.expression.text === 'useSelector' &&
-        node.arguments[0]
+        node.arguments[0] &&
+        !isMarkedClientOnly(node)
       ) {
         collectStoreReads(node.arguments[0]).forEach(key => {
           reads.set(key, [...(reads.get(key) || []), position(node)]);
@@ -335,6 +360,9 @@ const main = () => {
     console.log(`\n共 ${missingCount} 筆`);
     process.exitCode = 1;
   }
+
+  markerErrors.forEach(error => console.log(error));
+  if (markerErrors.size > 0) process.exitCode = 1;
 };
 
 main();

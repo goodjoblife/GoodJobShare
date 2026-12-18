@@ -24,6 +24,7 @@ const useCompanyIsSubscribedBox = (
     () => companyIsSubscribedBoxSelectorByName(companyName),
     [companyName],
   );
+  // ssr-client-only: 訂閱狀態因登入者而異，SSR 沒有登入資訊
   return useSelector(selector);
 };
 
