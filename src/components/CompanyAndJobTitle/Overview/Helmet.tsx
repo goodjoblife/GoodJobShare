@@ -43,7 +43,7 @@ export const CompanyOverviewHelmet: React.FC<CompanyOverviewHelmetProps> = ({
   interviewExperiencesCount,
   workExperiencesCount,
 }) => {
-  const ratingStatistcsBox = useSelector(
+  const ratingStatisticsBox = useSelector(
     companyRatingStatisticsBoxSelectorByName(companyName),
   );
   const topNJobTitlesBox = useSelector(
@@ -85,13 +85,13 @@ export const CompanyOverviewHelmet: React.FC<CompanyOverviewHelmetProps> = ({
         keywords={formatKeyword(companyName)}
         url={url}
       />
-      {isFetched(ratingStatistcsBox) && ratingStatistcsBox.data && (
+      {isFetched(ratingStatisticsBox) && ratingStatisticsBox.data && (
         <EmployerAggregateRatingSeo
           title={formatTitle(title, SITE_NAME)}
           description={description}
           companyName={companyName}
-          averageRating={ratingStatistcsBox.data.averageRating}
-          ratingCount={ratingStatistcsBox.data.ratingCount}
+          averageRating={ratingStatisticsBox.data.averageRating}
+          ratingCount={ratingStatisticsBox.data.ratingCount}
         />
       )}
     </>
