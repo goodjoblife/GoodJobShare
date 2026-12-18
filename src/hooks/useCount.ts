@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { queryExperienceCountIfUnfetched } from 'actions/experiences';
-import { querySalaryWorkTimeCountIfUnfetched } from 'actions/salaryWorkTime';
+import { queryExperienceCount } from 'actions/experiences';
+import { querySalaryWorkTimeCount } from 'actions/salaryWorkTime';
 import {
   experienceCountSelector,
   salaryWorkTimeCountSelector,
@@ -11,7 +11,7 @@ import {
 export const useExperienceCount = (): number => {
   const dispatch = useDispatch();
   useEffect(() => {
-    dispatch(queryExperienceCountIfUnfetched());
+    dispatch(queryExperienceCount());
   }, [dispatch]);
 
   // ssr-client-only: 全站分享數只用在付費牆、表單等提示文字，不需要 SSR
@@ -21,7 +21,7 @@ export const useExperienceCount = (): number => {
 export const useSalaryWorkTimeCount = (): number => {
   const dispatch = useDispatch();
   useEffect(() => {
-    dispatch(querySalaryWorkTimeCountIfUnfetched());
+    dispatch(querySalaryWorkTimeCount());
   }, [dispatch]);
 
   // ssr-client-only: 全站分享數只用在付費牆、表單等提示文字，不需要 SSR

@@ -9,7 +9,8 @@ import { experienceCountBoxSelector } from 'selectors/countSelector';
 import FetchBox, {
   getError,
   getFetched,
-  isUnfetched,
+  isFetched,
+  isFetching,
   toFetching,
 } from 'utils/fetchBox';
 
@@ -24,22 +25,19 @@ const setCount = (countBox: FetchBox<number>): AnyAction => ({
 
 export const queryExperienceCount = (): Thunk => async (
   dispatch,
+  getState,
 ): Promise<void> => {
+  const box = experienceCountBoxSelector(getState());
+  if (isFetching(box) || isFetched(box)) {
+    return;
+  }
+
   dispatch(setCount(toFetching()));
   try {
     const count = await queryExperienceCountApi();
     dispatch(setCount(getFetched(count)));
   } catch (error) {
     dispatch(setCount(getError(error)));
-  }
-};
-
-export const queryExperienceCountIfUnfetched = (): Thunk => async (
-  dispatch,
-  getState,
-): Promise<unknown> => {
-  if (isUnfetched(experienceCountBoxSelector(getState()))) {
-    return dispatch(queryExperienceCount());
   }
 };
 
