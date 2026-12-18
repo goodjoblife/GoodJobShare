@@ -47,10 +47,16 @@
   }
 }
 
-.icon {
+.icon,
+.tabItem .tabBarIcon {
   width: 26px;
   height: 26px;
   margin-bottom: 6px;
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
 }
 
 svg.icon {
