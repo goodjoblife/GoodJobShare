@@ -6,7 +6,7 @@ import {
   aspectTranslation,
   generateAspectURL,
 } from 'constants/companyJobTitle';
-import { AspectRatingStatisticsInIndex } from 'reducers/companyIndex';
+import { AspectRatingStatistics } from 'reducers/companyIndex';
 import { formatCanonicalPath } from 'utils/helmetHelper';
 
 // 各面向的延伸關鍵字，會接在公司名稱後面
@@ -31,7 +31,7 @@ type CompanyWorkExperiencesAspectHelmetProps = {
   companyName: string;
   aspect: Aspect;
   page: number;
-  statistics?: AspectRatingStatisticsInIndex;
+  statistics?: AspectRatingStatistics;
 };
 
 const CompanyWorkExperiencesAspectHelmet: React.FC<
