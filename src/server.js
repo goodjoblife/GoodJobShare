@@ -136,7 +136,7 @@ server.get(
         // location: 來自 withRouter 或 Route
         // history: 來自 withRouter 或 Route
         // see https://github.com/ReactTraining/react-router/blob/master/packages/react-router/docs/api/withRouter.md
-        // store: 提供 fetchData 可以 dispath action
+        // store: 提供 fetchData 可以 dispatch action
         await component.fetchData({ match, location, history, store });
       }
     }
