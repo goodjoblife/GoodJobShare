@@ -10,7 +10,8 @@
     "lint-staged": "lint-staged",
     "stylelint": "stylelint \"src/**/*.css\"",
     "testonly": "razzle test --env=jsdom",
-    "test": "npm run lint && npm run stylelint && npm run testonly",
+    "check:ssr-fetch-data": "node scripts/checkSsrFetchData.js",
+    "test": "npm run lint && npm run stylelint && npm run check:ssr-fetch-data && npm run testonly",
     "build": "tsc -b && razzle build",
     "prepare": "husky install"
   },

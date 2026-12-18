@@ -10,6 +10,7 @@ import styles from './CollapsedDrawer.module.css';
 const MILLISECONDS_OF_TWO_SUBMISSION_SPAN = 1000 * 60 * 60 * 24 * 30;
 
 const CollapsedDrawer = ({ title, render }) => {
+  // ssr-client-only: 問卷展開與否是使用者操作的 UI 狀態
   const isOpen = useSelector(state => state.questionnaireExpandedModal.isOpen);
   const dispatch = useDispatch();
   const handleToggleModalOpen = useCallback(() => {

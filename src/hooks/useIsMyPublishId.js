@@ -9,6 +9,7 @@ import { useLogin } from './login';
 
 const useIsMyPublishId = () => {
   const [isLoggedIn] = useLogin();
+  // ssr-client-only: 自己發布的經驗因登入者而異，SSR 沒有登入資訊
   const myPublishIdsBox = useSelector(myPublishIdsSelector);
   const dispatch = useDispatch();
 

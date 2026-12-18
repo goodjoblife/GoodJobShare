@@ -39,9 +39,11 @@ const ChartsZone: React.FC<ChartsZoneProps> = ({ companyName, jobTitle }) => {
     dispatch(queryJobTitleOverviewStatistics(jobTitle));
   }, [dispatch, jobTitle]);
 
+  // ssr-client-only: 圖表不需要出現在 SSR 的 HTML
   const companyStatisticsBox = useSelector(
     companyOverviewStatisticsBoxSelectorByName(companyName),
   );
+  // ssr-client-only: 圖表不需要出現在 SSR 的 HTML
   const jobTitleStatisticsBox = useSelector(
     jobTitleOverviewStatisticsBoxSelectorByName(jobTitle),
   );
