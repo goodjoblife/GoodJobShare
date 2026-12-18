@@ -18,6 +18,7 @@
 //
 // 限制：import tree 比實際 render 多（例如職稱頁也 import 公司評分卡），會有誤報。
 
+const fs = require('fs');
 const path = require('path');
 
 const ts = require('typescript');
@@ -48,10 +49,15 @@ const isProjectFile = fileName =>
   !fileName.endsWith('.d.ts') &&
   !/\.test\.[jt]sx?$/.test(fileName);
 
-const position = node => {
+const location = node => {
   const sourceFile = node.getSourceFile();
   const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart());
-  return `${path.relative(ROOT, sourceFile.fileName)}:${line + 1}`;
+  return { file: path.relative(ROOT, sourceFile.fileName), line: line + 1 };
+};
+
+const position = node => {
+  const { file, line } = location(node);
+  return `${file}:${line}`;
 };
 
 const declarationOfSymbol = symbol => {
@@ -144,8 +150,10 @@ const leadingComments = statement => {
   return (ranges || []).map(range => text.slice(range.pos, range.end));
 };
 
-// 標記寫錯（沒寫原因、多餘的 ssr-skip）
-const markerErrors = new Set();
+// 標記寫錯（沒寫原因、多餘的 ssr-skip）：位置 → 訊息
+const markerErrors = new Map();
+const addMarkerError = (message, node) =>
+  markerErrors.set(position(node), { message, ...location(node) });
 
 // ---------------------------------------------------------------------------
 // 1. slice 清單：slice 名稱 → reducer 檔案
@@ -400,7 +408,7 @@ const isMarkedClientOnly = node => {
     if (!match) return false;
     const reason = match[1].trim();
     if (!reason) {
-      markerErrors.add(`ssr-client-only 要寫原因：${position(statement)}`);
+      addMarkerError('ssr-client-only 要寫原因', statement);
     }
     clientOnlyMarkers.set(position(statement), reason);
     return true;
@@ -486,9 +494,7 @@ const collectSkippedKeys = statement => {
     if (!match) return;
     const [, key, reason] = match;
     if (!key || !reason.trim()) {
-      markerErrors.add(
-        `ssr-skip 要寫 <slice>.<key> 和原因：${position(statement)}`,
-      );
+      addMarkerError('ssr-skip 要寫 <slice>.<key> 和原因', statement);
       return;
     }
     keys.set(key, reason.trim());
@@ -503,10 +509,9 @@ const comparePage = (page, { reads, clientOnlyReads }, provided) => {
   const skipped = statement ? collectSkippedKeys(statement) : new Map();
   skipped.forEach((reason, key) => {
     if (!unprovided.some(([missingKey]) => missingKey === key)) {
-      markerErrors.add(
-        `多餘的 ssr-skip ${key}（沒讀到或 fetchData 已經抓了）：${position(
-          statement,
-        )}`,
+      addMarkerError(
+        `多餘的 ssr-skip ${key}（沒讀到或 fetchData 已經抓了）`,
+        statement,
       );
     }
   });
@@ -528,28 +533,51 @@ const comparePage = (page, { reads, clientOnlyReads }, provided) => {
 const sum = (results, pick) =>
   results.reduce((total, result) => total + pick(result), 0);
 
-const report = ({ results, slices, layoutFiles, unknownHandlers }) => {
+// 要補的地方：這頁的 fetchData；沒有 fetchData 就指向頁面元件
+const fixLocation = page =>
+  page.fetchData
+    ? location(page.fetchData.statement)
+    : { file: path.relative(ROOT, page.fileName), line: 1 };
+
+const summarize = ({ results, slices, layoutFiles }) => {
+  const providedCount = sum(results, r => r.providedCount);
+  const clientOnlyCount = sum(results, r => r.clientOnlyCount);
+  const skippedCount = sum(results, r => r.skipped.length);
+  const missingCount = sum(results, r => r.missing.length);
+  return [
+    `掃描 ${results.length} 頁、${slices.size} 個 slice，layout ${layoutFiles.size} 個檔案`,
+    `讀到 ${providedCount +
+      clientOnlyCount +
+      skippedCount +
+      missingCount} 筆（頁 × store key）`,
+    `  fetchData 有抓  ${providedCount}`,
+    `  例外  ${clientOnlyCount +
+      skippedCount}（ssr-client-only ${clientOnlyCount}、ssr-skip ${skippedCount}）`,
+    `  錯誤  ${missingCount}（漏抓）+ 標記錯誤 ${markerErrors.size}`,
+  ];
+};
+
+const printConsole = ({ results, unknownHandlers, summary }) => {
   unknownHandlers.forEach(where =>
     console.warn(`看不懂這個 reducer handler，略過：${where}`),
   );
 
-  const skippedCount = sum(results, r => r.skipped.length);
   console.log(`例外：ssr-client-only（標記 ${clientOnlyMarkers.size} 處）`);
   clientOnlyMarkers.forEach((reason, where) =>
     console.log(`  ${where}  ${reason}`),
   );
-  console.log(`例外：ssr-skip（${skippedCount} 筆）`);
+  console.log(`例外：ssr-skip（${sum(results, r => r.skipped.length)} 筆）`);
   results.forEach(({ page, skipped }) =>
     skipped.forEach(([key, reason]) =>
       console.log(`  ${page.label}  ${key}  ${reason}`),
     ),
   );
 
-  const missingCount = sum(results, r => r.missing.length);
-  if (missingCount > 0) console.log('\n錯誤：漏抓');
-  results.forEach(({ page, missing }) => {
-    if (missing.length === 0) return;
-    console.log(`\n${page.label} → ${path.relative(ROOT, page.fileName)}`);
+  const failed = results.filter(r => r.missing.length > 0);
+  if (failed.length > 0) console.log('\n錯誤：漏抓');
+  failed.forEach(({ page, missing }) => {
+    const { file, line } = fixLocation(page);
+    console.log(`\n${page.label} → ${file}:${line}`);
     missing.forEach(([key, wheres]) => {
       console.log(
         page.fetchData
@@ -560,24 +588,102 @@ const report = ({ results, slices, layoutFiles, unknownHandlers }) => {
     });
   });
   if (markerErrors.size > 0) console.log('\n錯誤：標記');
-  markerErrors.forEach(error => console.log(`  ${error}`));
-
-  const providedCount = sum(results, r => r.providedCount);
-  const clientOnlyCount = sum(results, r => r.clientOnlyCount);
-  const total = providedCount + clientOnlyCount + skippedCount + missingCount;
-  console.log(
-    [
-      '',
-      `掃描 ${results.length} 頁、${slices.size} 個 slice，layout ${layoutFiles.size} 個檔案`,
-      `讀到 ${total} 筆（頁 × store key）`,
-      `  fetchData 有抓  ${providedCount}`,
-      `  例外  ${clientOnlyCount +
-        skippedCount}（ssr-client-only ${clientOnlyCount}、ssr-skip ${skippedCount}）`,
-      `  錯誤  ${missingCount}（漏抓）+ 標記錯誤 ${markerErrors.size}`,
-    ].join('\n'),
+  markerErrors.forEach(({ message }, where) =>
+    console.log(`  ${message}：${where}`),
   );
 
-  if (missingCount > 0 || markerErrors.size > 0) process.exitCode = 1;
+  console.log(['', ...summary].join('\n'));
+};
+
+// GitHub Actions：在要補的 fetchData 那行加 annotation，完整清單寫進 job summary
+const escapeData = text =>
+  text
+    .replace(/%/g, '%25')
+    .replace(/\r/g, '%0D')
+    .replace(/\n/g, '%0A');
+const escapeProperty = text =>
+  escapeData(text)
+    .replace(/:/g, '%3A')
+    .replace(/,/g, '%2C');
+const annotate = ({ file, line, title, message }) =>
+  console.log(
+    `::error file=${escapeProperty(file)},line=${line},title=${escapeProperty(
+      title,
+    )}::${escapeData(message)}`,
+  );
+
+const printGithub = ({ results, summary }) => {
+  const failed = results.filter(r => r.missing.length > 0);
+  failed.forEach(({ page, missing }) =>
+    annotate({
+      ...fixLocation(page),
+      title: page.fetchData
+        ? `fetchData 沒抓 ${missing.length} 筆`
+        : `沒有 fetchData，讀了 ${missing.length} 筆`,
+      message: missing
+        .map(([key, wheres]) => `${key}（讀取：${wheres.join('、')}）`)
+        .join('\n'),
+    }),
+  );
+  markerErrors.forEach(({ message, file, line }) =>
+    annotate({ file, line, title: 'SSR 豁免標記', message }),
+  );
+
+  if (!process.env.GITHUB_STEP_SUMMARY) return;
+  const { GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_SHA } = process.env;
+  const link = ({ file, line }) =>
+    `[${file}:${line}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_SHA}/${file}#L${line})`;
+  const linkPosition = where => {
+    const [file, line] = where.split(':');
+    return link({ file, line });
+  };
+
+  const lines = ['## SSR fetchData check', '', '```', ...summary, '```'];
+  if (failed.length > 0) {
+    lines.push(
+      '',
+      '### 漏抓',
+      '',
+      '| 頁面 | 要補的地方 | 漏抓 | 讀取位置 |',
+      '|---|---|---|---|',
+    );
+    failed.forEach(({ page, missing }) =>
+      missing.forEach(([key, wheres]) =>
+        lines.push(
+          `| \`${page.label}\` | ${link(
+            fixLocation(page),
+          )} | \`${key}\` | ${wheres.map(linkPosition).join('<br>')} |`,
+        ),
+      ),
+    );
+  }
+  if (markerErrors.size > 0) {
+    lines.push('', '### 標記錯誤', '');
+    markerErrors.forEach(({ message, file, line }) =>
+      lines.push(`- ${link({ file, line })} ${message}`),
+    );
+  }
+  lines.push('', '<details><summary>例外</summary>', '');
+  clientOnlyMarkers.forEach((reason, where) =>
+    lines.push(`- ssr-client-only ${linkPosition(where)} ${reason}`),
+  );
+  results.forEach(({ page, skipped }) =>
+    skipped.forEach(([key, reason]) =>
+      lines.push(`- ssr-skip \`${page.label}\` \`${key}\` ${reason}`),
+    ),
+  );
+  lines.push('', '</details>', '');
+  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n'));
+};
+
+const report = ({ results, slices, layoutFiles, unknownHandlers }) => {
+  const summary = summarize({ results, slices, layoutFiles });
+  printConsole({ results, unknownHandlers, summary });
+  if (process.env.GITHUB_ACTIONS) printGithub({ results, summary });
+
+  if (results.some(r => r.missing.length > 0) || markerErrors.size > 0) {
+    process.exitCode = 1;
+  }
 };
 
 const main = () => {
