@@ -1,5 +1,5 @@
 /* eslint-disable no-console, @typescript-eslint/no-var-requires */
-// 檢查 SSR 漏抓：頁面 render 時 useSelector 讀到的資料，fetchData 有沒有抓。
+// 檢查 SSR 是否涵蓋頁面讀到的資料：頁面 render 時 useSelector 讀到的資料，fetchData 有沒有抓。
 // 漏了不會報錯，只是 SSR 的 HTML 少那塊。
 //
 // 流程（比對單位都是 store 的 <slice>.<key>）：
@@ -9,7 +9,7 @@
 //      SSR 會 render layout（Root 扣掉 routes.js）、外層 route 元件與這頁的元件
 //   4. 讀取清單：這些元件的 import tree 裡，useSelector 經 selector 讀到的 key
 //   5. 抓取清單：這頁的 fetchData 經 thunk／helper 送出的 action，用寫入表換成 key
-//   6. 比對：讀取減去抓取，再扣掉 ssr-skip，剩下的就是漏抓
+//   6. 比對：讀取減去抓取，再扣掉 ssr-skip，剩下的就是「未涵蓋」（有讀，fetchData 沒抓）
 //
 // 豁免標記（都要寫原因）：
 //   useSelector 上一行 `// ssr-client-only: 原因`：這筆資料到哪頁都不該 SSR
@@ -502,13 +502,13 @@ const collectSkippedKeys = statement => {
   return keys;
 };
 
-// 這頁讀到的每個 key 歸到一類：有抓、ssr-client-only、ssr-skip、漏抓
+// 這頁讀到的每個 key 歸到一類：有抓、ssr-client-only、ssr-skip、未涵蓋
 const comparePage = (page, { reads, clientOnlyReads }, provided) => {
   const unprovided = [...reads].filter(([key]) => !provided.has(key));
   const { statement } = page.fetchData || {};
   const skipped = statement ? collectSkippedKeys(statement) : new Map();
   skipped.forEach((reason, key) => {
-    if (!unprovided.some(([missingKey]) => missingKey === key)) {
+    if (!unprovided.some(([uncoveredKey]) => uncoveredKey === key)) {
       addMarkerError(
         `多餘的 ssr-skip ${key}（沒讀到或 fetchData 已經抓了）`,
         statement,
@@ -520,15 +520,18 @@ const comparePage = (page, { reads, clientOnlyReads }, provided) => {
     clientOnlyCount: [...clientOnlyReads.keys()].filter(key => !reads.has(key))
       .length,
     skipped: [...skipped].filter(([key]) =>
-      unprovided.some(([missingKey]) => missingKey === key),
+      unprovided.some(([uncoveredKey]) => uncoveredKey === key),
     ),
-    missing: unprovided.filter(([key]) => !skipped.has(key)),
+    uncovered: unprovided.filter(([key]) => !skipped.has(key)),
   };
 };
 
 // ---------------------------------------------------------------------------
 // 輸出
 // ---------------------------------------------------------------------------
+
+const RESOLUTION =
+  '處理方式：補進 fetchData；到哪頁都不該 SSR 就在讀取處標 ssr-client-only；只有這頁不需要就在 fetchData 上標 ssr-skip';
 
 const sum = (results, pick) =>
   results.reduce((total, result) => total + pick(result), 0);
@@ -543,21 +546,21 @@ const summarize = ({ results, slices, layoutFiles }) => {
   const providedCount = sum(results, r => r.providedCount);
   const clientOnlyCount = sum(results, r => r.clientOnlyCount);
   const skippedCount = sum(results, r => r.skipped.length);
-  const missingCount = sum(results, r => r.missing.length);
+  const uncoveredCount = sum(results, r => r.uncovered.length);
   return [
     `掃描 ${results.length} 頁、${slices.size} 個 slice，layout ${layoutFiles.size} 個檔案`,
     `讀到 ${providedCount +
       clientOnlyCount +
       skippedCount +
-      missingCount} 筆（頁 × store key）`,
+      uncoveredCount} 筆（頁 × store key）`,
     `  fetchData 有抓  ${providedCount}`,
     `  例外  ${clientOnlyCount +
       skippedCount}（ssr-client-only ${clientOnlyCount}、ssr-skip ${skippedCount}）`,
-    `  錯誤  ${missingCount}（漏抓）+ 標記錯誤 ${markerErrors.size}`,
+    `  錯誤  ${uncoveredCount}（未涵蓋）+ 標記錯誤 ${markerErrors.size}`,
   ];
 };
 
-const printConsole = ({ results, unknownHandlers, summary }) => {
+const printConsole = ({ results, unknownHandlers }) => {
   unknownHandlers.forEach(where =>
     console.warn(`看不懂這個 reducer handler，略過：${where}`),
   );
@@ -573,16 +576,18 @@ const printConsole = ({ results, unknownHandlers, summary }) => {
     ),
   );
 
-  const failed = results.filter(r => r.missing.length > 0);
-  if (failed.length > 0) console.log('\n錯誤：漏抓');
-  failed.forEach(({ page, missing }) => {
+  const failed = results.filter(r => r.uncovered.length > 0);
+  if (failed.length > 0) {
+    console.log(`\n錯誤：未涵蓋（有讀，fetchData 沒抓）\n  → ${RESOLUTION}`);
+  }
+  failed.forEach(({ page, uncovered }) => {
     const { file, line } = fixLocation(page);
     console.log(`\n${page.label} → ${file}:${line}`);
-    missing.forEach(([key, wheres]) => {
+    uncovered.forEach(([key, wheres]) => {
       console.log(
-        page.fetchData
-          ? `  fetchData 沒抓 ${key}`
-          : `  沒有 fetchData，讀了 ${key}`,
+        `  有讀 ${key}，${
+          page.fetchData ? 'fetchData 沒抓' : '沒有 fetchData'
+        }`,
       );
       wheres.forEach(where => console.log(`    讀取：${where}`));
     });
@@ -591,11 +596,9 @@ const printConsole = ({ results, unknownHandlers, summary }) => {
   markerErrors.forEach(({ message }, where) =>
     console.log(`  ${message}：${where}`),
   );
-
-  console.log(['', ...summary].join('\n'));
 };
 
-// GitHub Actions：在要補的 fetchData 那行加 annotation，完整清單寫進 job summary
+// GitHub Actions：每個未涵蓋的 key 一個 annotation，完整清單寫進 job summary
 const escapeData = text =>
   text
     .replace(/%/g, '%25')
@@ -613,18 +616,47 @@ const annotate = ({ file, line, title, message }) =>
   );
 
 const printGithub = ({ results, summary }) => {
-  const failed = results.filter(r => r.missing.length > 0);
-  failed.forEach(({ page, missing }) =>
-    annotate({
-      ...fixLocation(page),
-      title: page.fetchData
-        ? `fetchData 沒抓 ${missing.length} 筆`
-        : `沒有 fetchData，讀了 ${missing.length} 筆`,
-      message: missing
-        .map(([key, wheres]) => `${key}（讀取：${wheres.join('、')}）`)
-        .join('\n'),
+  const failed = results.filter(r => r.uncovered.length > 0);
+
+  // GitHub 每個 step 只顯示約 10 個 annotation，所以按 key 合併：
+  // 只有一頁的標在那頁的 fetchData，多頁的標在讀取處（通常是 layout 或共用元件）
+  const pagesByKey = new Map();
+  failed.forEach(({ page, uncovered }) =>
+    uncovered.forEach(([key, wheres]) => {
+      const entry = pagesByKey.get(key) || { pages: [], wheres: new Set() };
+      entry.pages.push(page);
+      wheres.forEach(where => entry.wheres.add(where));
+      pagesByKey.set(key, entry);
     }),
   );
+  pagesByKey.forEach(({ pages, wheres }, key) => {
+    const readLines = [...wheres].map(where => `讀取：${where}`);
+    if (pages.length === 1) {
+      const [page] = pages;
+      annotate({
+        ...fixLocation(page),
+        title: `有讀 ${key}，${
+          page.fetchData ? 'fetchData 沒抓' : '沒有 fetchData'
+        }`,
+        message: [...readLines, RESOLUTION].join('\n'),
+      });
+      return;
+    }
+    const [file, line] = [...wheres][0].split(':');
+    annotate({
+      file,
+      line,
+      title: `${pages.length} 頁有讀 ${key}，fetchData 都沒抓`,
+      message: [
+        ...readLines,
+        `頁面：${pages
+          .slice(0, 5)
+          .map(page => page.label)
+          .join('、')}${pages.length > 5 ? ` 等 ${pages.length} 頁` : ''}`,
+        RESOLUTION,
+      ].join('\n'),
+    });
+  });
   markerErrors.forEach(({ message, file, line }) =>
     annotate({ file, line, title: 'SSR 豁免標記', message }),
   );
@@ -642,13 +674,15 @@ const printGithub = ({ results, summary }) => {
   if (failed.length > 0) {
     lines.push(
       '',
-      '### 漏抓',
+      '### 未涵蓋（有讀，fetchData 沒抓）',
       '',
-      '| 頁面 | 要補的地方 | 漏抓 | 讀取位置 |',
+      RESOLUTION,
+      '',
+      '| 頁面 | fetchData | 有讀的 key | 讀取位置 |',
       '|---|---|---|---|',
     );
-    failed.forEach(({ page, missing }) =>
-      missing.forEach(([key, wheres]) =>
+    failed.forEach(({ page, uncovered }) =>
+      uncovered.forEach(([key, wheres]) =>
         lines.push(
           `| \`${page.label}\` | ${link(
             fixLocation(page),
@@ -678,10 +712,11 @@ const printGithub = ({ results, summary }) => {
 
 const report = ({ results, slices, layoutFiles, unknownHandlers }) => {
   const summary = summarize({ results, slices, layoutFiles });
-  printConsole({ results, unknownHandlers, summary });
+  printConsole({ results, unknownHandlers });
   if (process.env.GITHUB_ACTIONS) printGithub({ results, summary });
+  console.log(['', ...summary].join('\n'));
 
-  if (results.some(r => r.missing.length > 0) || markerErrors.size > 0) {
+  if (results.some(r => r.uncovered.length > 0) || markerErrors.size > 0) {
     process.exitCode = 1;
   }
 };
