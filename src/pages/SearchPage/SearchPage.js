@@ -46,7 +46,7 @@ function getLinkForData(query, data) {
 }
 
 const SearchPage = () => {
-  const dispath = useDispatch();
+  const dispatch = useDispatch();
   const query = useQuery();
   const keyword = useMemo(() => queryFromQuerySelector(query), [query]);
   const page = usePage();
@@ -55,9 +55,9 @@ const SearchPage = () => {
   useEffect(() => {
     // Do not query if keyword is too short
     if (isUnfetched(box) && keyword && keyword.length >= keywordMinLength) {
-      dispath(queryKeyword({ keyword }));
+      dispatch(queryKeyword({ keyword }));
     }
-  }, [dispath, keyword, box]);
+  }, [dispatch, keyword, box]);
 
   const pageSize = 10;
   const title = getTitle(keyword);
