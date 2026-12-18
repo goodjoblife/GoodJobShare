@@ -1,6 +1,8 @@
 /* eslint-disable no-console, @typescript-eslint/no-var-requires */
-// 檢查每個掛 fetchData 的頁面：import tree 裡 useSelector 讀到的 store key，
-// fetchData 有沒有 dispatch 會寫入它的 action。漏了的話 SSR 的 HTML 會少那塊。
+// 跟 server 一樣以 routes.js 為入口：每個最內層 route 是一頁，SSR 會 render
+// layout（Root 扣掉 routes.js）、外層 route 元件與這頁的元件，只跑這頁的 fetchData。
+// 檢查這些元件的 import tree 裡 useSelector 讀到的 store key，fetchData 有沒有
+// dispatch 會寫入它的 action。漏了的話 SSR 的 HTML 會少那塊。
 //
 // 串法：
 //   useSelector(selector) → selector 讀 state.<slice>.<key>
@@ -18,6 +20,8 @@ const ts = require('typescript');
 
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
+const ROUTES_FILE = path.join(SRC, 'routes.js');
+const LAYOUT_ROOT = path.join(SRC, 'components', 'Root.js');
 const SLICES = ['companyIndex'];
 
 const loadProgram = () => {
@@ -232,12 +236,12 @@ const isTypeOnlyImport = statement => {
   });
 };
 
-const importTree = rootFileName => {
+const importTree = (rootFileName, excluded = new Set()) => {
   const files = new Set();
   const queue = [rootFileName];
   while (queue.length > 0) {
     const fileName = queue.shift();
-    if (files.has(fileName)) continue;
+    if (files.has(fileName) || excluded.has(fileName)) continue;
     files.add(fileName);
     const sourceFile = program.getSourceFile(fileName);
     sourceFile.statements.forEach(statement => {
@@ -335,28 +339,68 @@ const collectSkippedKeys = statement => {
   return keys;
 };
 
-// Component.fetchData = <expr>
-const findFetchDataRoots = () => {
-  const roots = [];
-  program.getSourceFiles().forEach(sourceFile => {
-    if (!isProjectFile(sourceFile.fileName)) return;
-    sourceFile.statements.forEach(statement => {
-      if (
-        ts.isExpressionStatement(statement) &&
-        ts.isBinaryExpression(statement.expression) &&
-        statement.expression.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
-        ts.isPropertyAccessExpression(statement.expression.left) &&
-        statement.expression.left.name.text === 'fetchData'
-      ) {
-        roots.push({
-          fileName: sourceFile.fileName,
-          statement,
-          fetchData: statement.expression.right,
-        });
-      }
-    });
+// 檔案裡的 Component.fetchData = <expr>
+const findFetchData = fileName => {
+  const statement = program
+    .getSourceFile(fileName)
+    .statements.find(
+      s =>
+        ts.isExpressionStatement(s) &&
+        ts.isBinaryExpression(s.expression) &&
+        s.expression.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+        ts.isPropertyAccessExpression(s.expression.left) &&
+        s.expression.left.name.text === 'fetchData',
+    );
+  return statement && { statement, fetchData: statement.expression.right };
+};
+
+const propertyOf = (object, name) =>
+  object.properties.find(
+    p =>
+      ts.isPropertyAssignment(p) &&
+      ts.isIdentifier(p.name) &&
+      p.name.text === name,
+  );
+
+// route 的 component 宣告所在的檔案；寫在 routes.js 裡的匿名元件（轉址）回傳 undefined
+const componentFile = route => {
+  const component = propertyOf(route, 'component');
+  if (!component || !ts.isIdentifier(component.initializer)) return undefined;
+  const declaration = resolveDeclaration(component.initializer);
+  return declaration && declaration.getSourceFile().fileName;
+};
+
+// 跟 server 的 matchRoutes 一樣：有 routes 就往下找，最內層的 route 才是頁面，
+// 外層 route 的元件會一起 render
+const collectPages = (routes, parentFiles = []) =>
+  routes.elements.flatMap(route => {
+    if (!ts.isObjectLiteralExpression(route)) return [];
+    const fileName = componentFile(route);
+    const children = propertyOf(route, 'routes');
+    if (children && ts.isArrayLiteralExpression(children.initializer)) {
+      return collectPages(
+        children.initializer,
+        fileName ? [...parentFiles, fileName] : parentFiles,
+      );
+    }
+    if (!fileName) return [];
+    const routePath = propertyOf(route, 'path');
+    return [
+      {
+        label: routePath ? routePath.initializer.getText() : '（沒有 path）',
+        fileName,
+        renderedFiles: [...parentFiles, fileName],
+      },
+    ];
   });
-  return roots;
+
+const findPages = () => {
+  const declaration = program
+    .getSourceFile(ROUTES_FILE)
+    .statements.filter(ts.isVariableStatement)
+    .flatMap(s => s.declarationList.declarations)
+    .find(d => ts.isIdentifier(d.name) && d.name.text === 'routes');
+  return collectPages(declaration.initializer);
 };
 
 const main = () => {
@@ -365,16 +409,32 @@ const main = () => {
     console.warn(`看不懂這個 reducer handler，略過：${where}`),
   );
 
-  let missingCount = 0;
-  findFetchDataRoots().forEach(({ fileName, statement, fetchData }) => {
-    const provided = new Set();
-    collectActionTypes(fetchData).forEach(type =>
-      (writes.get(type) || []).forEach(key => provided.add(key)),
-    );
+  // server render 的是 <Root />：layout 加上 routes.js 選出的元件
+  const excluded = new Set([ROUTES_FILE]);
+  const layoutFiles = importTree(LAYOUT_ROOT, excluded);
 
-    const reads = collectSelectorReads(importTree(fileName));
+  let missingCount = 0;
+  const checked = new Set();
+  findPages().forEach(({ label, fileName, renderedFiles }) => {
+    const checkKey = renderedFiles.join('|');
+    if (checked.has(checkKey)) return;
+    checked.add(checkKey);
+
+    const { statement, fetchData } = findFetchData(fileName) || {};
+    const provided = new Set();
+    if (fetchData) {
+      collectActionTypes(fetchData).forEach(type =>
+        (writes.get(type) || []).forEach(key => provided.add(key)),
+      );
+    }
+
+    const files = new Set(layoutFiles);
+    renderedFiles.forEach(rendered =>
+      importTree(rendered, excluded).forEach(file => files.add(file)),
+    );
+    const reads = collectSelectorReads(files);
     const unprovided = [...reads].filter(([key]) => !provided.has(key));
-    const skipped = collectSkippedKeys(statement);
+    const skipped = statement ? collectSkippedKeys(statement) : new Set();
     skipped.forEach(key => {
       if (!unprovided.some(([missingKey]) => missingKey === key)) {
         markerErrors.add(
@@ -387,14 +447,17 @@ const main = () => {
     const missing = unprovided.filter(([key]) => !skipped.has(key));
     if (missing.length === 0) return;
 
-    console.log(`\n${path.relative(ROOT, fileName)}`);
+    console.log(`\n${label} → ${path.relative(ROOT, fileName)}`);
     missing.forEach(([key, wheres]) => {
       missingCount += 1;
-      console.log(`  fetchData 沒抓 ${key}`);
+      console.log(
+        fetchData ? `  fetchData 沒抓 ${key}` : `  沒有 fetchData，讀了 ${key}`,
+      );
       wheres.forEach(where => console.log(`    讀取：${where}`));
     });
   });
 
+  console.log(`掃描 ${checked.size} 頁，layout ${layoutFiles.size} 個檔案`);
   if (missingCount > 0) {
     console.log(`\n共 ${missingCount} 筆`);
     process.exitCode = 1;
