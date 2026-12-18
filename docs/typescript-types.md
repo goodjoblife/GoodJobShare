@@ -21,7 +21,7 @@ export type Thunk<A extends Action> = (dispatch: Dispatch<A>, getState: GetState
 Listed by priority — prefer the first location that fits:
 
 1. **`src/apis/<domain>.ts`** — shared types extracted from GraphQL fragments
-2. **`src/reducers/<slice>.ts`** — exported types that represent what is stored in Redux after the reducer flattens/transforms the API response; consumed by selectors and components. `type State` itself is always file-private; the whole state shape is exposed via `RootState` in `reducers/index.ts`. If the stored type can be imported directly from `src/apis/`, prefer importing over redefining.
+2. **`src/reducers/<slice>.ts`** — exported types that represent what is stored in Redux after the reducer flattens/transforms the API response; consumed by selectors and components. `type State` itself is always file-private; the whole state shape is exposed via `RootState` in `reducers/index.ts`. If the stored type can be imported directly from `src/apis/`, prefer importing over redefining. When the stored shape differs (e.g. a wire value normalized to an enum), the stored type takes the plain name and the API type gets a `Response` suffix (`AspectRatingStatistics` / `AspectRatingStatisticsResponse`), since components consume the stored one.
 3. **`src/constants/`** — enums and their associated lookup maps
 4. **`src/types/`** — cross-cutting types (e.g. `ServerSideRender`)
 

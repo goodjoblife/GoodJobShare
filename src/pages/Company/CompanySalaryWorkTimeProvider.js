@@ -2,12 +2,12 @@ import React, { useCallback, useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import {
+  queryCompanyAspectStatistics,
   queryCompanyEsgSalaryData,
   queryCompanyOverviewStatistics,
   queryCompanySalaryWorkTime,
   queryCompanySalaryWorkTimeStatistics,
   queryCompanyTopNJobTitles,
-  queryCompanyWorkExperiencesAspectStatistics,
   queryRatingStatistics,
 } from 'actions/company';
 import { paramsSelector, querySelector } from 'common/routing/selectors';
@@ -134,7 +134,7 @@ const CompanySalaryWorkTimeProvider = () => {
   }, [dispatch, companyName]);
 
   useEffect(() => {
-    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName }));
+    dispatch(queryCompanyAspectStatistics({ companyName }));
   }, [dispatch, companyName]);
 
   useEffect(() => {
@@ -240,7 +240,7 @@ CompanySalaryWorkTimeProvider.fetchData = ({
     ),
     dispatch(queryCompanyOverviewStatistics(companyName)),
     dispatch(queryRatingStatistics(companyName)),
-    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName })),
+    dispatch(queryCompanyAspectStatistics({ companyName })),
     dispatch(
       queryCompanyTopNJobTitles({
         companyName,

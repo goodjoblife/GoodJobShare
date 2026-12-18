@@ -2,8 +2,8 @@ import React, { useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import {
+  queryCompanyAspectStatistics,
   queryCompanyWorkExperiences,
-  queryCompanyWorkExperiencesAspectStatistics,
   queryRatingStatistics,
 } from 'actions/company';
 import { ExperienceType } from 'apis/experience';
@@ -65,7 +65,7 @@ const CompanyWorkExperiencesProvider: React.FC &
   }, [dispatch, companyName]);
 
   useEffect(() => {
-    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName }));
+    dispatch(queryCompanyAspectStatistics({ companyName }));
   }, [dispatch, companyName]);
 
   useEffect(() => {
@@ -125,7 +125,7 @@ CompanyWorkExperiencesProvider.fetchData = ({
       }),
     ),
     dispatch(queryRatingStatistics(companyName)),
-    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName })),
+    dispatch(queryCompanyAspectStatistics({ companyName })),
   ]);
 };
 

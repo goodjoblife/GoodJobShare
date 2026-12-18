@@ -4,7 +4,7 @@ import { Company } from 'graphql/company';
 import graphqlClient from 'utils/graphqlClient';
 
 import {
-  AspectRatingStatistics,
+  AspectRatingStatisticsResponse,
   fragmentAspectRatingStatisticsFields,
 } from './aspectRatingStatistics';
 
@@ -23,7 +23,7 @@ const queryCompanyAspectRatingStatisticsGql = /* GraphQL */ `
 type QueryCompanyAspectRatingStatisticsData = {
   company:
     | (Company & {
-        companyAspectRatingStatistics: AspectRatingStatistics[];
+        companyAspectRatingStatistics: AspectRatingStatisticsResponse[];
       })
     | null;
 };

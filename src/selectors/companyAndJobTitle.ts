@@ -7,7 +7,7 @@ import { JobTitleInIndex } from 'apis/queryJobTitles';
 import { OvertimeStats } from 'apis/salaryWorkTime';
 import { RootState } from 'reducers';
 import {
-  AspectStatisticsDataInIndex,
+  AspectStatisticsData,
   CompanyAspectExperienceResult,
   CompanyInterviewExperienceResult,
   CompanyOverview,
@@ -93,11 +93,10 @@ export const companyWorkExperiencesBoxSelectorByName = (
 ) => (state: RootState): FetchBox<CompanyWorkExperienceResult | null> =>
   state.companyIndex.workExperiencesByName[companyName] || getUnfetched();
 
-export const companyWorkExperiencesAspectStatisticsBoxSelectorByName = (
+export const companyAspectStatisticsBoxSelectorByName = (
   companyName: string,
-) => (state: RootState): FetchBox<AspectStatisticsDataInIndex | null> =>
-  state.companyIndex.workExperiencesAspectStatisticsByName[companyName] ||
-  getUnfetched();
+) => (state: RootState): FetchBox<AspectStatisticsData | null> =>
+  state.companyIndex.aspectStatisticsByName[companyName] || getUnfetched();
 
 export const companyWorkExperiencesAspectExperiencesBoxSelectorByName = (
   companyName: string,

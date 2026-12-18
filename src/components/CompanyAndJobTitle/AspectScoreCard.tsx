@@ -7,8 +7,8 @@ import {
   aspectTranslation,
   generateAspectURL,
 } from 'constants/companyJobTitle';
-import { AspectRatingStatisticsInIndex } from 'reducers/companyIndex';
-import { companyWorkExperiencesAspectStatisticsBoxSelectorByName } from 'selectors/companyAndJobTitle';
+import { AspectRatingStatistics } from 'reducers/companyIndex';
+import { companyAspectStatisticsBoxSelectorByName } from 'selectors/companyAndJobTitle';
 import { isFetched } from 'utils/fetchBox';
 
 import { useCompanyName } from './PageContextProvider';
@@ -16,9 +16,9 @@ import ScoreCard from './ScoreCard';
 
 const useAllAspectRatingStatistics = (
   companyName: string,
-): AspectRatingStatisticsInIndex[] => {
+): AspectRatingStatistics[] => {
   const box = useSelector(
-    companyWorkExperiencesAspectStatisticsBoxSelectorByName(companyName),
+    companyAspectStatisticsBoxSelectorByName(companyName),
   );
   if (!isFetched(box) || !box.data) return [];
   return box.data.companyAspectRatingStatistics;
@@ -26,7 +26,7 @@ const useAllAspectRatingStatistics = (
 
 const useIsAspectStatisticsFetched = (companyName: string): boolean => {
   const box = useSelector(
-    companyWorkExperiencesAspectStatisticsBoxSelectorByName(companyName),
+    companyAspectStatisticsBoxSelectorByName(companyName),
   );
   return isFetched(box);
 };
@@ -37,7 +37,7 @@ const useAspectData = ({
 }: {
   companyName: string;
   aspect: Aspect;
-}): AspectRatingStatisticsInIndex | undefined => {
+}): AspectRatingStatistics | undefined => {
   const stats = useAllAspectRatingStatistics(companyName);
   return stats.find(item => item.aspect === aspect);
 };
@@ -45,7 +45,7 @@ const useAspectData = ({
 export const useAspectsData = (
   companyName: string,
   aspects: Aspect[],
-): AspectRatingStatisticsInIndex[] => {
+): AspectRatingStatistics[] => {
   const stats = useAllAspectRatingStatistics(companyName);
   return stats.filter(
     stat => aspects.includes(stat.aspect) && stat.ratingCount > 0,
