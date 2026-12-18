@@ -89,6 +89,7 @@ const JobTitleInterviewExperiencesProvider: React.FC &
   );
 };
 
+// ssr-skip: companyIndex.ratingStatisticsByName 職稱頁不顯示公司評分
 JobTitleInterviewExperiencesProvider.fetchData = async ({
   store: { dispatch },
   ...props

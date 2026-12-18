@@ -6,7 +6,9 @@
 //   useSelector(selector) → selector 讀 state.<slice>.<key>
 //   fetchData → (thunk/helper…) → { type: SET_X } → reducer 的 [SET_X] 寫 <key>
 //
-// 刻意只在客戶端抓的讀取，在 useSelector 上一行標 `// ssr-client-only: 原因`。
+// 豁免標記（都要寫原因）：
+//   useSelector 上一行 `// ssr-client-only: 原因`：這筆資料到哪頁都不該 SSR
+//   fetchData 上一行 `// ssr-skip: <slice>.<key> 原因`：只有這頁不需要（不會 render 或刻意不要）
 //
 // 限制：import tree 比實際 render 多（例如職稱頁也 import 公司評分卡），會有誤報。
 
@@ -263,8 +265,15 @@ const importTree = rootFileName => {
   return files;
 };
 
-const CLIENT_ONLY_MARKER = /ssr-client-only:?(.*)/;
 const markerErrors = new Set();
+
+const leadingComments = statement => {
+  const text = statement.getSourceFile().getFullText();
+  const ranges = ts.getLeadingCommentRanges(text, statement.getFullStart());
+  return (ranges || []).map(range => text.slice(range.pos, range.end));
+};
+
+const CLIENT_ONLY_MARKER = /ssr-client-only:?(.*)/;
 
 // useSelector 所在敘述的上一行註解 `// ssr-client-only: 原因`：刻意只在客戶端抓
 const isMarkedClientOnly = node => {
@@ -273,10 +282,8 @@ const isMarkedClientOnly = node => {
     statement = statement.parent;
   }
   if (!statement) return false;
-  const text = statement.getSourceFile().getFullText();
-  const ranges = ts.getLeadingCommentRanges(text, statement.getFullStart());
-  return (ranges || []).some(range => {
-    const match = text.slice(range.pos, range.end).match(CLIENT_ONLY_MARKER);
+  return leadingComments(statement).some(comment => {
+    const match = comment.match(CLIENT_ONLY_MARKER);
     if (!match) return false;
     if (!match[1].trim()) {
       markerErrors.add(`ssr-client-only 要寫原因：${position(statement)}`);
@@ -308,6 +315,26 @@ const collectSelectorReads = fileNames => {
   return reads;
 };
 
+const SKIP_MARKER = /ssr-skip:?\s*(\S*)\s*(.*)/;
+
+// fetchData 上方的 `// ssr-skip: <slice>.<key> 原因`：這頁不需要這筆資料的 SSR
+const collectSkippedKeys = statement => {
+  const keys = new Set();
+  leadingComments(statement).forEach(comment => {
+    const match = comment.match(SKIP_MARKER);
+    if (!match) return;
+    const [, key, reason] = match;
+    if (!key || !reason.trim()) {
+      markerErrors.add(
+        `ssr-skip 要寫 <slice>.<key> 和原因：${position(statement)}`,
+      );
+      return;
+    }
+    keys.add(key);
+  });
+  return keys;
+};
+
 // Component.fetchData = <expr>
 const findFetchDataRoots = () => {
   const roots = [];
@@ -323,6 +350,7 @@ const findFetchDataRoots = () => {
       ) {
         roots.push({
           fileName: sourceFile.fileName,
+          statement,
           fetchData: statement.expression.right,
         });
       }
@@ -338,14 +366,25 @@ const main = () => {
   );
 
   let missingCount = 0;
-  findFetchDataRoots().forEach(({ fileName, fetchData }) => {
+  findFetchDataRoots().forEach(({ fileName, statement, fetchData }) => {
     const provided = new Set();
     collectActionTypes(fetchData).forEach(type =>
       (writes.get(type) || []).forEach(key => provided.add(key)),
     );
 
     const reads = collectSelectorReads(importTree(fileName));
-    const missing = [...reads].filter(([key]) => !provided.has(key));
+    const unprovided = [...reads].filter(([key]) => !provided.has(key));
+    const skipped = collectSkippedKeys(statement);
+    skipped.forEach(key => {
+      if (!unprovided.some(([missingKey]) => missingKey === key)) {
+        markerErrors.add(
+          `多餘的 ssr-skip ${key}（沒讀到或 fetchData 已經抓了）：${position(
+            statement,
+          )}`,
+        );
+      }
+    });
+    const missing = unprovided.filter(([key]) => !skipped.has(key));
     if (missing.length === 0) return;
 
     console.log(`\n${path.relative(ROOT, fileName)}`);

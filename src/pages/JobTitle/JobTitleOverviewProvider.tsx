@@ -83,6 +83,11 @@ const JobTitleOverviewProvider: React.FC & ServerSideRender<Params> = () => {
   );
 };
 
+// ssr-skip: companyIndex.ratingStatisticsByName 職稱頁不顯示公司評分
+// ssr-skip: companyIndex.topNJobTitlesByName 只有公司頁的 Helmet 會讀
+// ssr-skip: companyIndex.policyReviewStatisticsByName 職稱頁不顯示公司制度統計
+// ssr-skip: companyIndex.workExperiencesAspectStatisticsByName 職稱頁不顯示公司面向評分
+// ssr-skip: companyIndex.esgSalaryData 職稱頁不顯示公司 ESG 資料
 JobTitleOverviewProvider.fetchData = ({
   store: { dispatch },
   match: { params },
