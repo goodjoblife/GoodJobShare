@@ -8,7 +8,8 @@ import { salaryWorkTimeCountBoxSelector } from 'selectors/countSelector';
 import FetchBox, {
   getError,
   getFetched,
-  isUnfetched,
+  isFetched,
+  isFetching,
   toFetching,
 } from 'utils/fetchBox';
 
@@ -23,22 +24,19 @@ const setCount = (countBox: FetchBox<number>): AnyAction => ({
 
 export const querySalaryWorkTimeCount = (): Thunk => async (
   dispatch,
+  getState,
 ): Promise<void> => {
+  const box = salaryWorkTimeCountBoxSelector(getState());
+  if (isFetching(box) || isFetched(box)) {
+    return;
+  }
+
   dispatch(setCount(toFetching()));
   try {
     const count = await querySalaryWorkTimeCountApi();
     dispatch(setCount(getFetched(count)));
   } catch (error) {
     dispatch(setCount(getError(error)));
-  }
-};
-
-export const querySalaryWorkTimeCountIfUnfetched = (): Thunk => async (
-  dispatch,
-  getState,
-): Promise<unknown> => {
-  if (isUnfetched(salaryWorkTimeCountBoxSelector(getState()))) {
-    return dispatch(querySalaryWorkTimeCount());
   }
 };
 
