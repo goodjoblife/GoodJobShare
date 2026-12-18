@@ -153,7 +153,7 @@ export const fetchCompanyNames = ({
   }
 };
 
-const setRatingStatistcs = (
+const setRatingStatistics = (
   companyName: string,
   box: FetchBox<RatingStatistics | null>,
 ): AnyAction => ({
@@ -171,7 +171,7 @@ export const queryRatingStatistics = (companyName: string): Thunk => async (
     return;
   }
 
-  dispatch(setRatingStatistcs(companyName, toFetching()));
+  dispatch(setRatingStatistics(companyName, toFetching()));
 
   try {
     const data = await queryCompanyRatingStatisticsApi({
@@ -180,13 +180,13 @@ export const queryRatingStatistics = (companyName: string): Thunk => async (
 
     // Not found case
     if (data == null) {
-      return dispatch(setRatingStatistcs(companyName, getFetched(data)));
+      return dispatch(setRatingStatistics(companyName, getFetched(data)));
     }
 
-    dispatch(setRatingStatistcs(companyName, getFetched(data)));
+    dispatch(setRatingStatistics(companyName, getFetched(data)));
   } catch (error) {
     if (isGraphqlError(error)) {
-      dispatch(setRatingStatistcs(companyName, getError(error)));
+      dispatch(setRatingStatistics(companyName, getError(error)));
     }
     throw error;
   }
