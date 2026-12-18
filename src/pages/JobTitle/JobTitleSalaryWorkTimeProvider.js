@@ -157,7 +157,7 @@ const JobTitleSalaryWorkTimeProvider = () => {
 };
 
 // ssr-skip: companyIndex.ratingStatisticsByName 職稱頁不顯示公司評分
-// ssr-skip: companyIndex.workExperiencesAspectStatisticsByName 職稱頁不顯示公司面向評分
+// ssr-skip: companyIndex.aspectStatisticsByName 職稱頁不顯示公司面向評分
 JobTitleSalaryWorkTimeProvider.fetchData = ({
   store: { dispatch },
   ...props
