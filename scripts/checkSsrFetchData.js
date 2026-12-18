@@ -22,7 +22,6 @@ const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const ROUTES_FILE = path.join(SRC, 'routes.js');
 const LAYOUT_ROOT = path.join(SRC, 'components', 'Root.js');
-const SLICES = ['companyIndex'];
 
 const loadProgram = () => {
   const configPath = path.join(ROOT, 'tsconfig.json');
@@ -58,6 +57,42 @@ const resolveDeclaration = identifier => {
   }
   return declaration;
 };
+
+// reducers/index.ts 的 combineReducers({ auth, companyIndex, ... })：slice → reducer 檔案
+const findSlices = () => {
+  const slices = new Map();
+  const visit = node => {
+    if (
+      ts.isCallExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === 'combineReducers' &&
+      node.arguments[0] &&
+      ts.isObjectLiteralExpression(node.arguments[0])
+    ) {
+      node.arguments[0].properties.forEach(property => {
+        let symbol;
+        if (ts.isShorthandPropertyAssignment(property)) {
+          symbol = checker.getShorthandAssignmentValueSymbol(property);
+        } else if (ts.isPropertyAssignment(property)) {
+          symbol = checker.getSymbolAtLocation(property.initializer);
+        }
+        if (symbol && symbol.flags & ts.SymbolFlags.Alias) {
+          symbol = checker.getAliasedSymbol(symbol);
+        }
+        const declaration =
+          symbol && symbol.declarations && symbol.declarations[0];
+        if (declaration && ts.isIdentifier(property.name)) {
+          slices.set(property.name.text, declaration.getSourceFile().fileName);
+        }
+      });
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(program.getSourceFile(path.join(SRC, 'reducers', 'index.ts')));
+  return slices;
+};
+
+const SLICES = findSlices();
 
 // 宣告對應的程式本體：函式就是函式，變數就是它的初始值
 const bodyOf = declaration => {
@@ -117,7 +152,7 @@ const collectStoreReads = createReachableCollector(node => {
   if (
     ts.isPropertyAccessExpression(node) &&
     ts.isPropertyAccessExpression(node.expression) &&
-    SLICES.includes(node.expression.name.text)
+    SLICES.has(node.expression.name.text)
   ) {
     return [`${node.expression.name.text}.${node.name.text}`];
   }
@@ -166,8 +201,7 @@ const buildReducerWrites = () => {
   const writes = new Map();
   const unknownHandlers = [];
 
-  SLICES.forEach(slice => {
-    const fileName = path.join(SRC, 'reducers', `${slice}.ts`);
+  SLICES.forEach((fileName, slice) => {
     const sourceFile = program.getSourceFile(fileName);
 
     const visit = node => {
@@ -457,7 +491,9 @@ const main = () => {
     });
   });
 
-  console.log(`掃描 ${checked.size} 頁，layout ${layoutFiles.size} 個檔案`);
+  console.log(
+    `掃描 ${checked.size} 頁、${SLICES.size} 個 slice，layout ${layoutFiles.size} 個檔案`,
+  );
   if (missingCount > 0) {
     console.log(`\n共 ${missingCount} 筆`);
     process.exitCode = 1;
