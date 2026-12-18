@@ -45,7 +45,9 @@ const GenderFriendlyHelmet: React.FC<GenderFriendlyHelmetProps> = ({
       data.menstrualLeave.availability,
     ),
     femaleManagerStatisticsItem
-      ? `女性主管比例 ${femaleManagerStatisticsItem.percentage}%`
+      ? `女性主管比例 ${(femaleManagerStatisticsItem.percentage * 100).toFixed(
+          1,
+        )}%`
       : null,
     genderAspect && genderAspect.ratingCount > 0
       ? `性別友善度平均 ${genderAspect.averageRating.toFixed(1)} 分（${
