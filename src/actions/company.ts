@@ -922,6 +922,11 @@ export const queryCompanyWorkExperiencesAspectExperiences = ({
         getFetched(workExperiencesAspectExperiencesData),
       ),
     );
+
+    // Update state.experiences which is the source of truth for all experiences
+    data.workExperiencesResult.workExperiences.forEach(e => {
+      dispatch(setExperience(e.id, getFetched(e)));
+    });
   } catch (error) {
     dispatch(setWorkExperiencesAspectExperiences(companyName, getError(error)));
   }
