@@ -78,10 +78,6 @@ const CompanyWorkExperiencesAspectPage: React.FC<{ aspect: Aspect }> = ({
   }, [dispatch, companyName, aspect]);
 
   useEffect(() => {
-    dispatch(queryRatingStatistics(companyName));
-  }, [dispatch, companyName]);
-
-  useEffect(() => {
     dispatch(
       queryCompanyWorkExperiencesAspectExperiences({
         companyName,
@@ -165,6 +161,7 @@ CompanyWorkExperiencesAspectProvider.fetchData = async ({
 
   return Promise.all([
     dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName })),
+    // 讓 SSR 的 HTML 就有標題下的評分（SEO）；客戶端由 StatisticsCard 自己抓
     dispatch(queryRatingStatistics(companyName)),
     dispatch(
       queryCompanyWorkExperiencesAspectExperiences({

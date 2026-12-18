@@ -30,10 +30,6 @@ const CompanyFamilyChildcareProvider: React.FC &
     dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName }));
   }, [dispatch, companyName]);
 
-  useEffect(() => {
-    dispatch(queryRatingStatistics(companyName));
-  }, [dispatch, companyName]);
-
   const statisticsBox = useCompanyPolicyReviewStatisticsBox(companyName);
 
   return (
@@ -65,6 +61,7 @@ CompanyFamilyChildcareProvider.fetchData = async ({
   const companyName = companyNameSelector(params);
   return Promise.all([
     dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName })),
+    // 讓 SSR 的 HTML 就有標題下的評分（SEO）；客戶端由 StatisticsCard 自己抓
     dispatch(queryRatingStatistics(companyName)),
     dispatch(queryCompanyPolicyReviewStatistics(companyName)),
   ]);

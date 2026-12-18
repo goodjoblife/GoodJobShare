@@ -1,7 +1,5 @@
-import React, { useEffect } from 'react';
-import { useDispatch } from 'react-redux';
+import React from 'react';
 
-import { queryRatingStatistics } from 'actions/company';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import {
   REMOTE_WORK_AVAILABILITY_BULLET_BY_LABEL,
@@ -36,7 +34,6 @@ type Params = { companyName: string };
 
 const CompanyFamilyChildcareRemoteWorkProvider: React.FC &
   ServerSideRender<Params> = () => {
-  const dispatch = useDispatch();
   const companyName = useCompanyNameParam();
   const page = usePage();
   const [selectedHasPolicy, toggleHasPolicy] = useHasPolicyFilter();
@@ -47,10 +44,6 @@ const CompanyFamilyChildcareRemoteWorkProvider: React.FC &
     start: (page - 1) * PAGE_SIZE,
     limit: PAGE_SIZE,
   });
-
-  useEffect(() => {
-    dispatch(queryRatingStatistics(companyName));
-  }, [dispatch, companyName]);
 
   const statisticsBox = useCompanyPolicyReviewStatisticsBox(companyName);
 

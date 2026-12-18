@@ -1,7 +1,5 @@
-import React, { useEffect } from 'react';
-import { useDispatch } from 'react-redux';
+import React from 'react';
 
-import { queryRatingStatistics } from 'actions/company';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import { FLEXIBLE_HOURS_AVAILABILITY_BULLET_BY_LABEL } from 'components/CompanyAndJobTitle/constants';
 import flexibleHoursIcon from 'components/CompanyAndJobTitle/flexibleHoursIcon.svg';
@@ -33,7 +31,6 @@ type Params = { companyName: string };
 
 const CompanyFamilyChildcareFlexibleHoursProvider: React.FC &
   ServerSideRender<Params> = () => {
-  const dispatch = useDispatch();
   const companyName = useCompanyNameParam();
   const page = usePage();
   const [selectedHasPolicy, toggleHasPolicy] = useHasPolicyFilter();
@@ -44,10 +41,6 @@ const CompanyFamilyChildcareFlexibleHoursProvider: React.FC &
     start: (page - 1) * PAGE_SIZE,
     limit: PAGE_SIZE,
   });
-
-  useEffect(() => {
-    dispatch(queryRatingStatistics(companyName));
-  }, [dispatch, companyName]);
 
   const statisticsBox = useCompanyPolicyReviewStatisticsBox(companyName);
 

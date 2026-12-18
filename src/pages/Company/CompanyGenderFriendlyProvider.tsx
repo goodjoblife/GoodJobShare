@@ -36,10 +36,6 @@ const CompanyGenderFriendlyProvider: React.FC &
     dispatch(queryCompanyEsgSalaryData({ companyName }));
   }, [dispatch, companyName]);
 
-  useEffect(() => {
-    dispatch(queryRatingStatistics(companyName));
-  }, [dispatch, companyName]);
-
   const femaleManagerStatisticsItem = useFemaleManagerStatisticsItem(
     companyName,
   );
@@ -77,6 +73,7 @@ CompanyGenderFriendlyProvider.fetchData = async ({
   return Promise.all([
     dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName })),
     dispatch(queryCompanyEsgSalaryData({ companyName })),
+    // 讓 SSR 的 HTML 就有標題下的評分（SEO）；客戶端由 StatisticsCard 自己抓
     dispatch(queryRatingStatistics(companyName)),
     dispatch(queryCompanyPolicyReviewStatistics(companyName)),
   ]);

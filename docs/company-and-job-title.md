@@ -32,7 +32,7 @@ Provider 的 render 因此讀得出整頁的組成：
 
 ## `components/CompanyAndJobTitle/` — 共用 UI 層
 
-這裡的元件由 Provider 透過 props 取得**資料**（box、selector、分頁參數…），**頁面身分**（`pageType` / `pageName` / `tabType`）則來自 `PageContext`，不必逐層傳。
+這裡的元件取得**資料**（box、分頁參數…）有兩條路：由 Provider 透過 props 傳入，或自己讀 store（見下方「讀 store 的元件自己抓」）；**頁面身分**（`pageType` / `pageName` / `tabType`）則來自 `PageContext`，不必逐層傳。
 
 內容元件不渲染 `CompanyAndJobTitleWrapper` —— 外框由 Provider 渲染。內容元件回傳自己的片段即可。
 
@@ -46,11 +46,17 @@ UI 層元件**一律不讀 route params**（`useParams`、`useCompanyNameParam`�
 
 要公司名的元件改用 `PageContextProvider` 的 `useCompanyName()`，見下一節。
 
-### 可以讀 Redux，不要在這裡寫
+### 讀 store 的元件自己抓
 
-以 `useSelector` **讀取** store 是允許的，這層有數個元件這樣做（`PageBoxRenderer`、`StatisticsCard`、`AspectScoreCard`、`Overview/Helmet`）。
+以 `useSelector` 讀遠端資料 box 的元件，**自己負責在客戶端 dispatch**，最好把抓與讀包成同一個 hook（例如 `useCompanyPolicyReviewStatisticsBox`），呼叫端就不會只做一半。
 
-**dispatch 應該留在 Provider 層**。目前唯一的例外是 `SubscribeNotificationButton` —— 訂閱這個動作本來就發生在按鈕上，沒有適合的 Provider 承接。新增互動時先考慮把 dispatch 往 Provider 推，確定推不動再比照辦理。
+理由：Provider 看不到元件樹深處讀了哪些 store 資料。若由 Provider 負責 dispatch，有人在元件裡多讀一個 box、或把元件掛到新頁籤，只要那頁的 Provider 沒跟著補，站內換頁時就是空白，型別、lint、測試都不會提醒。誰讀誰抓，新增讀取就等於新增抓取。
+
+- 多處讀同一個 box 沒有關係：action 會跳過已在抓或已抓到的 box，只會發一次請求。
+- 透過 props 拿到 box 的元件不用抓，責任在呼叫 `useSelector` 的那一層（例如 Provider 讀出 box 交給 `PageBoxRenderer`）。
+- 讀 UI 狀態、登入狀態這類不需要向後端抓的 store 資料，不在此限。
+- Helmet 只讀不抓：它的內容是給爬蟲的，要不要有資料取決於 SSR 的 `fetchData`，客戶端補抓幫不上忙。Helmet 讀了哪些資料，就要確認該頁的 `fetchData` 有列出。
+- SSR 不適用：`fetchData` 只能掛在 route 元件上，要預先抓的資料仍由各頁 Provider 的 `fetchData` 列出（見下方 Provider 層）。
 
 ### `PageContextProvider` — 頁面身分
 
@@ -64,7 +70,9 @@ UI 層元件**一律不讀 route params**（`useParams`、`useCompanyNameParam`�
 
 ## `pages/Company/` 與 `pages/JobTitle/` — Provider 層
 
-負責讀取 route params、dispatch Redux actions、掛 `fetchData`（SSR 用，見 [ssr-fetch-data.md](ssr-fetch-data.md)），再將資料傳給對應的 UI 元件。
+負責讀取 route params、抓取並讀出本頁內容要用的資料、掛 `fetchData`（SSR 用，見 [ssr-fetch-data.md](ssr-fetch-data.md)），再將資料傳給對應的 UI 元件。
+
+`fetchData` 要列出整頁需要 SSR 的資料，包括 UI 層元件自己抓的部分（例如外框 `StatisticsCard` 的公司評分）。客戶端漏抓會讓使用者看不到；`fetchData` 漏列只會讓 SSR 的 HTML 少一塊（影響 SEO 與首屏），hydrate 後元件仍會自己補抓。
 
 Provider 不寫 UI 邏輯，但**負責組合**：把內容元件包進 `CompanyAndJobTitleWrapper`，並提供 `pageType` / `pageName` / `tabType`。
 

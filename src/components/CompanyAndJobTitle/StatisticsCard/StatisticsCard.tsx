@@ -1,30 +1,31 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import Skeleton from 'react-loading-skeleton';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
+import { queryRatingStatistics } from 'actions/company';
+import { RatingStatistics } from 'apis/queryCompanyRatingStatistics';
 import ThumbImage from 'common/icons/thumb.svg';
-import { PageType } from 'constants/companyJobTitle';
 import { companyRatingStatisticsBoxSelectorByName } from 'selectors/companyAndJobTitle';
-import { isFetching } from 'utils/fetchBox';
+import FetchBox, { isFetching } from 'utils/fetchBox';
 
 import styles from './StatisticsCard.module.css';
+import { useCompanyName } from '../PageContextProvider';
 
-type StatisticsCardProps = {
-  pageName: string;
-  pageType: PageType;
+const useRatingStatisticsBox = (
+  companyName: string,
+): FetchBox<RatingStatistics | null> => {
+  const dispatch = useDispatch();
+  useEffect(() => {
+    dispatch(queryRatingStatistics(companyName));
+  }, [dispatch, companyName]);
+
+  return useSelector(companyRatingStatisticsBoxSelectorByName(companyName));
 };
 
-const StatisticsCard: React.FC<StatisticsCardProps> = ({
-  pageType,
-  pageName,
-}) => {
-  const ratingStatisticsBox = useSelector(
-    companyRatingStatisticsBoxSelectorByName(pageName),
-  );
-
-  if (pageType !== PageType.COMPANY) {
-    return null;
-  }
+// 只在公司頁渲染，由呼叫端判斷 pageType
+const StatisticsCard: React.FC = () => {
+  const companyName = useCompanyName();
+  const ratingStatisticsBox = useRatingStatisticsBox(companyName);
 
   const data = ratingStatisticsBox.data;
   const isLoading = isFetching(ratingStatisticsBox);
