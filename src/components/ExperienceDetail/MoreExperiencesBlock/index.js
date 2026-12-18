@@ -52,7 +52,7 @@ const MoreExperiencesBlock = ({ experience }) => {
     dispatch(queryRelatedExperiencesOnExperience(experience.id));
   }, [dispatch, experience.id]);
 
-  // ssr-client-only: 更多經驗區塊不需要 SSR
+  // ssr-client-only: 更多經驗區塊不需要 SSR（#1818）
   const relatedExperiencesState = useSelector(relatedExperiencesStateSelector);
 
   const location = useLocation();
