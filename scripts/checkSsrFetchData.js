@@ -404,14 +404,14 @@ const CLIENT_ONLY_MARKER = /ssr-client-only:?(.*)/;
 // 掃到的 ssr-client-only 標記：位置 → 原因
 const clientOnlyMarkers = new Map();
 
-// useSelector 所在敘述的上一行註解 `// ssr-client-only: 原因`
-const isMarkedClientOnly = node => {
+// useSelector 所在敘述的上一行註解 `// ssr-client-only: 原因`；有標就回傳該敘述
+const clientOnlyMarkerOf = node => {
   let statement = node;
   while (statement && !ts.isStatement(statement)) {
     statement = statement.parent;
   }
-  if (!statement) return false;
-  return leadingComments(statement).some(comment => {
+  if (!statement) return undefined;
+  const marked = leadingComments(statement).some(comment => {
     const match = comment.match(CLIENT_ONLY_MARKER);
     if (!match) return false;
     const reason = match[1].trim();
@@ -421,6 +421,7 @@ const isMarkedClientOnly = node => {
     clientOnlyMarkers.set(position(statement), reason);
     return true;
   });
+  return marked ? statement : undefined;
 };
 
 // selector 讀的 state.<slice>.<key>
@@ -442,15 +443,18 @@ const collectPageReads = (page, layoutFiles, collectStoreReads) => {
     importTree(rendered).forEach(file => files.add(file)),
   );
 
-  // <slice>.<key> → 讀取位置；標了 ssr-client-only 的另外放
+  // <slice>.<key> → 讀取位置；標了 ssr-client-only 的另外放：<slice>.<key> → 標記所在敘述
   const reads = new Map();
   const clientOnlyReads = new Map();
   files.forEach(fileName => {
     const visit = node => {
       if (isCallTo(node, 'useSelector') && node.arguments[0]) {
-        const target = isMarkedClientOnly(node) ? clientOnlyReads : reads;
+        const marker = clientOnlyMarkerOf(node);
+        const [target, value] = marker
+          ? [clientOnlyReads, marker]
+          : [reads, position(node)];
         collectStoreReads(node.arguments[0]).forEach(key => {
-          target.set(key, [...(target.get(key) || []), position(node)]);
+          target.set(key, [...(target.get(key) || []), value]);
         });
       }
       ts.forEachChild(node, visit);
@@ -522,6 +526,16 @@ const comparePage = (page, { reads, clientOnlyReads }, provided) => {
         statement,
       );
     }
+  });
+  // ssr-client-only 表示到哪頁都不 SSR，有頁面的 fetchData 抓了就是標記過期
+  clientOnlyReads.forEach((markers, key) => {
+    if (!provided.has(key)) return;
+    markers.forEach(marker =>
+      addMarkerError(
+        `多餘的 ssr-client-only：${page.label} 的 fetchData 已經抓了 ${key}`,
+        marker,
+      ),
+    );
   });
   return {
     providedCount: reads.size - unprovided.length,
