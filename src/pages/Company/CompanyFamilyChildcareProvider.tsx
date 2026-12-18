@@ -49,7 +49,7 @@ const CompanyFamilyChildcareProvider: React.FC &
         box={statisticsBox}
         render={({ policyReviewStatistics }): React.ReactNode => (
           <FamilyChildcare
-            data={toFamilyChildcareData(policyReviewStatistics)}
+            policyStatistics={toFamilyChildcareData(policyReviewStatistics)}
           />
         )}
       />

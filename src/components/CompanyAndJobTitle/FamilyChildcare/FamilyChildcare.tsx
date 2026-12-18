@@ -10,17 +10,17 @@ import FamilyChildcareSection, {
 import FamilyChildcareHelmet from './Helmet';
 
 type Props = {
-  data: FamilyChildcareData;
+  policyStatistics: FamilyChildcareData;
 };
 
-const FamilyChildcare: React.FC<Props> = ({ data }) => {
+const FamilyChildcare: React.FC<Props> = ({ policyStatistics }) => {
   const { pageType, pageName, tabType } = usePageContext();
   const tabBase = generateTabURL({ pageType, pageName, tabType });
   return (
     <Wrapper size="l">
-      <FamilyChildcareHelmet companyName={pageName} data={data} />
+      <FamilyChildcareHelmet companyName={pageName} data={policyStatistics} />
       <FamilyChildcareSection
-        data={data}
+        policyStatistics={policyStatistics}
         parentalLeaveLinkTo={`${tabBase}/parental-leave`}
         familyCareLeaveLinkTo={`${tabBase}/family-care-leave`}
         flexibleHoursLinkTo={`${tabBase}/flexible-hours`}

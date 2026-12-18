@@ -11,12 +11,12 @@ import GenderFriendlySection, {
 import GenderFriendlyHelmet from './Helmet';
 
 type Props = {
-  data: GenderFriendlyData;
+  policyStatistics: GenderFriendlyData;
   femaleManagerStatisticsItem: FemaleManagerItem | null;
 };
 
 const GenderFriendly: React.FC<Props> = ({
-  data,
+  policyStatistics,
   femaleManagerStatisticsItem,
 }) => {
   const { pageType, pageName, tabType } = usePageContext();
@@ -25,11 +25,11 @@ const GenderFriendly: React.FC<Props> = ({
     <Wrapper size="l">
       <GenderFriendlyHelmet
         companyName={pageName}
-        data={data}
+        data={policyStatistics}
         femaleManagerStatisticsItem={femaleManagerStatisticsItem}
       />
       <GenderFriendlySection
-        data={data}
+        policyStatistics={policyStatistics}
         femaleManagerStatisticsItem={femaleManagerStatisticsItem}
         menstrualLeaveLinkTo={`${tabBase}/menstrual-leave`}
       />

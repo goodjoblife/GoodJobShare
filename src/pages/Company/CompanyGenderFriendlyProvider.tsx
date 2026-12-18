@@ -59,7 +59,7 @@ const CompanyGenderFriendlyProvider: React.FC &
         box={statisticsBox}
         render={({ policyReviewStatistics }): React.ReactNode => (
           <GenderFriendly
-            data={toGenderFriendlyData(policyReviewStatistics)}
+            policyStatistics={toGenderFriendlyData(policyReviewStatistics)}
             femaleManagerStatisticsItem={femaleManagerStatisticsItem}
           />
         )}
