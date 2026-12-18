@@ -8,7 +8,7 @@ import {
   generateTabURL,
 } from 'constants/companyJobTitle';
 import {
-  AspectStatisticsDataInIndex,
+  AspectStatisticsData,
   CompanyAspectExperienceResult,
 } from 'reducers/companyIndex';
 import FetchBox from 'utils/fetchBox';
@@ -23,7 +23,7 @@ import Summary from './Summary';
 
 export type AspectProps = {
   aspect: Aspect;
-  statisticsBox: FetchBox<AspectStatisticsDataInIndex | null>;
+  statisticsBox: FetchBox<AspectStatisticsData | null>;
   experiencesBox: FetchBox<CompanyAspectExperienceResult | null>;
   page: number;
   pageSize: number;
@@ -50,7 +50,7 @@ const AspectSection: React.FC<AspectProps> = ({
           pageName={pageName}
           tabType={tabType}
           box={statisticsBox}
-          render={(data: AspectStatisticsDataInIndex): React.ReactNode => {
+          render={(data: AspectStatisticsData): React.ReactNode => {
             const items = data.companyAspectRatingStatistics;
             const item = items.find(item => item.aspect === aspect);
 

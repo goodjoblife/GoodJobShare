@@ -9,7 +9,7 @@ import {
   TabType,
 } from 'constants/companyJobTitle';
 import { Policy } from 'constants/policy';
-import { companyWorkExperiencesAspectStatisticsBoxSelectorByName } from 'selectors/companyAndJobTitle';
+import { companyAspectStatisticsBoxSelectorByName } from 'selectors/companyAndJobTitle';
 import { isFetched } from 'utils/fetchBox';
 import { formatCanonicalPath } from 'utils/helmetHelper';
 
@@ -30,7 +30,7 @@ const GenderFriendlyHelmet: React.FC<GenderFriendlyHelmetProps> = ({
   const title = `${companyName} 性別友善度`;
 
   const aspectStatisticsBox = useSelector(
-    companyWorkExperiencesAspectStatisticsBoxSelectorByName(companyName),
+    companyAspectStatisticsBoxSelectorByName(companyName),
   );
   const genderAspect =
     isFetched(aspectStatisticsBox) && aspectStatisticsBox.data

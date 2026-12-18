@@ -2,12 +2,12 @@ import React, { useCallback, useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import {
+  queryCompanyAspectStatistics,
   queryCompanyEsgSalaryData,
   queryCompanyOverview,
   queryCompanyOverviewStatistics,
   queryCompanyPolicyReviewStatistics,
   queryCompanyTopNJobTitles,
-  queryCompanyWorkExperiencesAspectStatistics,
   queryRatingStatistics,
 } from 'actions/company';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
@@ -66,7 +66,7 @@ const CompanyOverviewProvider: React.FC & ServerSideRender<Params> = () => {
   }, [dispatch, companyName]);
 
   useEffect(() => {
-    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName }));
+    dispatch(queryCompanyAspectStatistics({ companyName }));
   }, [dispatch, companyName]);
 
   useEffect(() => {
@@ -121,7 +121,7 @@ CompanyOverviewProvider.fetchData = ({
     dispatch(queryCompanyOverview(companyName)),
     dispatch(queryCompanyOverviewStatistics(companyName)),
     dispatch(queryRatingStatistics(companyName)),
-    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName })),
+    dispatch(queryCompanyAspectStatistics({ companyName })),
     dispatch(queryCompanyPolicyReviewStatistics(companyName)),
     dispatch(queryCompanyEsgSalaryData({ companyName })),
     // helmet use

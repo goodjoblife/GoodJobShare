@@ -2,9 +2,9 @@ import React, { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 
 import {
+  queryCompanyAspectStatistics,
   queryCompanyEsgSalaryData,
   queryCompanyPolicyReviewStatistics,
-  queryCompanyWorkExperiencesAspectStatistics,
   queryRatingStatistics,
 } from 'actions/company';
 import { paramsSelector } from 'common/routing/selectors';
@@ -29,7 +29,7 @@ const CompanyGenderFriendlyProvider: React.FC &
   const companyName = useCompanyNameParam();
 
   useEffect(() => {
-    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName }));
+    dispatch(queryCompanyAspectStatistics({ companyName }));
   }, [dispatch, companyName]);
 
   useEffect(() => {
@@ -75,7 +75,7 @@ CompanyGenderFriendlyProvider.fetchData = async ({
   const params = paramsSelector<Params>(props);
   const companyName = companyNameSelector(params);
   return Promise.all([
-    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName })),
+    dispatch(queryCompanyAspectStatistics({ companyName })),
     dispatch(queryCompanyEsgSalaryData({ companyName })),
     dispatch(queryRatingStatistics(companyName)),
     dispatch(queryCompanyPolicyReviewStatistics(companyName)),
