@@ -385,6 +385,9 @@ const findLayoutFiles = () => importTree(LAYOUT_ROOT);
 
 const CLIENT_ONLY_MARKER = /ssr-client-only:?(.*)/;
 
+// 掃到的 ssr-client-only 標記：位置 → 原因
+const clientOnlyMarkers = new Map();
+
 // useSelector 所在敘述的上一行註解 `// ssr-client-only: 原因`
 const isMarkedClientOnly = node => {
   let statement = node;
@@ -395,9 +398,11 @@ const isMarkedClientOnly = node => {
   return leadingComments(statement).some(comment => {
     const match = comment.match(CLIENT_ONLY_MARKER);
     if (!match) return false;
-    if (!match[1].trim()) {
+    const reason = match[1].trim();
+    if (!reason) {
       markerErrors.add(`ssr-client-only 要寫原因：${position(statement)}`);
     }
+    clientOnlyMarkers.set(position(statement), reason);
     return true;
   });
 };
@@ -421,23 +426,22 @@ const collectPageReads = (page, layoutFiles, collectStoreReads) => {
     importTree(rendered).forEach(file => files.add(file)),
   );
 
+  // <slice>.<key> → 讀取位置；標了 ssr-client-only 的另外放
   const reads = new Map();
+  const clientOnlyReads = new Map();
   files.forEach(fileName => {
     const visit = node => {
-      if (
-        isCallTo(node, 'useSelector') &&
-        node.arguments[0] &&
-        !isMarkedClientOnly(node)
-      ) {
+      if (isCallTo(node, 'useSelector') && node.arguments[0]) {
+        const target = isMarkedClientOnly(node) ? clientOnlyReads : reads;
         collectStoreReads(node.arguments[0]).forEach(key => {
-          reads.set(key, [...(reads.get(key) || []), position(node)]);
+          target.set(key, [...(target.get(key) || []), position(node)]);
         });
       }
       ts.forEachChild(node, visit);
     };
     visit(program.getSourceFile(fileName));
   });
-  return reads;
+  return { reads, clientOnlyReads };
 };
 
 // ---------------------------------------------------------------------------
@@ -474,9 +478,9 @@ const collectPageProvided = (page, writes) => {
 
 const SKIP_MARKER = /ssr-skip:?\s*(\S*)\s*(.*)/;
 
-// fetchData 上一行的 `// ssr-skip: <slice>.<key> 原因`
+// fetchData 上一行的 `// ssr-skip: <slice>.<key> 原因`：key → 原因
 const collectSkippedKeys = statement => {
-  const keys = new Set();
+  const keys = new Map();
   leadingComments(statement).forEach(comment => {
     const match = comment.match(SKIP_MARKER);
     if (!match) return;
@@ -487,17 +491,17 @@ const collectSkippedKeys = statement => {
       );
       return;
     }
-    keys.add(key);
+    keys.set(key, reason.trim());
   });
   return keys;
 };
 
-// 回傳漏抓的 [<slice>.<key>, 讀取位置[]]
-const comparePage = (page, reads, provided) => {
+// 這頁讀到的每個 key 歸到一類：有抓、ssr-client-only、ssr-skip、漏抓
+const comparePage = (page, { reads, clientOnlyReads }, provided) => {
   const unprovided = [...reads].filter(([key]) => !provided.has(key));
   const { statement } = page.fetchData || {};
-  const skipped = statement ? collectSkippedKeys(statement) : new Set();
-  skipped.forEach(key => {
+  const skipped = statement ? collectSkippedKeys(statement) : new Map();
+  skipped.forEach((reason, key) => {
     if (!unprovided.some(([missingKey]) => missingKey === key)) {
       markerErrors.add(
         `多餘的 ssr-skip ${key}（沒讀到或 fetchData 已經抓了）：${position(
@@ -506,24 +510,47 @@ const comparePage = (page, reads, provided) => {
       );
     }
   });
-  return unprovided.filter(([key]) => !skipped.has(key));
+  return {
+    providedCount: reads.size - unprovided.length,
+    clientOnlyCount: [...clientOnlyReads.keys()].filter(key => !reads.has(key))
+      .length,
+    skipped: [...skipped].filter(([key]) =>
+      unprovided.some(([missingKey]) => missingKey === key),
+    ),
+    missing: unprovided.filter(([key]) => !skipped.has(key)),
+  };
 };
 
 // ---------------------------------------------------------------------------
 // 輸出
 // ---------------------------------------------------------------------------
 
+const sum = (results, pick) =>
+  results.reduce((total, result) => total + pick(result), 0);
+
 const report = ({ results, slices, layoutFiles, unknownHandlers }) => {
   unknownHandlers.forEach(where =>
     console.warn(`看不懂這個 reducer handler，略過：${where}`),
   );
 
-  let missingCount = 0;
+  const skippedCount = sum(results, r => r.skipped.length);
+  console.log(`例外：ssr-client-only（標記 ${clientOnlyMarkers.size} 處）`);
+  clientOnlyMarkers.forEach((reason, where) =>
+    console.log(`  ${where}  ${reason}`),
+  );
+  console.log(`例外：ssr-skip（${skippedCount} 筆）`);
+  results.forEach(({ page, skipped }) =>
+    skipped.forEach(([key, reason]) =>
+      console.log(`  ${page.label}  ${key}  ${reason}`),
+    ),
+  );
+
+  const missingCount = sum(results, r => r.missing.length);
+  if (missingCount > 0) console.log('\n錯誤：漏抓');
   results.forEach(({ page, missing }) => {
     if (missing.length === 0) return;
     console.log(`\n${page.label} → ${path.relative(ROOT, page.fileName)}`);
     missing.forEach(([key, wheres]) => {
-      missingCount += 1;
       console.log(
         page.fetchData
           ? `  fetchData 沒抓 ${key}`
@@ -532,17 +559,25 @@ const report = ({ results, slices, layoutFiles, unknownHandlers }) => {
       wheres.forEach(where => console.log(`    讀取：${where}`));
     });
   });
+  if (markerErrors.size > 0) console.log('\n錯誤：標記');
+  markerErrors.forEach(error => console.log(`  ${error}`));
 
+  const providedCount = sum(results, r => r.providedCount);
+  const clientOnlyCount = sum(results, r => r.clientOnlyCount);
+  const total = providedCount + clientOnlyCount + skippedCount + missingCount;
   console.log(
-    `掃描 ${results.length} 頁、${slices.size} 個 slice，layout ${layoutFiles.size} 個檔案`,
+    [
+      '',
+      `掃描 ${results.length} 頁、${slices.size} 個 slice，layout ${layoutFiles.size} 個檔案`,
+      `讀到 ${total} 筆（頁 × store key）`,
+      `  fetchData 有抓  ${providedCount}`,
+      `  例外  ${clientOnlyCount +
+        skippedCount}（ssr-client-only ${clientOnlyCount}、ssr-skip ${skippedCount}）`,
+      `  錯誤  ${missingCount}（漏抓）+ 標記錯誤 ${markerErrors.size}`,
+    ].join('\n'),
   );
-  if (missingCount > 0) {
-    console.log(`\n共 ${missingCount} 筆`);
-    process.exitCode = 1;
-  }
 
-  markerErrors.forEach(error => console.log(error));
-  if (markerErrors.size > 0) process.exitCode = 1;
+  if (missingCount > 0 || markerErrors.size > 0) process.exitCode = 1;
 };
 
 const main = () => {
@@ -555,7 +590,7 @@ const main = () => {
   const results = pages.map(page => {
     const reads = collectPageReads(page, layoutFiles, collectStoreReads); // 4
     const provided = collectPageProvided(page, writes); // 5
-    return { page, missing: comparePage(page, reads, provided) }; // 6
+    return { page, ...comparePage(page, reads, provided) }; // 6
   });
 
   report({ results, slices, layoutFiles, unknownHandlers });
