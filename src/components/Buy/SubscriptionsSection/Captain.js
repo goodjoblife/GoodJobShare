@@ -2,8 +2,8 @@ import PropTypes from 'prop-types';
 import React from 'react';
 
 import { Link, P, Section } from 'common/base';
-import SubscriptionPeriod from 'common/SubscriptionPeriod';
-import UnlockScope from 'common/UnlockScope';
+import SubscriptionPeriod from 'components/Subscription/SubscriptionPeriod';
+import UnlockScope from 'components/Subscription/UnlockScope';
 
 import styles from './SubscriptionsSection.module.css';
 
