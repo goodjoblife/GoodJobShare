@@ -2,12 +2,12 @@ import React from 'react';
 
 import ProgressBar from 'common/ProgressBar';
 import { goalNum } from 'constants/dataProgress';
-import { useExperienceCount } from 'hooks/useCount';
+import { useTotalCount } from 'hooks/useCount';
 
 const ProgressBarWithDataCount = props => {
-  const experienceCount = useExperienceCount();
+  const totalCount = useTotalCount();
 
-  return <ProgressBar dataNum={experienceCount} goalNum={goalNum} {...props} />;
+  return <ProgressBar dataNum={totalCount} goalNum={goalNum} {...props} />;
 };
 
 export default ProgressBarWithDataCount;
