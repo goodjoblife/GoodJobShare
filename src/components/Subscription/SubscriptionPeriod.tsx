@@ -2,7 +2,7 @@ import React from 'react';
 
 import { P } from 'common/base';
 
-import { formatSubscriptionDateTime } from '../formatSubscriptionDateTime';
+import { formatSubscriptionDateTime } from './formatSubscriptionDateTime';
 
 type Props = {
   endAt: Date | string;
