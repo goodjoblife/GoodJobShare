@@ -21,7 +21,9 @@ const queryCompanyPolicyReviewsGql = /* GraphQL */ `
         count
         policyReviews {
           id
-          jobTitle
+          job_title {
+            name
+          }
           sector
           review
           hasPolicy
@@ -52,7 +54,7 @@ export type RemoteWorkPolicy =
 
 export type PolicyReview = {
   id: string;
-  jobTitle: string;
+  job_title: { name: string };
   sector: string | null;
   review: string | null;
   hasPolicy: HasPolicy;

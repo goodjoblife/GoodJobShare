@@ -139,7 +139,7 @@ describe('queryCompanyPolicyReviews', () => {
       policyReviews: [
         {
           id,
-          jobTitle: 'Engineer',
+          job_title: { name: 'Engineer' },
           sector: null,
           hasPolicy: 'yes' as HasPolicy,
           compliance: 'yes' as HasPolicy,

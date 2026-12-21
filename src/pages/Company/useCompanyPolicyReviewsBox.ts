@@ -64,7 +64,7 @@ const toDate = (value: string): string =>
 
 const toRecord = (review: PolicyReview): LeavePolicyRecord => ({
   id: review.id,
-  jobTitle: review.jobTitle,
+  jobTitle: review.job_title.name,
   region: review.sector || '',
   availability: HAS_POLICY_LABELS[review.hasPolicy],
   compliance: review.compliance

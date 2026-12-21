@@ -48,7 +48,9 @@ const queryMyPublishesGql = /* GraphQL */ `
         company {
           name
         }
-        jobTitle
+        job_title {
+          name
+        }
         status
         archive {
           is_archived
@@ -93,7 +95,7 @@ type QueryMyPublishesData = {
     policyReviewGroupList: {
       groupId: string;
       company: { name: string };
-      jobTitle: string;
+      job_title: { name: string };
       status: PublishStatus;
       archive: Archive;
       createdAt: string;

@@ -103,7 +103,7 @@ const Me: React.FC = () => {
                               key={`policy-review-group-${o.groupId}`}
                               type="制度"
                               heading={o.company.name}
-                              position={o.jobTitle}
+                              position={o.job_title.name}
                               to={generatePolicyReviewGroupModal(o.groupId)}
                               linkTitle="檢視制度"
                               disabled={
