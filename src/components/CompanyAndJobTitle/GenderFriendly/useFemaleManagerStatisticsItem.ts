@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { companyEsgSalaryDataBoxSelectorByName } from 'selectors/companyAndJobTitle';
 import { isFetched } from 'utils/fetchBox';
 
-import { FemaleManagerItem } from './GenderFriendly';
+import { FemaleManagerItem } from './GenderFriendlySection';
 
 const useFemaleManagerStatisticsItem = (
   companyName: string,
