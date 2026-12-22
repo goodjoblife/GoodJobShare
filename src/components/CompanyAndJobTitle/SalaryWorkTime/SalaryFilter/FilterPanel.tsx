@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
+import Modal from 'common/Modal';
 import { GENDER_OPTIONS } from 'constants/gender';
 import { EXPERIENCE_OPTIONS } from 'constants/salaryFilter';
 
@@ -38,14 +39,13 @@ const FilterPanel = ({
   }, [onClose]);
 
   return (
-    <>
-      <button
-        type="button"
-        className={styles.backdrop}
-        aria-label="關閉篩選"
-        onClick={onClose}
-      />
-      <div className={styles.panel} role="dialog" aria-label="薪資篩選">
+    <Modal
+      isOpen
+      close={onClose}
+      closableOnClickOutside
+      contentClassName={styles.content}
+    >
+      <div role="dialog" aria-label="薪資篩選">
         <div className={styles.rows}>
           <DataTimeFilterRow
             value={draft.dataTime}
@@ -87,7 +87,7 @@ const FilterPanel = ({
           </button>
         </div>
       </div>
-    </>
+    </Modal>
   );
 };
 

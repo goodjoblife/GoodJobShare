@@ -1,26 +1,8 @@
-@value below-small, modal-overlay-background from "../../../common/variables.module.css";
+@value below-small from "../../../common/variables.module.css";
 
-.backdrop {
-  position: fixed;
-  z-index: 99;
-  inset: 0;
-  border: 0;
-  background: modal-overlay-background;
-  cursor: default;
-}
-
-.panel {
-  position: fixed;
-  z-index: 100;
-  top: 50%;
-  left: 50%;
-  width: 430px;
-  max-width: calc(100vw - 32px);
+.content {
+  padding: 0;
   color: #333;
-  border: 1px solid #c1c1c1;
-  background: #fff;
-  box-shadow: 0 0 7px rgba(0, 0, 0, 0.12);
-  transform: translate(-50%, -50%);
 }
 
 .rows {

@@ -188,11 +188,20 @@ describe('SalaryFilter', () => {
     ).toBe('true');
   });
 
-  test('點擊遮罩會關閉篩選器', () => {
+  test('點擊右上角叉叉會關閉篩選器', () => {
     renderFilter();
     fireEvent.click(screen.getByRole('button', { name: '篩選' }));
 
-    fireEvent.click(screen.getByRole('button', { name: '關閉篩選' }));
+    fireEvent.click(screen.getByRole('img', { name: 'close' }));
+
+    expect(screen.queryByRole('dialog', { name: '薪資篩選' })).toBeNull();
+  });
+
+  test('按 Escape 會關閉篩選器', () => {
+    renderFilter();
+    fireEvent.click(screen.getByRole('button', { name: '篩選' }));
+
+    fireEvent.keyDown(document, { key: 'Escape' });
 
     expect(screen.queryByRole('dialog', { name: '薪資篩選' })).toBeNull();
   });
