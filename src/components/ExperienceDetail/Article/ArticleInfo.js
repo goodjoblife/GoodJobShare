@@ -211,7 +211,6 @@ const InfoCorner = ({ experience, originalLink }) => {
           reports={experience.reports}
           reportCount={experience.reportCount}
           onCloseReport={onCloseReport}
-          showReportsToAuthor
         >
           <ReportBadge
             reportCount={experience.reportCount}

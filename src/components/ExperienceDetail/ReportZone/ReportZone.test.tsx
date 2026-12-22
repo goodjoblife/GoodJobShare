@@ -37,24 +37,13 @@ describe('ReportZone', () => {
     expect(screen.queryByText('隱藏')).toBeNull();
   });
 
-  it('turns into a hide button for the author', () => {
+  it('lets the author see the reports and hide instead of reporting', () => {
     mockIsMine(true);
     render(<ReportZone {...props}>回報</ReportZone>);
-
-    expect(screen.getByText('隱藏')).toBeInTheDocument();
-    expect(screen.queryByText('回報')).toBeNull();
-  });
-
-  it('shows the author the reports without a report button when asked to', () => {
-    mockIsMine(true);
-    render(
-      <ReportZone {...props} showReportsToAuthor>
-        回報
-      </ReportZone>,
-    );
     fireEvent.click(screen.getByText('回報'));
 
     expect(screen.getByText('沒有回報記錄')).toBeInTheDocument();
+    expect(screen.getByText('隱藏')).toBeInTheDocument();
     expect(screen.queryByText('我要回報')).toBeNull();
   });
 });

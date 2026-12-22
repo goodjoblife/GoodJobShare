@@ -4,6 +4,7 @@ import { Heading, P } from 'common/base';
 import Button from 'common/button/Button';
 import DividedList, { DividedListItem } from 'common/DividedList';
 
+import HideButton from './HideButton';
 import styles from './ReportList.module.css';
 
 type Report = {
@@ -12,16 +13,22 @@ type Report = {
 };
 
 type Props = {
+  id: string;
+  reportType: string;
   reports: Report[];
   reportCount?: number;
-  canReport: boolean;
+  isMine: boolean;
+  onHidden: () => void;
   onShowReportForm: () => void;
 };
 
 const ReportList: React.FC<Props> = ({
+  id,
+  reportType,
   reports,
   reportCount,
-  canReport,
+  isMine,
+  onHidden,
   onShowReportForm,
 }) => {
   return (
@@ -47,7 +54,14 @@ const ReportList: React.FC<Props> = ({
           ))}
         </DividedList>
       )}
-      {canReport && (
+      {isMine ? (
+        <HideButton
+          key={id}
+          id={id}
+          reportType={reportType}
+          onHidden={onHidden}
+        />
+      ) : (
         <Button
           className={styles.reportButton}
           circleSize="md"
