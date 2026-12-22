@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { queryMySubscriptionsApi } from 'apis/payment';
 import Loader from 'common/Loader';
 import Table from 'common/table/Table';
+import { formatSubscriptionDateTime } from 'components/Subscription/formatSubscriptionDateTime';
 import { PaymentRecordStatus } from 'constants/payment';
 import { SubscriptionStatus } from 'constants/subscription';
 import { useToken } from 'hooks/auth';
@@ -25,14 +26,14 @@ import {
 } from './subscriptionUtils';
 import SubscriptionWrapper from './SubscriptionWrapper';
 
-const formatCreatedAt = value => format(new Date(value), 'yyyy/MM/dd');
+const formatCreatedAt = value => format(new Date(value), 'yyyy-MM-dd');
 const formatTitle = ({ subscriptionPlan: { title, description } }) =>
   `${title} - ${description}`;
 const formatDuration = ({ startedAt, expiredAt }) => (
   <span>
-    {`${format(new Date(startedAt), 'yyyy-MM-dd hh:mm a')} ~`}
+    {`${formatSubscriptionDateTime(startedAt)} ~`}
     <br />
-    {format(new Date(expiredAt), 'yyyy-MM-dd hh:mm a')}
+    {formatSubscriptionDateTime(expiredAt)}
   </span>
 );
 const formatAmount = value => value && `$${value}`;

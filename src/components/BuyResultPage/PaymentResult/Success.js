@@ -4,6 +4,7 @@ import React, { useCallback, useState } from 'react';
 import Heading from 'common/base/Heading';
 import P from 'common/base/P';
 import Button from 'common/button/Button';
+import { formatSubscriptionDateTime } from 'components/Subscription/formatSubscriptionDateTime';
 import useToRedirectUrl from 'hooks/payment/useToRedirectUrl';
 import useTimer, { countingStatusMap } from 'hooks/useTimer';
 
@@ -12,8 +13,6 @@ import { renderCountdown } from './helpers';
 import styles from './PaymentResult.module.css';
 
 const waitingTime = 3000;
-
-const timeTemplateOptions = { year: 'numeric', month: 'long', day: 'numeric' };
 
 const Success = ({ expiredAt }) => {
   const [countingStatus, setCountingStatus] = useState(
@@ -35,10 +34,7 @@ const Success = ({ expiredAt }) => {
       <Heading className={styles.title}>交易成功</Heading>
       <img className={styles.icon} src={CheckedIcon} alt="successful" />
       <P Tag="p" className={styles.description}>
-        {`解鎖有效日期至 ${expiredAt.toLocaleDateString(
-          undefined,
-          timeTemplateOptions,
-        )}`}
+        {`解鎖有效日期至 ${formatSubscriptionDateTime(expiredAt)}`}
       </P>
       <P Tag="p" className={styles.description}>
         {`將於 ${countdown} 秒後跳轉回原內容頁面`}

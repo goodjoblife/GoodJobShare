@@ -1,18 +1,16 @@
-import { format } from 'date-fns';
 import PropTypes from 'prop-types';
 import React from 'react';
 
 import { Link, P, Section } from 'common/base';
-import UnlockScope from 'common/UnlockScope';
+import SubscriptionPeriod from 'components/Subscription/SubscriptionPeriod';
+import UnlockScope from 'components/Subscription/UnlockScope';
 
 import styles from './SubscriptionsSection.module.css';
 
 const Captain = ({ endDateTime }) => (
   <Section className={styles.captain}>
     <UnlockScope />
-    <P>
-      使用期間：現在 ~ {format(endDateTime || new Date(), 'yyyy-MM-dd hh:mm a')}
-    </P>
+    <SubscriptionPeriod endAt={endDateTime || new Date()} />
     <P>
       進行付款即代表同意本站
       <Link to="/product-and-refund" target="_blank" rel="noreferrer noopenner">

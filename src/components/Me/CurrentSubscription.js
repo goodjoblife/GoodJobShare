@@ -1,31 +1,27 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 
-import { P } from 'common/base';
-import UnlockScope from 'common/UnlockScope';
+import SubscriptionPeriod from 'components/Subscription/SubscriptionPeriod';
+import UnlockScope from 'components/Subscription/UnlockScope';
 
 import styles from './CurrentSubscription.module.css';
 import PlanCard from '../PlanPage/PlanCard';
 
-const CurrentSubscription = ({ subscriptionPlan, expiredAt }) => {
-  const expiredDate = new Date(expiredAt);
-
-  return (
-    <div>
-      <div className={styles.card}>
-        <PlanCard
-          title={subscriptionPlan.title}
-          description={subscriptionPlan.description}
-          amount={subscriptionPlan.amount}
-          type={subscriptionPlan.type}
-          hideCta={true}
-        />
-      </div>
-      <UnlockScope />
-      <P tag="p">{`使用期間：現在 ~ ${expiredDate.toLocaleString('zh-TW')}`}</P>
+const CurrentSubscription = ({ subscriptionPlan, expiredAt }) => (
+  <div>
+    <div className={styles.card}>
+      <PlanCard
+        title={subscriptionPlan.title}
+        description={subscriptionPlan.description}
+        amount={subscriptionPlan.amount}
+        type={subscriptionPlan.type}
+        hideCta={true}
+      />
     </div>
-  );
-};
+    <UnlockScope />
+    <SubscriptionPeriod endAt={expiredAt} />
+  </div>
+);
 
 CurrentSubscription.propTypes = {
   expiredAt: PropTypes.string,
