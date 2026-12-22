@@ -12,7 +12,7 @@ import PolicyReviewGroupDetail from './PolicyReviewGroupDetail';
 const group: PolicyReviewGroup = {
   groupId: 'group-1',
   company: { name: '好工作股份有限公司' },
-  jobTitle: '前端工程師',
+  job_title: { name: '前端工程師' },
   sector: '台北總部',
   createdAt: '2026-01-02T00:00:00.000Z',
   policyReviews: [

@@ -29,7 +29,7 @@ const PolicyReviewGroupDetail: React.FC<Props> = ({ box }) => (
           >
             {group.company.name}
           </Link>
-          {` － ${group.jobTitle}`}
+          {` － ${group.job_title.name}`}
         </Heading>
         {group.sector && (
           <P size="s" className={styles.sector}>

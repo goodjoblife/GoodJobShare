@@ -9,7 +9,9 @@ const queryPolicyReviewGroupGql = /* GraphQL */ `
         company {
           name
         }
-        jobTitle
+        job_title {
+          name
+        }
         sector
         createdAt
         policyReviews {
@@ -27,7 +29,7 @@ const queryPolicyReviewGroupGql = /* GraphQL */ `
 export type PolicyReviewGroup = {
   groupId: string;
   company: { name: string };
-  jobTitle: string;
+  job_title: { name: string };
   sector: string | null;
   createdAt: string;
   policyReviews: PolicyReview[];
