@@ -14,12 +14,14 @@ type Report = {
 type Props = {
   reports: Report[];
   reportCount?: number;
+  canReport: boolean;
   onShowReportForm: () => void;
 };
 
 const ReportList: React.FC<Props> = ({
   reports,
   reportCount,
+  canReport,
   onShowReportForm,
 }) => {
   return (
@@ -45,14 +47,16 @@ const ReportList: React.FC<Props> = ({
           ))}
         </DividedList>
       )}
-      <Button
-        className={styles.reportButton}
-        circleSize="md"
-        btnStyle="black"
-        onClick={onShowReportForm}
-      >
-        我要回報
-      </Button>
+      {canReport && (
+        <Button
+          className={styles.reportButton}
+          circleSize="md"
+          btnStyle="black"
+          onClick={onShowReportForm}
+        >
+          我要回報
+        </Button>
+      )}
     </div>
   );
 };

@@ -14,6 +14,7 @@ const ReportModalContent = ({
   id,
   reports,
   reportCount,
+  canReport,
   onCloseReport,
   onShowReportForm,
   onShowReportList,
@@ -26,6 +27,7 @@ const ReportModalContent = ({
         <ReportList
           reports={reports}
           reportCount={reportCount}
+          canReport={canReport}
           onShowReportForm={onShowReportForm}
         />
       );
@@ -57,6 +59,7 @@ const ReportModalContent = ({
 };
 
 ReportModalContent.propTypes = {
+  canReport: PropTypes.bool.isRequired,
   id: PropTypes.string,
   modalPayload: PropTypes.object,
   modalType: PropTypes.string.isRequired,

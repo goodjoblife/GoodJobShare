@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import React, { useCallback, useState } from 'react';
 
 import Modal from 'common/Modal';
+import useIsMyPublishId from 'hooks/useIsMyPublishId';
 
 import { MODAL_TYPE } from './ReportForm/constants';
 import ReportModalContent from './ReportModalContent';
@@ -21,6 +22,7 @@ const ReportZone = ({
     modalPayload: {},
   });
   const { isModalOpen, modalType, modalPayload } = modalState;
+  const isMyPublishId = useIsMyPublishId();
   const [closableOnClickOutside, setModalClosableOnClickOutside] = useState(
     true,
   );
@@ -85,6 +87,7 @@ const ReportZone = ({
           reportType={reportType}
           reports={reports}
           reportCount={reportCount}
+          canReport={!isMyPublishId(id)}
           onShowReportForm={handleShowReportForm}
           onCloseReport={handleCloseReport}
           onShowReportList={handleShowReportList}
