@@ -3,7 +3,7 @@ import React, { useMemo } from 'react';
 import { Wrapper } from 'common/base';
 import Heading from 'common/base/Heading';
 import BreadCrumb from 'common/BreadCrumb';
-import FanPageBlock from 'common/FanPageBlock';
+import FollowUsBlock from 'common/FollowUsBlock';
 import TabLinkGroup from 'common/TabLinkGroup';
 import StatisticsCard from 'components/CompanyAndJobTitle/StatisticsCard';
 import SubscribeNotificationButton from 'components/CompanyAndJobTitle/SubscribeNotificationButton';
@@ -12,6 +12,7 @@ import {
   PageType,
   TabType,
   tabTypeDetailTranslation as TAB_TYPE_DETAIL_TRANSLATION,
+  tabTypesByPageType,
   tabTypeTranslation,
 } from 'constants/companyJobTitle';
 
@@ -35,17 +36,15 @@ const CompanyAndJobTitleWrapper: React.FC<CompanyAndJobTitleWrapperProps> = ({
 }) => {
   const tabLinkOptions = useMemo(
     () =>
-      (Object.entries(tabTypeTranslation) as [TabType, string][]).map(
-        ([type, label]) => ({
-          label,
-          to: generateTabURL({
-            pageType,
-            pageName,
-            tabType: type,
-          }),
-          exact: type === TabType.OVERVIEW,
+      tabTypesByPageType[pageType].map(type => ({
+        label: tabTypeTranslation[type],
+        to: generateTabURL({
+          pageType,
+          pageName,
+          tabType: type,
         }),
-      ),
+        exact: type === TabType.OVERVIEW,
+      })),
     [pageType, pageName],
   );
 
@@ -92,7 +91,7 @@ const CompanyAndJobTitleWrapper: React.FC<CompanyAndJobTitleWrapperProps> = ({
         </Wrapper>
         {children}
         <Wrapper size="l">
-          <FanPageBlock className={styles.fanPageBlock} />
+          <FollowUsBlock className={styles.followUsBlock} />
         </Wrapper>
       </div>
     </PageContextProvider>

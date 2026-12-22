@@ -19,7 +19,7 @@ export type RatingBin = {
 };
 
 // Must be the same as fragment
-export type AspectRatingStatistics = {
+export type AspectRatingStatisticsResponse = {
   aspect: string;
   averageRating: number;
   ratingCount: number;
@@ -27,7 +27,7 @@ export type AspectRatingStatistics = {
   ratingDistribution: RatingBin[];
 };
 
-export type AspectStatisticsData = {
+export type AspectStatisticsResponse = {
   name: string;
-  companyAspectRatingStatistics: AspectRatingStatistics[];
+  companyAspectRatingStatistics: AspectRatingStatisticsResponse[];
 };

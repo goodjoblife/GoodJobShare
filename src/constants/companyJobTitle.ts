@@ -24,22 +24,28 @@ enum TabType {
   TIME_AND_SALARY = 'TIME_AND_SALARY',
   WORK_EXPERIENCE = 'WORK_EXPERIENCE',
   INTERVIEW_EXPERIENCE = 'INTERVIEW_EXPERIENCE',
+  FAMILY_CHILDCARE = 'FAMILY_CHILDCARE',
+  GENDER_FRIENDLY = 'GENDER_FRIENDLY',
 }
 
 export { TabType };
 
 export const tabTypeTranslation: Record<TabType, string> = {
   [TabType.OVERVIEW]: '總覽',
-  [TabType.TIME_AND_SALARY]: '薪水&加班',
+  [TabType.TIME_AND_SALARY]: '薪水 / 加班',
   [TabType.WORK_EXPERIENCE]: '評價',
   [TabType.INTERVIEW_EXPERIENCE]: '面試',
+  [TabType.FAMILY_CHILDCARE]: '家庭 / 育兒',
+  [TabType.GENDER_FRIENDLY]: '性別友善',
 };
 
 export const tabTypeDetailTranslation: Record<TabType, string> = {
   [TabType.OVERVIEW]: '總覽',
-  [TabType.TIME_AND_SALARY]: '薪水&加班狀況',
+  [TabType.TIME_AND_SALARY]: '薪水 / 加班狀況',
   [TabType.WORK_EXPERIENCE]: '評價',
   [TabType.INTERVIEW_EXPERIENCE]: '面試經驗',
+  [TabType.FAMILY_CHILDCARE]: '家庭 / 育兒',
+  [TabType.GENDER_FRIENDLY]: '性別友善',
 };
 
 const tabTypeURLMap: Record<TabType, string> = {
@@ -47,6 +53,25 @@ const tabTypeURLMap: Record<TabType, string> = {
   [TabType.TIME_AND_SALARY]: 'salary-work-times',
   [TabType.WORK_EXPERIENCE]: 'work-experiences',
   [TabType.INTERVIEW_EXPERIENCE]: 'interview-experiences',
+  [TabType.FAMILY_CHILDCARE]: 'family-childcare',
+  [TabType.GENDER_FRIENDLY]: 'gender-friendly',
+};
+
+export const tabTypesByPageType: Record<PageType, TabType[]> = {
+  [PageType.COMPANY]: [
+    TabType.OVERVIEW,
+    TabType.TIME_AND_SALARY,
+    TabType.WORK_EXPERIENCE,
+    TabType.INTERVIEW_EXPERIENCE,
+    TabType.FAMILY_CHILDCARE,
+    TabType.GENDER_FRIENDLY,
+  ],
+  [PageType.JOB_TITLE]: [
+    TabType.OVERVIEW,
+    TabType.TIME_AND_SALARY,
+    TabType.WORK_EXPERIENCE,
+    TabType.INTERVIEW_EXPERIENCE,
+  ],
 };
 
 // 值是內部識別，不對外。顯示、URL、API 三個用途各自查表，見下方三張 map
@@ -145,6 +170,22 @@ export const generatePageURL = ({
     pageTypeURL: pageTypeURLMap[pageType],
     pageName,
   });
+
+// 網址固定是 /:pageTypeURL/:pageName/...，只換掉 pageName 這一段，保留後面的分頁與子頁
+export const replacePageNameInPath = ({
+  pathname,
+  pageType,
+  pageName,
+}: {
+  pathname: string;
+  pageType: PageType;
+  pageName: string;
+}): string => {
+  const subPathSegments = pathname.split('/').slice(3);
+  return [generatePageURL({ pageType, pageName }), ...subPathSegments].join(
+    '/',
+  );
+};
 
 export const generateTabURL = ({
   pageType,

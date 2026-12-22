@@ -1,8 +1,26 @@
-import React, { useCallback } from 'react';
-import { useDispatch } from 'react-redux';
+import { LocationDescriptor } from 'history';
+import React, { useCallback, useEffect } from 'react';
+import ReactGA from 'react-ga4';
 
 import { createPolicyReviewGroup } from 'actions/policyReviewGroup';
-import { PolicyReviewInput } from 'apis/createPolicyReviewGroup';
+import {
+  CreatePolicyReviewGroupResult,
+  PolicyReviewInput,
+} from 'apis/createPolicyReviewGroup';
+import { generatePolicyReviewGroupModal } from 'common/ShareExpSection/shareLinkTo';
+import { GA_MEASUREMENT_ID } from 'config';
+import { generatePageURL, PageType } from 'constants/companyJobTitle';
+import { GA_ACTION, GA_CATEGORY } from 'constants/gaConstants';
+import {
+  Policy,
+  policyByLabel,
+  remoteWorkPolicyByLabel,
+  YesNoOrUnknown,
+} from 'constants/policy';
+import useAppDispatch from 'hooks/useAppDispatch';
+import usePermission from 'hooks/usePermission';
+import { getUserPseudoId } from 'utils/GAUtils';
+import { sendEvent } from 'utils/hotjarUtil';
 
 import SubmittableFormBuilder from '../common/SubmittableFormBuilder';
 import Header, { CompanyJobTitleHeader } from '../common/TypeFormHeader';
@@ -19,6 +37,8 @@ import {
   createSectorQuestion,
   createSubmitQuestion,
 } from '../questionCreators';
+
+type CreatedPolicyReviewGroup = CreatePolicyReviewGroupResult['policyReviewGroup'];
 
 const header = <Header title="請分享你的公司制度實況" />;
 
@@ -44,59 +64,42 @@ const questions = [
   createSubmitQuestion({ label: '制度' }),
 ];
 
-const policyEnumMap: Record<string, string> = {
-  生理假: 'MENSTRUAL_LEAVE',
-  育嬰假: 'PARENTAL_LEAVE',
-  家庭照顧假: 'FAMILY_CARE_LEAVE',
-  彈性上下班時間: 'FLEXIBLE_WORKING_HOUR',
-  遠端工作: 'REMOTE_WORK',
+const hasPolicyMap: Record<string, YesNoOrUnknown> = {
+  是: YesNoOrUnknown.yes,
+  有: YesNoOrUnknown.yes,
+  否: YesNoOrUnknown.no,
+  沒有: YesNoOrUnknown.no,
+  不知道: YesNoOrUnknown.unknown,
 };
 
-const hasPolicyMap: Record<string, string> = {
-  是: 'yes',
-  有: 'yes',
-  否: 'no',
-  沒有: 'no',
-  不知道: 'unknown',
+const complianceMap: Record<string, YesNoOrUnknown> = {
+  '有，優於或符合性別平等工作法': YesNoOrUnknown.yes,
+  '有，不符合性別平等工作法': YesNoOrUnknown.no,
+  '有，不清楚是否符合性別平等工作法': YesNoOrUnknown.unknown,
 };
 
-const complianceMap: Record<string, string> = {
-  '有，優於性別平等工作法': 'yes',
-  '有，符合性別平等工作法': 'yes',
-  '有，不符合性別平等工作法': 'no',
-  '有，不清楚是否符合性別平等工作法': 'unknown',
-};
-
-const remoteWorkPolicyMap: Record<string, string> = {
-  每週一天: 'ONE_DAY_PER_WEEK',
-  每週兩天: 'TWO_DAYS_PER_WEEK',
-  每週三天: 'THREE_DAYS_PER_WEEK',
-  每週四天: 'FOUR_DAYS_PER_WEEK',
-  不限天數: 'NO_LIMIT',
-};
-
-const toPolicyReviewInput = ([
+export const toPolicyReviewInput = ([
   optionValue,
   radioValue,
   elseOptionValue,
   textValue,
 ]: unknown[]): PolicyReviewInput => {
-  const policy = policyEnumMap[optionValue as string];
+  const policy = policyByLabel[optionValue as string];
   const hasPolicy = hasPolicyMap[radioValue as string];
   const review = (textValue as string) || undefined;
 
-  if (policy === 'REMOTE_WORK') {
+  if (policy === Policy.REMOTE_WORK) {
     return {
       policy,
       hasPolicy,
       review,
       remoteWorkPolicy: elseOptionValue
-        ? remoteWorkPolicyMap[elseOptionValue as string]
+        ? remoteWorkPolicyByLabel[elseOptionValue as string]
         : undefined,
     };
   }
 
-  if (policy === 'FLEXIBLE_WORKING_HOUR') {
+  if (policy === Policy.FLEXIBLE_WORKING_HOUR) {
     return { policy, hasPolicy, review };
   }
 
@@ -110,6 +113,17 @@ const toPolicyReviewInput = ([
   };
 };
 
+const companyOverviewPathnameOf = (companyName: string): string =>
+  generatePageURL({ pageType: PageType.COMPANY, pageName: companyName });
+
+export const companyOverviewWithPolicyReviewGroupOf = ({
+  company,
+  groupId,
+}: CreatedPolicyReviewGroup): LocationDescriptor => ({
+  pathname: companyOverviewPathnameOf(company.name),
+  ...generatePolicyReviewGroupModal(groupId),
+});
+
 const TypeForm = ({
   open,
   onClose,
@@ -117,11 +131,23 @@ const TypeForm = ({
   open: boolean;
   onClose: () => void;
 }): React.ReactElement => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
+  const [, fetchPermission] = usePermission();
+
+  useEffect(() => {
+    if (open) {
+      sendEvent('enter_policy_form');
+      ReactGA.event({
+        category: GA_CATEGORY.SHARE_POLICY_TYPE_FORM,
+        action: GA_ACTION.START_WRITING,
+      });
+    }
+  }, [open]);
 
   const onSubmit = useCallback(
     async (draft: Record<string, unknown>) => {
-      const result = await dispatch(
+      const ga_user_pseudo_id = await getUserPseudoId(GA_MEASUREMENT_ID);
+      const { policyReviewGroup } = await dispatch(
         createPolicyReviewGroup({
           company: { query: draft[DATA_KEY_COMPANY_NAME] as string },
           jobTitle: draft[DATA_KEY_JOB_TITLE] as string,
@@ -129,15 +155,30 @@ const TypeForm = ({
           policyReviews: (draft[DATA_KEY_POLICIES] as unknown[][]).map(
             toPolicyReviewInput,
           ),
+          extra: {
+            form_type: GA_CATEGORY.SHARE_POLICY_TYPE_FORM,
+            ga_user_pseudo_id,
+          },
         }),
       );
-      return result;
+      ReactGA.event({
+        category: GA_CATEGORY.SHARE_POLICY_TYPE_FORM,
+        action: GA_ACTION.UPLOAD_SUCCESS,
+        label: policyReviewGroup.groupId,
+      });
+      // 送出成功不再 reload，需自行重抓權限（填完制度會解鎖全站）
+      fetchPermission();
+      return policyReviewGroup;
     },
-    [dispatch],
+    [dispatch, fetchPermission],
   );
 
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  const onSubmitError = useCallback(() => {}, []);
+  const onSubmitError = useCallback(() => {
+    ReactGA.event({
+      category: GA_CATEGORY.SHARE_POLICY_TYPE_FORM,
+      action: GA_ACTION.UPLOAD_FAIL,
+    });
+  }, []);
 
   return (
     <SubmittableFormBuilder
@@ -148,7 +189,8 @@ const TypeForm = ({
       onSubmitError={onSubmitError}
       onClose={onClose}
       hideProgressBar={false}
-      redirectPathnameOnSuccess={(): string => '/'}
+      redirectLocationOnSuccess={companyOverviewWithPolicyReviewGroupOf}
+      reloadOnSuccess={false}
     />
   );
 };

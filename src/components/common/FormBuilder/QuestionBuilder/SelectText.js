@@ -1,10 +1,11 @@
 import cn from 'classnames';
 import PropTypes from 'prop-types';
-import React from 'react';
+import React, { useRef } from 'react';
 
 import Select from 'common/form/Select';
 import TextInput from 'common/form/TextInput';
 
+import focusNextEmptyInput from './focusNextEmptyInput';
 import styles from './SelectText.module.css';
 import commonStyles from './styles.module.css';
 
@@ -18,33 +19,46 @@ const SelectText = ({
   suffix,
   footnote,
   options,
-}) => (
-  <div className={cn({ [commonStyles.hasWarning]: !!warning })}>
-    <div className={cn(styles.inputRow, commonStyles.warnableContainer)}>
-      <Select
-        options={options}
-        value={selected}
-        onChange={e => onChange([e.target.value ? e.target.value : null, text])}
-      />
-      <div className={cn(styles.inputGroup, styles.text)}>
-        <div className={styles.inputWrapper}>
-          <TextInput
-            placeholder={placeholder}
-            value={text}
-            onChange={e => onChange([selected, e.target.value])}
-            onEnter={onConfirm}
-          />
+}) => {
+  const textRef = useRef(null);
+  const inputs = [
+    { isEmpty: selected === null },
+    { isEmpty: text === '', ref: textRef },
+  ];
+  return (
+    <div className={cn({ [commonStyles.hasWarning]: !!warning })}>
+      <div className={cn(styles.inputRow, commonStyles.warnableContainer)}>
+        <Select
+          options={options}
+          value={selected}
+          onChange={e => {
+            const selected = e.target.value ? e.target.value : null;
+            onChange([selected, text]);
+            if (selected !== null) focusNextEmptyInput(inputs, 0);
+          }}
+        />
+        <div className={cn(styles.inputGroup, styles.text)}>
+          <div className={styles.inputWrapper}>
+            <TextInput
+              ref={textRef}
+              placeholder={placeholder}
+              value={text}
+              onChange={e => onChange([selected, e.target.value])}
+              onEnter={onConfirm}
+            />
+          </div>
+          <div className={cn(styles.suffixLabel, 'pS')}>{suffix}</div>
         </div>
-        <div className={cn(styles.suffixLabel, 'pS')}>{suffix}</div>
       </div>
+      {footnote && <p className={commonStyles.footnote}>{footnote}</p>}
+      <p className={cn(commonStyles.warning, commonStyles.inlineWarning, 'pS')}>
+        {warning ||
+          (hint &&
+            (typeof hint === 'function' ? hint([selected, text]) : hint))}
+      </p>
     </div>
-    {footnote && <p className={commonStyles.footnote}>{footnote}</p>}
-    <p className={cn(commonStyles.warning, commonStyles.inlineWarning, 'pS')}>
-      {warning ||
-        (hint && (typeof hint === 'function' ? hint([selected, text]) : hint))}
-    </p>
-  </div>
-);
+  );
+};
 
 export const ValuePropType = PropTypes.oneOfType([PropTypes.string]);
 export const OptionPropType = PropTypes.oneOfType([

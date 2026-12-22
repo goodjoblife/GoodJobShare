@@ -22,16 +22,37 @@ $orange: #ec7910;
 }
 
 .inner {
-  height: 100vh;
+  /* The visible area of the fixed overlay, not the full screen height. */
+  height: 100%;
+  box-sizing: border-box;
+  padding: 24px 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
+
+  .container {
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .close {
+    flex-shrink: 0;
+  }
+
+  /* The padding above is the modal's minimal margin, so let the scrollable
+     body take whatever is left instead of a share of the screen. */
+  .content {
+    max-height: none;
+    min-height: 0;
+  }
 }
 
 .content {
   max-height: 90vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   overflow-x: hidden;
   position: relative;
   background: #fff;

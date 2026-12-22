@@ -1,13 +1,14 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
 
+import { generateShareWork } from 'common/ShareExpSection/shareLinkTo';
 import {
   Aspect,
   aspectTranslation,
   generateAspectURL,
 } from 'constants/companyJobTitle';
-import { AspectRatingStatisticsInIndex } from 'reducers/companyIndex';
-import { companyWorkExperiencesAspectStatisticsBoxSelectorByName } from 'selectors/companyAndJobTitle';
+import { AspectRatingStatistics } from 'reducers/companyIndex';
+import { companyAspectStatisticsBoxSelectorByName } from 'selectors/companyAndJobTitle';
 import { isFetched } from 'utils/fetchBox';
 
 import { useCompanyName } from './PageContextProvider';
@@ -15,12 +16,19 @@ import ScoreCard from './ScoreCard';
 
 const useAllAspectRatingStatistics = (
   companyName: string,
-): AspectRatingStatisticsInIndex[] => {
+): AspectRatingStatistics[] => {
   const box = useSelector(
-    companyWorkExperiencesAspectStatisticsBoxSelectorByName(companyName),
+    companyAspectStatisticsBoxSelectorByName(companyName),
   );
   if (!isFetched(box) || !box.data) return [];
   return box.data.companyAspectRatingStatistics;
+};
+
+const useIsAspectStatisticsFetched = (companyName: string): boolean => {
+  const box = useSelector(
+    companyAspectStatisticsBoxSelectorByName(companyName),
+  );
+  return isFetched(box);
 };
 
 const useAspectData = ({
@@ -29,7 +37,7 @@ const useAspectData = ({
 }: {
   companyName: string;
   aspect: Aspect;
-}): AspectRatingStatisticsInIndex | undefined => {
+}): AspectRatingStatistics | undefined => {
   const stats = useAllAspectRatingStatistics(companyName);
   return stats.find(item => item.aspect === aspect);
 };
@@ -37,7 +45,7 @@ const useAspectData = ({
 export const useAspectsData = (
   companyName: string,
   aspects: Aspect[],
-): AspectRatingStatisticsInIndex[] => {
+): AspectRatingStatistics[] => {
   const stats = useAllAspectRatingStatistics(companyName);
   return stats.filter(
     stat => aspects.includes(stat.aspect) && stat.ratingCount > 0,
@@ -48,16 +56,25 @@ export const useAspectsData = (
 // companyName 取自 PageContext，掛到職稱頁時 useCompanyName 會當場擋下
 interface AspectScoreCardProps {
   aspect: Aspect;
+  showEmptyState?: boolean;
 }
 
-const AspectScoreCard: React.FC<AspectScoreCardProps> = ({ aspect }) => {
+const AspectScoreCard: React.FC<AspectScoreCardProps> = ({
+  aspect,
+  showEmptyState = false,
+}) => {
   const companyName = useCompanyName();
   const path = generateAspectURL({ pageName: companyName, aspect });
 
+  const isFetched = useIsAspectStatisticsFetched(companyName);
   const data = useAspectData({ companyName, aspect });
-  if (!data) return null;
+  if (!isFetched) return null;
+  if (!data && !showEmptyState) return null;
 
-  const { averageRating, ratingCount } = data;
+  const { averageRating, ratingCount } = data || {
+    averageRating: 0,
+    ratingCount: 0,
+  };
   return (
     <ScoreCard
       title={aspectTranslation[aspect]}
@@ -65,6 +82,9 @@ const AspectScoreCard: React.FC<AspectScoreCardProps> = ({ aspect }) => {
       maxValue={5}
       linkTo={path}
       dataCount={ratingCount}
+      emptyShareLinkTo={
+        showEmptyState ? generateShareWork({ companyName }) : undefined
+      }
     />
   );
 };

@@ -11,11 +11,48 @@
 }
 
 .scoreCard {
+  position: relative;
   display: flex;
 
   @media (max-width: below-tablet) {
     width: 100%;
-    margin-left: 0;
-    margin-top: 10px;
   }
+
+  /* 讓 footer 的連結覆蓋整張卡片，整張卡片都可以點 */
+  .stretchedLink::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.emptyScoreCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.emptyScoreCardTitle {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.61;
+  color: #333;
+}
+
+.emptyScoreCardImage {
+  width: 48px;
+  height: 48px;
+  margin-top: 20px;
+}
+
+.emptyScoreCardText {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #969696;
+}
+
+.emptyScoreCardText + a {
+  margin-top: 20px;
 }

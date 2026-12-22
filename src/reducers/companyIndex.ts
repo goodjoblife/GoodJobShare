@@ -1,4 +1,5 @@
 import {
+  SET_ASPECT_STATISTICS,
   SET_COMPANY_ESG_SALARY_DATA,
   SET_COMPANY_TOP_N_JOB_TITLES,
   SET_INDEX,
@@ -7,16 +8,17 @@ import {
   SET_IS_SUBSCRIBED,
   SET_OVERVIEW,
   SET_OVERVIEW_STATISTICS,
+  SET_POLICY_REVIEW_STATISTICS,
+  SET_POLICY_REVIEWS,
   SET_RATING_STATISTICS,
   SET_SALARY_WORK_TIME,
   SET_SALARY_WORK_TIME_STATISTICS,
   SET_WORK_EXPERIENCES,
   SET_WORK_EXPERIENCES_ASPECT_EXPERIENCES,
-  SET_WORK_EXPERIENCES_ASPECT_STATISTICS,
 } from 'actions/company';
 import {
-  AspectRatingStatistics,
-  AspectStatisticsData,
+  AspectRatingStatisticsResponse,
+  AspectStatisticsResponse,
 } from 'apis/aspectRatingStatistics';
 import { InterviewExperience, WorkExperience } from 'apis/experience';
 import {
@@ -25,6 +27,12 @@ import {
 } from 'apis/overview';
 import { CompanyInIndex } from 'apis/queryCompanies';
 import { CompanyIsSubscribed } from 'apis/queryCompanyIsSubscribed';
+import {
+  HasPolicy,
+  Policy,
+  PolicyReview,
+} from 'apis/queryCompanyPolicyReviews';
+import { CompanyPolicyReviewStatistics } from 'apis/queryCompanyPolicyReviewStatistics';
 import { RatingStatistics } from 'apis/queryCompanyRatingStatistics';
 import { TopNJobTitles } from 'apis/queryCompanyTopNJobTitles';
 import {
@@ -93,18 +101,18 @@ export type CompanyWorkExperienceResult = {
 
 // API 的 aspect 是 wire 值（中文），進 store 前由 actions/company.ts 正規化成
 // Aspect，因此 store 裡的形狀與 apis/aspectRatingStatistics 的不同
-export type AspectRatingStatisticsInIndex = Omit<
-  AspectRatingStatistics,
+export type AspectRatingStatistics = Omit<
+  AspectRatingStatisticsResponse,
   'aspect'
 > & {
   aspect: Aspect;
 };
 
-export type AspectStatisticsDataInIndex = Omit<
-  AspectStatisticsData,
+export type AspectStatisticsData = Omit<
+  AspectStatisticsResponse,
   'companyAspectRatingStatistics'
 > & {
-  companyAspectRatingStatistics: AspectRatingStatisticsInIndex[];
+  companyAspectRatingStatistics: AspectRatingStatistics[];
 };
 
 // Flattened from QueryCompanyWorkExperiencesData, so a type is defined here
@@ -116,6 +124,23 @@ export type CompanyAspectExperienceResult = {
   limit: number;
   workExperiences: WorkExperience[];
   workExperiencesCount: number;
+};
+
+export type CompanyPolicyReviewsParams = {
+  policy: Policy;
+  hasPolicy: HasPolicy[];
+  start: number;
+  limit: number;
+};
+
+export type CompanyPolicyReviewsResult = {
+  policyReviews: PolicyReview[];
+  count: number;
+};
+
+export type CompanyPolicyReviewsState = {
+  params: CompanyPolicyReviewsParams;
+  box: FetchBox<CompanyPolicyReviewsResult | null>;
 };
 
 type State = {
@@ -140,10 +165,7 @@ type State = {
     string,
     FetchBox<CompanyWorkExperienceResult | null>
   >;
-  workExperiencesAspectStatisticsByName: Record<
-    string,
-    FetchBox<AspectStatisticsDataInIndex | null>
-  >;
+  aspectStatisticsByName: Record<string, FetchBox<AspectStatisticsData | null>>;
   workExperiencesAspectExperiencesByName: Record<
     string,
     FetchBox<CompanyAspectExperienceResult | null>
@@ -151,6 +173,11 @@ type State = {
   isSubscribedByName: Record<string, FetchBox<CompanyIsSubscribed>>;
   topNJobTitlesByName: Record<string, FetchBox<TopNJobTitles | null>>;
   esgSalaryData: Record<string, FetchBox<EsgYearStatistics[] | null>>;
+  policyReviewStatisticsByName: Record<
+    string,
+    FetchBox<CompanyPolicyReviewStatistics | null>
+  >;
+  policyReviewsByName: Record<string, CompanyPolicyReviewsState>;
 };
 
 const preloadedState: State = {
@@ -165,13 +192,15 @@ const preloadedState: State = {
   timeAndSalaryStatisticsByName: {},
   interviewExperiencesByName: {},
   workExperiencesByName: {},
-  workExperiencesAspectStatisticsByName: {},
+  aspectStatisticsByName: {},
   workExperiencesAspectExperiencesByName: {},
   isSubscribedByName: {},
   // companyName --> box
   // box.data: null | {all, interview, work, salary}
   topNJobTitlesByName: {},
   esgSalaryData: {},
+  policyReviewStatisticsByName: {},
+  policyReviewsByName: {},
 };
 
 const reducer = createReducer(preloadedState, {
@@ -203,6 +232,42 @@ const reducer = createReducer(preloadedState, {
       ratingStatisticsByName: {
         ...state.ratingStatisticsByName,
         [companyName]: box,
+      },
+    };
+  },
+  [SET_POLICY_REVIEW_STATISTICS]: (
+    state,
+    {
+      companyName,
+      box,
+    }: {
+      companyName: string;
+      box: FetchBox<CompanyPolicyReviewStatistics | null>;
+    },
+  ) => {
+    return {
+      ...state,
+      policyReviewStatisticsByName: {
+        ...state.policyReviewStatisticsByName,
+        [companyName]: box,
+      },
+    };
+  },
+  [SET_POLICY_REVIEWS]: (
+    state,
+    {
+      companyName,
+      policyReviewsState,
+    }: {
+      companyName: string;
+      policyReviewsState: CompanyPolicyReviewsState;
+    },
+  ) => {
+    return {
+      ...state,
+      policyReviewsByName: {
+        ...state.policyReviewsByName,
+        [companyName]: policyReviewsState,
       },
     };
   },
@@ -308,20 +373,20 @@ const reducer = createReducer(preloadedState, {
       },
     };
   },
-  [SET_WORK_EXPERIENCES_ASPECT_STATISTICS]: (
+  [SET_ASPECT_STATISTICS]: (
     state,
     {
       companyName,
       box,
     }: {
       companyName: string;
-      box: FetchBox<AspectStatisticsDataInIndex | null>;
+      box: FetchBox<AspectStatisticsData | null>;
     },
   ) => {
     return {
       ...state,
-      workExperiencesAspectStatisticsByName: {
-        ...state.workExperiencesAspectStatisticsByName,
+      aspectStatisticsByName: {
+        ...state.aspectStatisticsByName,
         [companyName]: box,
       },
     };

@@ -5,6 +5,7 @@ import { useDispatch } from 'react-redux';
 import { fetchSubscriptionPlans } from 'actions/payment';
 import Heading from 'common/base/Heading';
 import Loading from 'common/Loader';
+import StaticHelmet from 'common/StaticHelmet';
 import { subscriptionType } from 'constants/subscription';
 import { useSubscriptionPlans } from 'hooks/payment/usePayment';
 import { isFetched, isUnfetched } from 'utils/fetchBox';
@@ -37,6 +38,7 @@ const PlanPage = () => {
 
   return (
     <div className={styles.container}>
+      <StaticHelmet.Plans />
       <div className={styles.content}>
         <Heading className={styles.title} size="l">
           解鎖全站資料方式

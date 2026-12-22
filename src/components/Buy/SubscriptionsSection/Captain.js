@@ -1,21 +1,16 @@
-import { format } from 'date-fns';
 import PropTypes from 'prop-types';
 import React from 'react';
 
 import { Link, P, Section } from 'common/base';
-import { formatCommaSeparatedNumber } from 'utils/stringUtil';
+import SubscriptionPeriod from 'components/Subscription/SubscriptionPeriod';
+import UnlockScope from 'components/Subscription/UnlockScope';
 
 import styles from './SubscriptionsSection.module.css';
 
-const Captain = ({ dataCount, endDateTime }) => (
+const Captain = ({ endDateTime }) => (
   <Section className={styles.captain}>
-    <P>
-      解鎖範圍：全站 {formatCommaSeparatedNumber(dataCount || 0)}{' '}
-      筆面試經驗、評價、薪資工時資料，及期間內新增的資料
-    </P>
-    <P>
-      使用期間：現在 ~ {format(endDateTime || new Date(), 'yyyy-MM-dd hh:mm a')}
-    </P>
+    <UnlockScope />
+    <SubscriptionPeriod endAt={endDateTime || new Date()} />
     <P>
       進行付款即代表同意本站
       <Link to="/product-and-refund" target="_blank" rel="noreferrer noopenner">
@@ -26,7 +21,6 @@ const Captain = ({ dataCount, endDateTime }) => (
 );
 
 Captain.propTypes = {
-  dataCount: PropTypes.number.isRequired,
   endDateTime: PropTypes.instanceOf(Date).isRequired,
 };
 

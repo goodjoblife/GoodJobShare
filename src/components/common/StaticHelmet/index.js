@@ -12,6 +12,9 @@ import { formatCanonicalPath, formatTitle } from 'utils/helmetHelper';
 
 import { FACEBOOK_APP_ID } from '../../../config';
 
+const DEFAULT_DESCRIPTION =
+  '這裡是一個勞工互相分享資訊的網站，匿名分享你的薪水、加班狀況、面試心得、評價，就可以查詢超過萬筆由其他勞工分享的資訊。';
+
 /*
   This file will organize most of STATIC meta data information.
   For those DYNAMIC meta data information, will be generated in each component
@@ -46,10 +49,7 @@ Helmet.prototype.shouldComponentUpdate = function(nextProps) {
 export default {
   Default: () => (
     <Helmet defaultTitle={SITE_NAME} titleTemplate={`%s | ${SITE_NAME}`}>
-      <meta
-        name="description"
-        content="這裡是一個勞工互相分享資訊的網站，匿名分享你的薪水、加班狀況、面試心得、評價，就可以查詢超過萬筆由其他勞工分享的資訊。"
-      />
+      <meta name="description" content={DEFAULT_DESCRIPTION} />
       <meta
         name="keywords"
         content="工作時間, 加班狀況, 薪資福利, 薪水, 面試心得, 面試問題, 面談薪資, 評價, 職場甘苦談, 實習心得, 工作評論, 職場資訊透明化"
@@ -58,10 +58,7 @@ export default {
       <meta property="og:url" content={formatCanonicalPath('')} />
       <meta property="og:type" content="website" />
       <meta property="og:image" content={DefaultOgImage} />
-      <meta
-        property="og:description"
-        content="這裡是一個勞工互相分享資訊的網站，匿名分享你的薪水、加班狀況、面試心得、評價，就可以查詢其他勞工分享的所有資訊。"
-      />
+      <meta property="og:description" content={DEFAULT_DESCRIPTION} />
       <meta property="og:locale" content="zh_TW" />
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="fb:app_id" content={FACEBOOK_APP_ID} />
@@ -133,7 +130,6 @@ export default {
       <title itemProp="name" lang="zh-TW">
         隱私權政策
       </title>
-      <meta name="description" content="" />
       <meta
         property="og:title"
         content={formatTitle('隱私權政策', SITE_NAME)}
@@ -150,7 +146,6 @@ export default {
       <title itemProp="name" lang="zh-TW">
         商品與退款政策
       </title>
-      <meta name="description" content="" />
       <meta
         property="og:title"
         content={formatTitle('商品與退款政策', SITE_NAME)}
@@ -167,7 +162,6 @@ export default {
       <title itemProp="name" lang="zh-TW">
         使用者條款
       </title>
-      <meta name="description" content="" />
       <meta
         property="og:title"
         content={formatTitle('使用者條款', SITE_NAME)}
@@ -176,12 +170,24 @@ export default {
       <link rel="canonical" href={formatCanonicalPath('/user-terms')} />
     </Helmet>
   ),
+  Plans: () => (
+    <Helmet>
+      <title itemProp="name" lang="zh-TW">
+        解鎖全站資料方式
+      </title>
+      <meta
+        property="og:title"
+        content={formatTitle('解鎖全站資料方式', SITE_NAME)}
+      />
+      <meta property="og:url" content={formatCanonicalPath('/plans')} />
+      <link rel="canonical" href={formatCanonicalPath('/plans')} />
+    </Helmet>
+  ),
   Faq: () => (
     <Helmet>
       <title itemProp="name" lang="zh-TW">
         常見問答
       </title>
-      <meta name="description" content="" />
       <meta property="og:title" content={formatTitle('常見問答', SITE_NAME)} />
       <meta property="og:url" content={formatCanonicalPath('/faq')} />
       <meta property="og:image" content={FaqOgImage} />
@@ -193,7 +199,6 @@ export default {
       <title itemProp="name" lang="zh-TW">
         發文留言規則
       </title>
-      <meta name="description" content="" />
       <meta
         property="og:title"
         content={formatTitle('發文留言規則', SITE_NAME)}

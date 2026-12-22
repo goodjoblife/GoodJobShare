@@ -2,10 +2,12 @@ import React, { useCallback, useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import {
+  queryCompanyAspectStatistics,
+  queryCompanyEsgSalaryData,
   queryCompanyOverview,
   queryCompanyOverviewStatistics,
+  queryCompanyPolicyReviewStatistics,
   queryCompanyTopNJobTitles,
-  queryCompanyWorkExperiencesAspectStatistics,
   queryRatingStatistics,
 } from 'actions/company';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
@@ -64,7 +66,7 @@ const CompanyOverviewProvider: React.FC & ServerSideRender<Params> = () => {
   }, [dispatch, companyName]);
 
   useEffect(() => {
-    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName }));
+    dispatch(queryCompanyAspectStatistics({ companyName }));
   }, [dispatch, companyName]);
 
   useEffect(() => {
@@ -81,6 +83,14 @@ const CompanyOverviewProvider: React.FC & ServerSideRender<Params> = () => {
 
   useEffect(() => {
     dispatch(queryCompanyOverviewStatistics(companyName));
+  }, [dispatch, companyName]);
+
+  useEffect(() => {
+    dispatch(queryCompanyPolicyReviewStatistics(companyName));
+  }, [dispatch, companyName]);
+
+  useEffect(() => {
+    dispatch(queryCompanyEsgSalaryData({ companyName }));
   }, [dispatch, companyName]);
 
   const [, fetchPermission] = usePermission();
@@ -111,7 +121,9 @@ CompanyOverviewProvider.fetchData = ({
     dispatch(queryCompanyOverview(companyName)),
     dispatch(queryCompanyOverviewStatistics(companyName)),
     dispatch(queryRatingStatistics(companyName)),
-    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName })),
+    dispatch(queryCompanyAspectStatistics({ companyName })),
+    dispatch(queryCompanyPolicyReviewStatistics(companyName)),
+    dispatch(queryCompanyEsgSalaryData({ companyName })),
     // helmet use
     dispatch(queryCompanyTopNJobTitles({ companyName })),
   ]);

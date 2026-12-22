@@ -3,6 +3,24 @@ import React from 'react';
 
 import styles from './NavigatorBlock.module.css';
 
+const isTouchInside = (e: React.TouchEvent<HTMLElement>): boolean => {
+  const touch = e.changedTouches[0];
+  if (!touch) return false;
+  const rect = e.currentTarget.getBoundingClientRect();
+  return (
+    touch.clientX >= rect.left &&
+    touch.clientX <= rect.right &&
+    touch.clientY >= rect.top &&
+    touch.clientY <= rect.bottom
+  );
+};
+
+const clickOnTouchEnd = (e: React.TouchEvent<HTMLButtonElement>): void => {
+  if (!isTouchInside(e)) return;
+  e.preventDefault();
+  e.currentTarget.click();
+};
+
 export type NavigatorButtonProps = {
   children?: React.ReactNode;
   className?: string;
@@ -15,7 +33,12 @@ export const NavigatorButton = ({
   className,
   ...restProps
 }: NavigatorButtonProps): React.ReactElement => (
-  <button {...restProps} className={cn(className, styles.btn)} />
+  <button
+    {...restProps}
+    onMouseDown={(e): void => e.preventDefault()}
+    onTouchEnd={clickOnTouchEnd}
+    className={cn(className, styles.btn)}
+  />
 );
 
 type NavigatorBlockProps = {

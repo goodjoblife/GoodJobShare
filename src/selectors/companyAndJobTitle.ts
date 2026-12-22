@@ -1,16 +1,18 @@
 import { CompanyInIndex } from 'apis/queryCompanies';
 import { CompanyIsSubscribed } from 'apis/queryCompanyIsSubscribed';
+import { CompanyPolicyReviewStatistics } from 'apis/queryCompanyPolicyReviewStatistics';
 import { RatingStatistics } from 'apis/queryCompanyRatingStatistics';
 import { TopNJobTitles } from 'apis/queryCompanyTopNJobTitles';
 import { JobTitleInIndex } from 'apis/queryJobTitles';
 import { OvertimeStats } from 'apis/salaryWorkTime';
 import { RootState } from 'reducers';
 import {
-  AspectStatisticsDataInIndex,
+  AspectStatisticsData,
   CompanyAspectExperienceResult,
   CompanyInterviewExperienceResult,
   CompanyOverview,
   CompanyOverviewStatistics,
+  CompanyPolicyReviewsState,
   CompanySalaryWorkTimeResult,
   CompanyWorkExperienceResult,
 } from 'reducers/companyIndex';
@@ -38,6 +40,17 @@ export const companyRatingStatisticsBoxSelectorByName = (
   companyName: string,
 ) => (state: RootState): FetchBox<RatingStatistics | null> =>
   state.companyIndex.ratingStatisticsByName[companyName] || getUnfetched();
+
+export const companyPolicyReviewStatisticsBoxSelectorByName = (
+  companyName: string,
+) => (state: RootState): FetchBox<CompanyPolicyReviewStatistics | null> =>
+  state.companyIndex.policyReviewStatisticsByName[companyName] ||
+  getUnfetched();
+
+export const companyPolicyReviewsStateSelectorByName = (
+  companyName: string,
+) => (state: RootState): CompanyPolicyReviewsState | undefined =>
+  state.companyIndex.policyReviewsByName[companyName];
 
 export const companyOverviewBoxSelectorByName = (companyName: string) => (
   state: RootState,
@@ -80,11 +93,10 @@ export const companyWorkExperiencesBoxSelectorByName = (
 ) => (state: RootState): FetchBox<CompanyWorkExperienceResult | null> =>
   state.companyIndex.workExperiencesByName[companyName] || getUnfetched();
 
-export const companyWorkExperiencesAspectStatisticsBoxSelectorByName = (
+export const companyAspectStatisticsBoxSelectorByName = (
   companyName: string,
-) => (state: RootState): FetchBox<AspectStatisticsDataInIndex | null> =>
-  state.companyIndex.workExperiencesAspectStatisticsByName[companyName] ||
-  getUnfetched();
+) => (state: RootState): FetchBox<AspectStatisticsData | null> =>
+  state.companyIndex.aspectStatisticsByName[companyName] || getUnfetched();
 
 export const companyWorkExperiencesAspectExperiencesBoxSelectorByName = (
   companyName: string,

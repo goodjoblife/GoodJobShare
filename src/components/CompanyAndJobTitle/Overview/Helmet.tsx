@@ -1,7 +1,7 @@
 import React from 'react';
-import Helmet from 'react-helmet';
 import { useSelector } from 'react-redux';
 
+import HelmetMeta from 'common/HelmetMeta';
 import { generatePageURL, PageType } from 'constants/companyJobTitle';
 import { SITE_NAME } from 'constants/helmetData';
 import {
@@ -43,7 +43,7 @@ export const CompanyOverviewHelmet: React.FC<CompanyOverviewHelmetProps> = ({
   interviewExperiencesCount,
   workExperiencesCount,
 }) => {
-  const ratingStatistcsBox = useSelector(
+  const ratingStatisticsBox = useSelector(
     companyRatingStatisticsBoxSelectorByName(companyName),
   );
   const topNJobTitlesBox = useSelector(
@@ -79,24 +79,19 @@ export const CompanyOverviewHelmet: React.FC<CompanyOverviewHelmetProps> = ({
 
   return (
     <>
-      <Helmet>
-        <title itemProp="name" lang="zh-TW">
-          {title}
-        </title>
-        <meta name="description" content={description} />
-        <meta property="og:title" content={formatTitle(title, SITE_NAME)} />
-        <meta property="og:description" content={description} />
-        <meta name="keywords" content={formatKeyword(companyName)} />
-        <meta property="og:url" content={url} />
-        <link rel="canonical" href={url} />
-      </Helmet>
-      {isFetched(ratingStatistcsBox) && ratingStatistcsBox.data && (
+      <HelmetMeta
+        title={title}
+        description={description}
+        keywords={formatKeyword(companyName)}
+        url={url}
+      />
+      {isFetched(ratingStatisticsBox) && ratingStatisticsBox.data && (
         <EmployerAggregateRatingSeo
           title={formatTitle(title, SITE_NAME)}
           description={description}
           companyName={companyName}
-          averageRating={ratingStatistcsBox.data.averageRating}
-          ratingCount={ratingStatistcsBox.data.ratingCount}
+          averageRating={ratingStatisticsBox.data.averageRating}
+          ratingCount={ratingStatisticsBox.data.ratingCount}
         />
       )}
     </>
@@ -134,16 +129,11 @@ export const JobTitleOverviewHelmet: React.FC<JobTitleOverviewHelmetProps> = ({
   const url = formatCanonicalPath(path);
 
   return (
-    <Helmet>
-      <title itemProp="name" lang="zh-TW">
-        {title}
-      </title>
-      <meta name="description" content={description} />
-      <meta property="og:title" content={formatTitle(title, SITE_NAME)} />
-      <meta property="og:description" content={description} />
-      <meta name="keywords" content={formatKeyword(jobTitle)} />
-      <meta property="og:url" content={url} />
-      <link rel="canonical" href={url} />
-    </Helmet>
+    <HelmetMeta
+      title={title}
+      description={description}
+      keywords={formatKeyword(jobTitle)}
+      url={url}
+    />
   );
 };

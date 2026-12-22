@@ -43,16 +43,12 @@ jobs:
   build:
     name: build (node ${{ matrix.node }})
     runs-on: ubuntu-latest
-    continue-on-error: ${{ matrix.experimental == true }}
     strategy:
       fail-fast: false
       matrix:
-        node: [20, 24]
+        node: [24]
         include:
-          - node: 20
-            node_options: '--openssl-legacy-provider'
           - node: 24
-            experimental: true
             node_options: '--openssl-legacy-provider'
     steps:
       - uses: actions/checkout@v6

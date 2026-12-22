@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { queryKeyword } from 'actions/search';
 import { P } from 'common/base';
 import Wrapper from 'common/base/Wrapper';
-import FanPageBlock from 'common/FanPageBlock';
+import FollowUsBlock from 'common/FollowUsBlock';
 import Loading from 'common/Loader';
 import Pagination from 'common/Pagination';
 import Redirect from 'common/routing/Redirect';
@@ -46,7 +46,7 @@ function getLinkForData(query, data) {
 }
 
 const SearchPage = () => {
-  const dispath = useDispatch();
+  const dispatch = useDispatch();
   const query = useQuery();
   const keyword = useMemo(() => queryFromQuerySelector(query), [query]);
   const page = usePage();
@@ -55,9 +55,9 @@ const SearchPage = () => {
   useEffect(() => {
     // Do not query if keyword is too short
     if (isUnfetched(box) && keyword && keyword.length >= keywordMinLength) {
-      dispath(queryKeyword({ keyword }));
+      dispatch(queryKeyword({ keyword }));
     }
-  }, [dispath, keyword, box]);
+  }, [dispatch, keyword, box]);
 
   const pageSize = 10;
   const title = getTitle(keyword);
@@ -105,7 +105,7 @@ const SearchPage = () => {
             />
           </>
         )}
-        <FanPageBlock className={styles.fanPageBlock} />
+        <FollowUsBlock className={styles.followUsBlock} />
       </section>
     </Wrapper>
   );

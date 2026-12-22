@@ -2,8 +2,9 @@ import React, { useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import {
+  queryCompanyAspectStatistics,
   queryCompanyWorkExperiencesAspectExperiences,
-  queryCompanyWorkExperiencesAspectStatistics,
+  queryRatingStatistics,
 } from 'actions/company';
 import { ExperienceType } from 'apis/experience';
 import Redirect from 'common/routing/Redirect';
@@ -26,8 +27,8 @@ import useBoxWithLatestExperiences from 'hooks/useBoxWithLatestExperiences';
 import usePermission from 'hooks/usePermission';
 import { CompanyAspectExperienceResult } from 'reducers/companyIndex';
 import {
+  companyAspectStatisticsBoxSelectorByName,
   companyWorkExperiencesAspectExperiencesBoxSelectorByName as workExperiencesAspectExperiencesBoxSelectorByName,
-  companyWorkExperiencesAspectStatisticsBoxSelectorByName as workExperiencesAspectStatisticsBoxSelectorByName,
 } from 'selectors/companyAndJobTitle';
 import {
   pageFromQuerySelector,
@@ -73,8 +74,12 @@ const CompanyWorkExperiencesAspectPage: React.FC<{ aspect: Aspect }> = ({
   const limit = PAGE_SIZE;
 
   useEffect(() => {
-    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName }));
+    dispatch(queryCompanyAspectStatistics({ companyName }));
   }, [dispatch, companyName, aspect]);
+
+  useEffect(() => {
+    dispatch(queryRatingStatistics(companyName));
+  }, [dispatch, companyName]);
 
   useEffect(() => {
     dispatch(
@@ -94,7 +99,7 @@ const CompanyWorkExperiencesAspectPage: React.FC<{ aspect: Aspect }> = ({
   }, [pageType, companyName, fetchPermission]);
 
   const statisticsSelector = useMemo(
-    () => workExperiencesAspectStatisticsBoxSelectorByName(companyName),
+    () => companyAspectStatisticsBoxSelectorByName(companyName),
     [companyName],
   );
   const statisticsBox = useSelector(statisticsSelector);
@@ -159,7 +164,8 @@ CompanyWorkExperiencesAspectProvider.fetchData = async ({
   const limit = PAGE_SIZE;
 
   return Promise.all([
-    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName })),
+    dispatch(queryCompanyAspectStatistics({ companyName })),
+    dispatch(queryRatingStatistics(companyName)),
     dispatch(
       queryCompanyWorkExperiencesAspectExperiences({
         companyName,

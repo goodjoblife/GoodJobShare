@@ -1,7 +1,7 @@
 import R from 'ramda';
 import { AnyAction } from 'redux';
 
-import { AspectStatisticsData } from 'apis/aspectRatingStatistics';
+import { AspectStatisticsResponse } from 'apis/aspectRatingStatistics';
 import queryCompaniesApi, { CompanyInIndex } from 'apis/queryCompanies';
 import queryCompanyAspectRatingStatisticsApi from 'apis/queryCompanyAspectRatingStatistics';
 import queryCompanyEsgSalaryDataApi from 'apis/queryCompanyEsgSalaryData';
@@ -11,6 +11,13 @@ import queryCompanyIsSubscribedApi, {
 } from 'apis/queryCompanyIsSubscribed';
 import queryCompanyOverviewApi from 'apis/queryCompanyOverview';
 import queryCompanyOverviewStatisticsApi from 'apis/queryCompanyOverviewStatistics';
+import queryCompanyPolicyReviewsApi, {
+  HasPolicy,
+  Policy,
+} from 'apis/queryCompanyPolicyReviews';
+import queryCompanyPolicyReviewStatisticsApi, {
+  CompanyPolicyReviewStatistics,
+} from 'apis/queryCompanyPolicyReviewStatistics';
 import queryCompanyRatingStatisticsApi, {
   RatingStatistics,
 } from 'apis/queryCompanyRatingStatistics';
@@ -34,31 +41,36 @@ import {
 } from 'constants/companyJobTitle';
 import { AppThunk, Thunk } from 'reducers';
 import {
-  AspectRatingStatisticsInIndex,
-  AspectStatisticsDataInIndex,
+  AspectRatingStatistics,
+  AspectStatisticsData,
   CompanyAspectExperienceResult,
   CompanyInterviewExperienceResult,
   CompanyOverview,
   CompanyOverviewStatistics,
+  CompanyPolicyReviewsParams,
+  CompanyPolicyReviewsState,
   CompanySalaryWorkTimeResult,
   CompanyWorkExperienceResult,
 } from 'reducers/companyIndex';
 import { tokenSelector } from 'selectors/authSelector';
 import {
+  companyAspectStatisticsBoxSelectorByName,
   companyEsgSalaryDataBoxSelectorByName,
   companyIndexesBoxSelectorAtPage,
   companyInterviewExperiencesBoxSelectorByName,
   companyIsSubscribedBoxSelectorByName,
   companyOverviewBoxSelectorByName,
   companyOverviewStatisticsBoxSelectorByName,
+  companyPolicyReviewsStateSelectorByName,
+  companyPolicyReviewStatisticsBoxSelectorByName,
   companyRatingStatisticsBoxSelectorByName,
   companySalaryWorkTimeBoxSelectorByName,
   companySalaryWorkTimeStatisticsBoxSelectorByName,
   companyTopNJobTitlesBoxSelectorByName,
   companyWorkExperiencesAspectExperiencesBoxSelectorByName,
-  companyWorkExperiencesAspectStatisticsBoxSelectorByName,
   companyWorkExperiencesBoxSelectorByName,
 } from 'selectors/companyAndJobTitle';
+import { HAS_POLICY_VALUES } from 'selectors/policyFilter';
 import { isGraphqlError } from 'utils/errors';
 import { EsgYearStatistics, toEsgYearStatisticsList } from 'utils/esgYearUtils';
 import FetchBox, {
@@ -79,8 +91,7 @@ export const SET_SALARY_WORK_TIME_STATISTICS =
   '@@COMPANY/SET_SALARY_WORK_TIME_STATISTICS';
 export const SET_INTERVIEW_EXPERIENCES = '@@COMPANY/SET_INTERVIEW_EXPERIENCES';
 export const SET_WORK_EXPERIENCES = '@@COMPANY/SET_WORK_EXPERIENCES';
-export const SET_WORK_EXPERIENCES_ASPECT_STATISTICS =
-  '@@COMPANY/SET_WORK_EXPERIENCES_ASPECT_STATISTICS';
+export const SET_ASPECT_STATISTICS = '@@COMPANY/SET_ASPECT_STATISTICS';
 export const SET_WORK_EXPERIENCES_ASPECT_EXPERIENCES =
   '@@COMPANY/SET_WORK_EXPERIENCES_ASPECT_EXPERIENCES';
 export const SET_INDEX = '@@COMPANY/SET_INDEX';
@@ -89,7 +100,10 @@ export const SET_COMPANY_TOP_N_JOB_TITLES =
   '@@COMPANY/SET_COMPANY_TOP_N_JOB_TITLES';
 export const SET_COMPANY_ESG_SALARY_DATA =
   '@@COMPANY/SET_COMPANY_ESG_SALARY_DATA';
+export const SET_POLICY_REVIEWS = '@@COMPANY/SET_POLICY_REVIEWS';
 export const SET_IS_SUBSCRIBED = '@@COMPANY/SET_IS_SUBSCRIBED';
+export const SET_POLICY_REVIEW_STATISTICS =
+  '@@COMPANY/SET_POLICY_REVIEW_STATISTICS';
 
 const setIndex = (
   page: number,
@@ -138,7 +152,7 @@ export const fetchCompanyNames = ({
   }
 };
 
-const setRatingStatistcs = (
+const setRatingStatistics = (
   companyName: string,
   box: FetchBox<RatingStatistics | null>,
 ): AnyAction => ({
@@ -156,7 +170,7 @@ export const queryRatingStatistics = (companyName: string): Thunk => async (
     return;
   }
 
-  dispatch(setRatingStatistcs(companyName, toFetching()));
+  dispatch(setRatingStatistics(companyName, toFetching()));
 
   try {
     const data = await queryCompanyRatingStatisticsApi({
@@ -165,15 +179,156 @@ export const queryRatingStatistics = (companyName: string): Thunk => async (
 
     // Not found case
     if (data == null) {
-      return dispatch(setRatingStatistcs(companyName, getFetched(data)));
+      return dispatch(setRatingStatistics(companyName, getFetched(data)));
     }
 
-    dispatch(setRatingStatistcs(companyName, getFetched(data)));
+    dispatch(setRatingStatistics(companyName, getFetched(data)));
   } catch (error) {
     if (isGraphqlError(error)) {
-      dispatch(setRatingStatistcs(companyName, getError(error)));
+      dispatch(setRatingStatistics(companyName, getError(error)));
     }
     throw error;
+  }
+};
+
+const setPolicyReviewStatistics = (
+  companyName: string,
+  box: FetchBox<CompanyPolicyReviewStatistics | null>,
+): AnyAction => ({
+  type: SET_POLICY_REVIEW_STATISTICS,
+  companyName,
+  box,
+});
+
+export const queryCompanyPolicyReviewStatistics = (
+  companyName: string,
+  { force = false }: { force?: boolean } = {},
+): Thunk => async (dispatch, getState): Promise<unknown> => {
+  const box = companyPolicyReviewStatisticsBoxSelectorByName(companyName)(
+    getState(),
+  );
+  if (!force && (isFetching(box) || isFetched(box))) {
+    return;
+  }
+
+  dispatch(setPolicyReviewStatistics(companyName, toFetching()));
+
+  try {
+    const data = await queryCompanyPolicyReviewStatisticsApi({ companyName });
+
+    dispatch(setPolicyReviewStatistics(companyName, getFetched(data)));
+  } catch (error) {
+    dispatch(setPolicyReviewStatistics(companyName, getError(error)));
+  }
+};
+
+// 後端擋掉空陣列，所以只有真的篩掉某些答案時才帶這個變數
+const toHasPolicyVariable = (
+  selectedHasPolicy: HasPolicy[],
+): HasPolicy[] | null =>
+  selectedHasPolicy.length === HAS_POLICY_VALUES.length
+    ? null
+    : selectedHasPolicy;
+
+const isSamePolicyReviewsParams = (
+  a: CompanyPolicyReviewsParams,
+  b: CompanyPolicyReviewsParams,
+): boolean =>
+  a.policy === b.policy &&
+  a.start === b.start &&
+  a.limit === b.limit &&
+  a.hasPolicy.join(',') === b.hasPolicy.join(',');
+
+const setPolicyReviews = (
+  companyName: string,
+  policyReviewsState: CompanyPolicyReviewsState,
+): AnyAction => ({
+  type: SET_POLICY_REVIEWS,
+  companyName,
+  policyReviewsState,
+});
+
+export const queryCompanyPolicyReviews = ({
+  companyName,
+  policy,
+  hasPolicy,
+  start,
+  limit,
+}: {
+  companyName: string;
+  policy: Policy;
+  hasPolicy: HasPolicy[];
+  start: number;
+  limit: number;
+}): Thunk => async (dispatch, getState): Promise<unknown> => {
+  const params: CompanyPolicyReviewsParams = {
+    policy,
+    hasPolicy,
+    start,
+    limit,
+  };
+  const select = companyPolicyReviewsStateSelectorByName(companyName);
+
+  if (hasPolicy.length === 0) {
+    dispatch(
+      setPolicyReviews(companyName, {
+        params,
+        box: getFetched({ policyReviews: [], count: 0 }),
+      }),
+    );
+    return;
+  }
+
+  const current = select(getState());
+  if (
+    current &&
+    isSamePolicyReviewsParams(current.params, params) &&
+    (isFetching(current.box) || isFetched(current.box))
+  ) {
+    return;
+  }
+
+  // 換制度時不沿用舊資料
+  const prevBox =
+    current && current.params.policy === policy ? current.box : undefined;
+  dispatch(setPolicyReviews(companyName, { params, box: toFetching(prevBox) }));
+
+  try {
+    const company = await queryCompanyPolicyReviewsApi({
+      companyName,
+      policy,
+      hasPolicy: toHasPolicyVariable(hasPolicy),
+      start,
+      limit,
+    });
+
+    const latest = select(getState());
+    if (!latest || !isSamePolicyReviewsParams(latest.params, params)) {
+      return;
+    }
+
+    if (company == null) {
+      return dispatch(
+        setPolicyReviews(companyName, { params, box: getFetched(null) }),
+      );
+    }
+
+    const result = company.policyReviewsResult;
+    dispatch(
+      setPolicyReviews(companyName, {
+        params,
+        box: getFetched({
+          policyReviews: result.policyReviews,
+          count: result.count,
+        }),
+      }),
+    );
+  } catch (error) {
+    const latest = select(getState());
+    if (!latest || !isSamePolicyReviewsParams(latest.params, params)) {
+      return;
+    }
+    dispatch(setPolicyReviews(companyName, { params, box: getError(error) }));
   }
 };
 
@@ -642,11 +797,11 @@ export const queryCompanyWorkExperiences = ({
 // 後端的 aspect 是 wire 值（中文）。在此正規化成 Aspect，store 之後一律是 enum；
 // 未知的值捨棄，不讓它冒充 Aspect
 const normalizeAspectStatistics = (
-  data: AspectStatisticsData | null,
-): AspectStatisticsDataInIndex | null => {
+  data: AspectStatisticsResponse | null,
+): AspectStatisticsData | null => {
   if (data === null) return null;
   const companyAspectRatingStatistics = data.companyAspectRatingStatistics.reduce(
-    (acc: AspectRatingStatisticsInIndex[], stat) => {
+    (acc: AspectRatingStatistics[], stat) => {
       const aspect = aspectFromAPIValue(stat.aspect);
       return aspect === undefined ? acc : [...acc, { ...stat, aspect }];
     },
@@ -655,42 +810,40 @@ const normalizeAspectStatistics = (
   return { ...data, companyAspectRatingStatistics };
 };
 
-const setWorkExperiencesAspectStatistics = (
+const setAspectStatistics = (
   companyName: string,
-  box: FetchBox<AspectStatisticsDataInIndex | null>,
+  box: FetchBox<AspectStatisticsData | null>,
 ): AnyAction => ({
-  type: SET_WORK_EXPERIENCES_ASPECT_STATISTICS,
+  type: SET_ASPECT_STATISTICS,
   companyName,
   box,
 });
 
-export const queryCompanyWorkExperiencesAspectStatistics = ({
+export const queryCompanyAspectStatistics = ({
   companyName,
 }: {
   companyName: string;
 }): Thunk => async (dispatch, getState): Promise<unknown> => {
-  const box = companyWorkExperiencesAspectStatisticsBoxSelectorByName(
-    companyName,
-  )(getState());
+  const box = companyAspectStatisticsBoxSelectorByName(companyName)(getState());
 
   if (isFetching(box) || isFetched(box)) {
     return;
   }
 
-  dispatch(setWorkExperiencesAspectStatistics(companyName, toFetching(box)));
+  dispatch(setAspectStatistics(companyName, toFetching(box)));
 
   try {
     const data = await queryCompanyAspectRatingStatisticsApi({
       companyName,
     });
     dispatch(
-      setWorkExperiencesAspectStatistics(
+      setAspectStatistics(
         companyName,
         getFetched(normalizeAspectStatistics(data)),
       ),
     );
   } catch (error) {
-    dispatch(setWorkExperiencesAspectStatistics(companyName, getError(error)));
+    dispatch(setAspectStatistics(companyName, getError(error)));
   }
 };
 
@@ -769,6 +922,11 @@ export const queryCompanyWorkExperiencesAspectExperiences = ({
         getFetched(workExperiencesAspectExperiencesData),
       ),
     );
+
+    // Update state.experiences which is the source of truth for all experiences
+    data.workExperiencesResult.workExperiences.forEach(e => {
+      dispatch(setExperience(e.id, getFetched(e)));
+    });
   } catch (error) {
     dispatch(setWorkExperiencesAspectExperiences(companyName, getError(error)));
   }

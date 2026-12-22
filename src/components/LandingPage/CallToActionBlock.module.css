@@ -1,3 +1,5 @@
+@value below-mobile from "../common/variables.module.css";
+
 .block {
   display: flex;
   flex-direction: column;
@@ -24,5 +26,15 @@
 
   .submit {
     margin-left: 18px;
+  }
+
+  @media (max-width: below-mobile) {
+    flex-direction: column;
+    align-self: stretch;
+
+    .submit {
+      margin-top: 12px;
+      margin-left: 0;
+    }
   }
 }

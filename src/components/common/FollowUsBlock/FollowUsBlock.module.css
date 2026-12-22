@@ -1,0 +1,28 @@
+@value below-small from "../variables.module.css";
+
+.followUsBlock {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  @media (max-width: below-small) {
+    flex-direction: column;
+  }
+}
+
+.img {
+  width: 190px;
+
+  @media (max-width: below-small) {
+    width: 150px;
+    margin-bottom: 30px;
+  }
+}
+
+.content {
+  margin-left: 45px;
+
+  @media (max-width: below-small) {
+    margin-left: 0;
+  }
+}

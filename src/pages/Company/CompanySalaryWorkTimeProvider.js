@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import {
+  queryCompanyAspectStatistics,
   queryCompanyEsgSalaryData,
   queryCompanyOverviewStatistics,
   queryCompanySalaryWorkTime,
@@ -133,6 +134,10 @@ const CompanySalaryWorkTimeProvider = () => {
   }, [dispatch, companyName]);
 
   useEffect(() => {
+    dispatch(queryCompanyAspectStatistics({ companyName }));
+  }, [dispatch, companyName]);
+
+  useEffect(() => {
     dispatch(
       queryCompanySalaryWorkTimeStatistics({
         companyName,
@@ -235,6 +240,7 @@ CompanySalaryWorkTimeProvider.fetchData = ({
     ),
     dispatch(queryCompanyOverviewStatistics(companyName)),
     dispatch(queryRatingStatistics(companyName)),
+    dispatch(queryCompanyAspectStatistics({ companyName })),
     dispatch(
       queryCompanyTopNJobTitles({
         companyName,

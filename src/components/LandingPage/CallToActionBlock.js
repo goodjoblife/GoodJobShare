@@ -39,9 +39,9 @@ const CallToActionBlock = () => {
             placeholder="輸入公司名稱"
           />
         </div>
-        <div className={styles.submit}>
-          <Button type="submit">開始分享</Button>
-        </div>
+        <Button className={styles.submit} type="submit">
+          開始分享
+        </Button>
       </div>
     </form>
   );

@@ -1,16 +1,15 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import ReactHelmet from 'react-helmet';
 
+import HelmetMeta from 'common/HelmetMeta';
 import {
   generateTabURL,
   PageType,
   TabType,
   tabTypeDetailTranslation as TAB_TYPE_DETAIL_TRANSLATION,
 } from 'constants/companyJobTitle';
-import { SITE_NAME } from 'constants/helmetData';
 import SalaryWorkTimeOgImage from 'images/og/salary-work-time.jpg';
-import { formatCanonicalPath, formatTitle } from 'utils/helmetHelper';
+import { formatCanonicalPath } from 'utils/helmetHelper';
 
 const CompanySalaryWorkTimeHelmet = ({
   companyName,
@@ -44,21 +43,13 @@ const CompanySalaryWorkTimeHelmet = ({
   const url = formatCanonicalPath(path);
 
   return (
-    <ReactHelmet>
-      <title itemProp="name" lang="zh-TW">
-        {title}
-      </title>
-      <meta name="description" content={description} />
-      <meta property="og:title" content={formatTitle(title, SITE_NAME)} />
-      <meta property="og:description" content={description} />
-      <meta
-        name="keywords"
-        content={`${companyName}薪水, ${companyName}薪資, ${companyName}加班狀況, ${companyName}工時`}
-      />
-      <meta property="og:url" content={url} />
-      <meta property="og:image" content={SalaryWorkTimeOgImage} />
-      <link rel="canonical" href={url} />
-    </ReactHelmet>
+    <HelmetMeta
+      title={title}
+      description={description}
+      keywords={`${companyName}薪水, ${companyName}薪資, ${companyName}加班狀況, ${companyName}工時`}
+      url={url}
+      image={SalaryWorkTimeOgImage}
+    />
   );
 };
 
@@ -94,21 +85,13 @@ const JobTitleSalaryWorkTimeHelmet = ({ jobTitle, page, totalCount }) => {
   const url = formatCanonicalPath(path);
 
   return (
-    <ReactHelmet>
-      <title itemProp="name" lang="zh-TW">
-        {title}
-      </title>
-      <meta name="description" content={description} />
-      <meta property="og:title" content={formatTitle(title, SITE_NAME)} />
-      <meta property="og:description" content={description} />
-      <meta
-        name="keywords"
-        content={`${jobTitle}薪水, ${jobTitle}薪資, ${jobTitle}加班狀況, ${jobTitle}工時`}
-      />
-      <meta property="og:url" content={url} />
-      <meta property="og:image" content={SalaryWorkTimeOgImage} />
-      <link rel="canonical" href={url} />
-    </ReactHelmet>
+    <HelmetMeta
+      title={title}
+      description={description}
+      keywords={`${jobTitle}薪水, ${jobTitle}薪資, ${jobTitle}加班狀況, ${jobTitle}工時`}
+      url={url}
+      image={SalaryWorkTimeOgImage}
+    />
   );
 };
 

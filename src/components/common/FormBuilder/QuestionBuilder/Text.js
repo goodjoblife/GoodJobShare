@@ -17,9 +17,11 @@ const Text = ({
   warning,
   placeholder,
   footnote,
+  inputRef,
 }) => {
   const [items, setItems] = useState([]);
-  const ref = useRef(null);
+  const ownRef = useRef(null);
+  const ref = inputRef || ownRef;
 
   useDebounce(
     async () => {
@@ -86,6 +88,7 @@ const Text = ({
 Text.propTypes = {
   className: PropTypes.string,
   footnote: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
+  inputRef: PropTypes.object,
   onChange: PropTypes.func.isRequired,
   onConfirm: PropTypes.func,
   onSelect: PropTypes.func,

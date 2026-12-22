@@ -4,6 +4,10 @@
   margin-bottom: 50px;
 }
 
+.clickable {
+  cursor: pointer;
+}
+
 .toggle {
   display: inline-block;
   vertical-align: middle;
@@ -37,11 +41,15 @@
 }
 
 .item {
+  margin-top: 4px;
+  margin-bottom: 9px;
+}
+
+.itemCard {
+  cursor: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 4px;
-  margin-bottom: 9px;
 
   .titleContainer {
     margin-top: 15px;
@@ -49,7 +57,7 @@
     display: flex;
     align-items: center;
 
-    .icon {
+    .infoButton {
       margin-left: 8px;
     }
   }
@@ -90,6 +98,13 @@
   font-weight: 500;
   line-height: 27px;
   text-align: center;
+}
+
+.infoButton {
+  display: flex;
+  align-items: center;
+  flex: none;
+  cursor: pointer;
 }
 
 .icon {

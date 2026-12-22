@@ -1,11 +1,10 @@
 import PropTypes from 'prop-types';
 import qs from 'qs';
 import React from 'react';
-import Helmet from 'react-helmet';
 
-import { SITE_NAME } from 'constants/helmetData';
+import HelmetMeta from 'common/HelmetMeta';
 import SalaryWorkTimeOgImage from 'images/og/salary-work-time.jpg';
-import { formatCanonicalPath, formatTitle } from 'utils/helmetHelper';
+import { formatCanonicalPath } from 'utils/helmetHelper';
 
 const SearchPageHelmet = ({ keyword, page }) => {
   const title = `查詢${keyword}的結果 - 第${page}頁`;
@@ -17,17 +16,12 @@ const SearchPageHelmet = ({ keyword, page }) => {
   );
 
   return (
-    <Helmet>
-      <title itemProp="name" lang="zh-TW">
-        {title}
-      </title>
-      <meta name="description" content={description} />
-      <meta property="og:title" content={formatTitle(title, SITE_NAME)} />
-      <meta property="og:description" content={description} />
-      <meta property="og:url" content={url} />
-      <meta property="og:image" content={SalaryWorkTimeOgImage} />
-      <link rel="canonical" href={url} />
-    </Helmet>
+    <HelmetMeta
+      title={title}
+      description={description}
+      url={url}
+      image={SalaryWorkTimeOgImage}
+    />
   );
 };
 

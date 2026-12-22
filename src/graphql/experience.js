@@ -85,6 +85,9 @@ mutation CreateWorkExperienceWithRating($input: CreateWorkExperienceWithRatingIn
     success
     experience {
       id
+      company {
+        name
+      }
     }
   }
 }`;

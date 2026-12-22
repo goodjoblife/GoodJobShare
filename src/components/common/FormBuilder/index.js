@@ -17,6 +17,7 @@ import { useDispatch } from 'react-redux';
 import { pushErrorNotificationAndRollbar } from 'actions/toastNotification';
 import X from 'common/icons/X';
 import { ER0019, ER0021, ERROR_CODE_MSG } from 'constants/errorCodeMsg';
+import useBodyScrollLock from 'hooks/useBodyScrollLock';
 import rollbar from 'utils/rollbar';
 
 import AnimatedPager from './AnimatedPager';
@@ -188,12 +189,10 @@ const FormBuilder = ({
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
-        <button className={styles.closeBtn} onClick={onClose}>
-          <X className={styles.icon} />
-        </button>
-        {header}
-      </div>
+      <button className={styles.closeBtn} onClick={onClose}>
+        <X className={styles.icon} />
+      </button>
+      <div className={styles.header}>{header}</div>
       <div className={styles.body}>
         <AnimatedPager className={styles.pager} page={page}>
           {questions.map(({ header, footer, ...restOptions }, i) => (
@@ -254,7 +253,7 @@ const FormBuilder = ({
           <SubmissionBlock onSubmit={handleSubmit} />
         </div>
       </div>
-      <div>{footer}</div>
+      <div className={styles.footer}>{footer}</div>
     </div>
   );
 };
@@ -302,13 +301,17 @@ FormBuilder.defaultProps = {
 };
 
 const withBackgroundMask = Modal => {
-  const Component = props => (
-    <div
-      className={cn(styles.backgroundMask, { [styles.hidden]: !props.open })}
-    >
-      <Modal {...props} />
-    </div>
-  );
+  const Component = props => {
+    useBodyScrollLock(props.open);
+
+    return (
+      <div
+        className={cn(styles.backgroundMask, { [styles.hidden]: !props.open })}
+      >
+        <Modal {...props} />
+      </div>
+    );
+  };
 
   Component.propTypes = {
     open: bool.isRequired,

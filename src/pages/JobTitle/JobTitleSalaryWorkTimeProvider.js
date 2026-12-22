@@ -175,6 +175,7 @@ JobTitleSalaryWorkTimeProvider.fetchData = ({
   const experienceInYearRanges = getExperienceInYearRanges(experiences);
   return Promise.all([
     dispatch(queryJobTitleOverviewStatistics(jobTitle)),
+    dispatch(queryJobTitleSalaryWorkTimeStatistics({ jobTitle })),
     dispatch(
       queryJobTitleSalaryWorkTime({
         jobTitle,

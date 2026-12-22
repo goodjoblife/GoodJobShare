@@ -42,6 +42,22 @@ const queryMyPublishesGql = /* GraphQL */ `
           reason
         }
       }
+
+      policyReviewGroupList {
+        groupId
+        company {
+          name
+        }
+        job_title {
+          name
+        }
+        status
+        archive {
+          is_archived
+          reason
+        }
+        createdAt
+      }
     }
   }
 `;
@@ -75,6 +91,14 @@ type QueryMyPublishesData = {
       status: PublishStatus;
       created_at: string;
       archive: Archive;
+    }[];
+    policyReviewGroupList: {
+      groupId: string;
+      company: { name: string };
+      job_title: { name: string };
+      status: PublishStatus;
+      archive: Archive;
+      createdAt: string;
     }[];
   };
 };

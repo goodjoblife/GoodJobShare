@@ -1,10 +1,9 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import Helmet from 'react-helmet';
 
+import HelmetMeta from 'common/HelmetMeta';
 import { generateTabURL, PageType, TabType } from 'constants/companyJobTitle';
-import { SITE_NAME } from 'constants/helmetData';
-import { formatCanonicalPath, formatTitle } from 'utils/helmetHelper';
+import { formatCanonicalPath } from 'utils/helmetHelper';
 
 const CompanyInterviewExperienceHelmet = ({
   companyName,
@@ -19,7 +18,7 @@ const CompanyInterviewExperienceHelmet = ({
       : `${companyName} 面試心得 - 第${page}頁`;
 
   // description
-  let description = `目前還沒有${companyName}}的面試心得。分享你的面試心得，一起讓職場更透明！`;
+  let description = `目前還沒有${companyName}的面試心得。分享你的面試心得，一起讓職場更透明！`;
   if (totalCount > 0) {
     const jobTitles = topNJobTitles
       ? topNJobTitles.map(item => item.name).join('、')
@@ -36,20 +35,12 @@ const CompanyInterviewExperienceHelmet = ({
   const url = formatCanonicalPath(path);
 
   return (
-    <Helmet>
-      <title itemProp="name" lang="zh-TW">
-        {title}
-      </title>
-      <meta name="description" content={description} />
-      <meta property="og:title" content={formatTitle(title, SITE_NAME)} />
-      <meta property="og:description" content={description} />
-      <meta
-        name="keywords"
-        content={`${companyName}面試心得, ${companyName}面試問題, ${companyName}面談薪資`}
-      />
-      <meta property="og:url" content={url} />
-      <link rel="canonical" href={url} />
-    </Helmet>
+    <HelmetMeta
+      title={title}
+      description={description}
+      keywords={`${companyName}面試心得, ${companyName}面試問題, ${companyName}面談薪資`}
+      url={url}
+    />
   );
 };
 
@@ -83,20 +74,12 @@ const JobTitleInterviewExperienceHelmet = ({ jobTitle, page, totalCount }) => {
   const url = formatCanonicalPath(path);
 
   return (
-    <Helmet>
-      <title itemProp="name" lang="zh-TW">
-        {title}
-      </title>
-      <meta name="description" content={description} />
-      <meta property="og:title" content={formatTitle(title, SITE_NAME)} />
-      <meta property="og:description" content={description} />
-      <meta
-        name="keywords"
-        content={`${jobTitle}面試心得, ${jobTitle}面試問題, ${jobTitle}面談薪資`}
-      />
-      <meta property="og:url" content={url} />
-      <link rel="canonical" href={url} />
-    </Helmet>
+    <HelmetMeta
+      title={title}
+      description={description}
+      keywords={`${jobTitle}面試心得, ${jobTitle}面試問題, ${jobTitle}面談薪資`}
+      url={url}
+    />
   );
 };
 
