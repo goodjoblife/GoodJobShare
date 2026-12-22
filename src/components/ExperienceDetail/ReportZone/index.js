@@ -4,6 +4,7 @@ import React, { useCallback, useState } from 'react';
 import Modal from 'common/Modal';
 import useIsMyPublishId from 'hooks/useIsMyPublishId';
 
+import HideZone from './HideZone';
 import { MODAL_TYPE } from './ReportForm/constants';
 import ReportModalContent from './ReportModalContent';
 
@@ -15,6 +16,8 @@ const ReportZone = ({
   reportCount,
   renderButton: Button = 'button',
   onCloseReport,
+  onHidden,
+  showReportsToAuthor = false,
 }) => {
   const [modalState, setModalState] = useState({
     isModalOpen: false,
@@ -22,7 +25,7 @@ const ReportZone = ({
     modalPayload: {},
   });
   const { isModalOpen, modalType, modalPayload } = modalState;
-  const isMyPublishId = useIsMyPublishId();
+  const isMine = useIsMyPublishId()(id);
   const [closableOnClickOutside, setModalClosableOnClickOutside] = useState(
     true,
   );
@@ -71,6 +74,18 @@ const ReportZone = ({
     setModalOpen(false, MODAL_TYPE.REPORT_LIST);
   }, [onCloseReport, setModalOpen, modalState]);
 
+  if (isMine && !showReportsToAuthor) {
+    return (
+      <HideZone
+        key={id}
+        id={id}
+        reportType={reportType}
+        renderButton={Button}
+        onHidden={onHidden}
+      />
+    );
+  }
+
   return (
     <>
       <Button onClick={handleShowReportList}>{children}</Button>
@@ -87,7 +102,7 @@ const ReportZone = ({
           reportType={reportType}
           reports={reports}
           reportCount={reportCount}
-          canReport={!isMyPublishId(id)}
+          canReport={!isMine}
           onShowReportForm={handleShowReportForm}
           onCloseReport={handleCloseReport}
           onShowReportList={handleShowReportList}
@@ -103,10 +118,12 @@ ReportZone.propTypes = {
   children: PropTypes.node.isRequired,
   id: PropTypes.string,
   onCloseReport: PropTypes.func,
+  onHidden: PropTypes.func,
   renderButton: PropTypes.func,
   reportCount: PropTypes.number,
   reportType: PropTypes.string,
   reports: PropTypes.arrayOf(PropTypes.object),
+  showReportsToAuthor: PropTypes.bool,
 };
 
 export default ReportZone;

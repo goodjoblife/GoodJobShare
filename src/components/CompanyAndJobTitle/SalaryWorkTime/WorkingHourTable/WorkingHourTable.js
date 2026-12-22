@@ -7,10 +7,8 @@ import { InfoButton } from 'common/Modal';
 import Table from 'common/table/Table';
 import ReportZone from 'components/ExperienceDetail/ReportZone';
 import { REPORT_TYPE } from 'components/ExperienceDetail/ReportZone/ReportForm/constants';
-import HidePublishButton, { PublishType } from 'components/HidePublishButton';
 import { PageType } from 'constants/companyJobTitle';
 import { genderTranslation } from 'constants/gender';
-import useIsMyPublishId from 'hooks/useIsMyPublishId';
 import usePermission from 'hooks/usePermission';
 
 import {
@@ -146,24 +144,20 @@ const columnProps = [
   {
     className: styles.colDataTime,
     title: '回報',
-    dataField: ({ id, isMine, reportCount, reports, onCloseReport }) =>
-      isMine ? (
-        <HidePublishButton
-          id={id}
-          publishType={PublishType.SALARY_WORK_TIME}
-          onHidden={onCloseReport}
-        />
-      ) : (
+    dataField: R.compose(({ id, reportCount, reports, onCloseReport }) => {
+      return (
         <ReportZone
           reportType={REPORT_TYPE.SALARY}
           id={id}
           reports={reports}
           reportCount={reportCount}
           onCloseReport={onCloseReport}
+          onHidden={onCloseReport}
         >
           <ReportBadge reportCount={reportCount} />
         </ReportZone>
-      ),
+      );
+    }),
     Children: () => '回報',
   },
 ];
@@ -199,7 +193,6 @@ const WorkingHourTable = ({ data, pageType, onCloseReport }) => {
   );
 
   const [, , canViewPublishId] = usePermission();
-  const isMyPublishId = useIsMyPublishId();
 
   const postProcessRows = useCallback(
     (rows, data) => {
@@ -216,13 +209,8 @@ const WorkingHourTable = ({ data, pageType, onCloseReport }) => {
   );
 
   const memoizedData = useMemo(
-    () =>
-      data.map(row => ({
-        ...row,
-        onCloseReport,
-        isMine: isMyPublishId(row.id),
-      })),
-    [data, isMyPublishId, onCloseReport],
+    () => data.map(row => ({ ...row, onCloseReport })),
+    [data, onCloseReport],
   );
 
   return (

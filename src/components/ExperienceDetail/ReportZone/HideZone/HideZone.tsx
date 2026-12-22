@@ -12,29 +12,25 @@ import { NOTIFICATION_TYPE } from 'constants/toastNotification';
 import { useToken } from 'hooks/auth';
 import usePushToast from 'hooks/toastNotification/usePushToast';
 
-import styles from './HidePublishButton.module.css';
-
-export enum PublishType {
-  EXPERIENCE = 'experience',
-  SALARY_WORK_TIME = 'salaryWorkTime',
-}
+import styles from './HideZone.module.css';
+import { REPORT_TYPE } from '../ReportForm/constants';
 
 type Props = {
   id: string;
-  publishType: PublishType;
-  className?: string;
+  reportType: string;
+  renderButton?: React.ElementType;
   onHidden?: () => void;
 };
 
 const changeStatusApis = {
-  [PublishType.EXPERIENCE]: changeExperienceStatus,
-  [PublishType.SALARY_WORK_TIME]: changeSalaryWorkTimeStatus,
+  [REPORT_TYPE.EXPERIENCE]: changeExperienceStatus,
+  [REPORT_TYPE.SALARY]: changeSalaryWorkTimeStatus,
 };
 
-const HidePublishButton: React.FC<Props> = ({
+const HideZone: React.FC<Props> = ({
   id,
-  publishType,
-  className,
+  reportType,
+  renderButton: Button = 'button',
   onHidden,
 }) => {
   const token = useToken();
@@ -51,7 +47,7 @@ const HidePublishButton: React.FC<Props> = ({
 
     setSubmitting(true);
     try {
-      await changeStatusApis[publishType]({
+      await changeStatusApis[reportType]({
         id,
         status: PublishStatus.HIDDEN,
         token,
@@ -71,21 +67,18 @@ const HidePublishButton: React.FC<Props> = ({
         setSubmitting(false);
       }
     }
-  }, [id, isMounted, isSubmitting, onHidden, publishType, pushToast, token]);
+  }, [id, isMounted, isSubmitting, onHidden, reportType, pushToast, token]);
 
   return (
     <>
-      <button
-        type="button"
-        className={cn(styles.button, className)}
-        disabled={isHidden}
-        onClick={(): void => setConfirming(true)}
-      >
-        <span className={styles.icon}>
-          <FontAwesomeIcon icon={faEyeSlash} />
+      <Button disabled={isHidden} onClick={(): void => setConfirming(true)}>
+        <span className={cn(styles.label, { [styles.hidden]: isHidden })}>
+          <span className={styles.icon}>
+            <FontAwesomeIcon icon={faEyeSlash} />
+          </span>
+          {isHidden ? '已隱藏' : '隱藏'}
         </span>
-        {isHidden ? '已隱藏' : '隱藏'}
-      </button>
+      </Button>
       <ConfirmModal
         isOpen={isConfirming}
         title="確定要隱藏？"
@@ -101,4 +94,4 @@ const HidePublishButton: React.FC<Props> = ({
   );
 };
 
-export default HidePublishButton;
+export default HideZone;

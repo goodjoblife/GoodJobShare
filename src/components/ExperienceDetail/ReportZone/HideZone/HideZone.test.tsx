@@ -7,7 +7,8 @@ import changeSalaryWorkTimeStatus from 'apis/changeSalaryWorkTimeStatus';
 import { PublishStatus } from 'constants/publishStatus';
 import { NOTIFICATION_TYPE } from 'constants/toastNotification';
 
-import HidePublishButton, { PublishType } from '.';
+import HideZone from '.';
+import { REPORT_TYPE } from '../ReportForm/constants';
 
 const mockPushToast = jest.fn();
 
@@ -30,15 +31,13 @@ const hiddenInput = {
   token: 'test-token',
 };
 
-describe('HidePublishButton', () => {
+describe('HideZone', () => {
   beforeEach(() => {
     jest.resetAllMocks();
   });
 
   it('does not hide until confirmed', () => {
-    render(
-      <HidePublishButton id="my-id" publishType={PublishType.EXPERIENCE} />,
-    );
+    render(<HideZone id="my-id" reportType={REPORT_TYPE.EXPERIENCE} />);
     fireEvent.click(screen.getByText('隱藏'));
     fireEvent.click(screen.getByText('取消'));
 
@@ -47,13 +46,11 @@ describe('HidePublishButton', () => {
 
   it('hides an experience and becomes disabled', async () => {
     (changeExperienceStatus as jest.Mock).mockResolvedValue(undefined);
-    render(
-      <HidePublishButton id="my-id" publishType={PublishType.EXPERIENCE} />,
-    );
+    render(<HideZone id="my-id" reportType={REPORT_TYPE.EXPERIENCE} />);
     fireEvent.click(screen.getByText('隱藏'));
     await clickConfirm();
 
-    expect(screen.getByText('已隱藏')).toBeDisabled();
+    expect(screen.getByText('已隱藏').closest('button')).toBeDisabled();
     expect(changeExperienceStatus).toHaveBeenCalledWith(hiddenInput);
   });
 
@@ -61,9 +58,9 @@ describe('HidePublishButton', () => {
     (changeSalaryWorkTimeStatus as jest.Mock).mockResolvedValue(undefined);
     const onHidden = jest.fn();
     render(
-      <HidePublishButton
+      <HideZone
         id="my-id"
-        publishType={PublishType.SALARY_WORK_TIME}
+        reportType={REPORT_TYPE.SALARY}
         onHidden={onHidden}
       />,
     );
@@ -78,9 +75,9 @@ describe('HidePublishButton', () => {
     (changeExperienceStatus as jest.Mock).mockRejectedValue(new Error('fail'));
     const onHidden = jest.fn();
     render(
-      <HidePublishButton
+      <HideZone
         id="my-id"
-        publishType={PublishType.EXPERIENCE}
+        reportType={REPORT_TYPE.EXPERIENCE}
         onHidden={onHidden}
       />,
     );
@@ -92,6 +89,6 @@ describe('HidePublishButton', () => {
       '隱藏失敗，請稍後再試',
     );
     expect(onHidden).not.toHaveBeenCalled();
-    expect(screen.getByText('隱藏')).toBeEnabled();
+    expect(screen.getByText('隱藏').closest('button')).toBeEnabled();
   });
 });

@@ -7,8 +7,6 @@ import { queryExperience } from 'actions/experience';
 import ReportBadge from 'common/button/ReportBadge';
 import Comment from 'common/icons/Comment';
 import Like from 'common/icons/Like';
-import HidePublishButton, { PublishType } from 'components/HidePublishButton';
-import useIsMyPublishId from 'hooks/useIsMyPublishId';
 
 import styles from './ReactionZone.module.css';
 import useLoginFlow from '../hooks/useLoginFlow';
@@ -49,7 +47,6 @@ const ReactionZone = ({
 
   const [likeState, queryLike] = useQueryLiked(experienceId);
   const dispatch = useDispatch();
-  const isMyPublishId = useIsMyPublishId();
 
   const toggleLike = useToggleLike(experienceId);
   const handleLikeCallback = useCallback(async () => {
@@ -87,33 +84,24 @@ const ReactionZone = ({
       >
         留言
       </ReactionButton>
-      {isMyPublishId(experienceId) ? (
-        <HidePublishButton
-          key={experienceId}
-          id={experienceId}
-          publishType={PublishType.EXPERIENCE}
-          className={cn(styles.reactionButton, styles.report)}
-        />
-      ) : (
-        <ReportZone
-          reportType={REPORT_TYPE.EXPERIENCE}
-          id={experienceId}
-          reports={reports}
+      <ReportZone
+        reportType={REPORT_TYPE.EXPERIENCE}
+        id={experienceId}
+        reports={reports}
+        reportCount={reportCount}
+        renderButton={props => (
+          <ReactionButton className={styles.report} {...props} />
+        )}
+        onCloseReport={() => {
+          dispatch(queryExperience(experienceId));
+        }}
+      >
+        <ReportBadge
           reportCount={reportCount}
-          renderButton={props => (
-            <ReactionButton className={styles.report} {...props} />
-          )}
-          onCloseReport={() => {
-            dispatch(queryExperience(experienceId));
-          }}
-        >
-          <ReportBadge
-            reportCount={reportCount}
-            isHighlighted={reportCount > 0}
-            reportText="回報"
-          />
-        </ReportZone>
-      )}
+          isHighlighted={reportCount > 0}
+          reportText="回報"
+        />
+      </ReportZone>
     </div>
   );
 };
