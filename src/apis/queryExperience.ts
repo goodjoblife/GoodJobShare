@@ -15,8 +15,6 @@ const queryExperienceGql = /* GraphQL */ `
     experience(id: $id) {
       ${experiencePartialGql}
 
-      __typename
-
       ... on InterviewExperience {
         ${interviewExperiencePartialGql({
           sectionTitleKey: 'interview_subtitle',
@@ -55,15 +53,12 @@ type RawInternExperienceSection = {
 type QueryExperienceData = {
   experience:
     | (Omit<WorkExperience, 'sections'> & {
-        __typename: 'WorkExperience';
         sections: RawWorkExperienceSection[];
       })
     | (Omit<InterviewExperience, 'sections'> & {
-        __typename: 'InterviewExperience';
         sections: RawInterviewExperienceSection[];
       })
     | (Omit<InternExperience, 'sections'> & {
-        __typename: 'InternExperience';
         sections: RawInternExperienceSection[];
       })
     | null;
@@ -110,7 +105,7 @@ const queryExperience = ({
     }
 
     if (experience.__typename === 'WorkExperience') {
-      const { __typename, sections, ...rest } = experience;
+      const { sections, ...rest } = experience;
       return {
         ...rest,
         sections: resolveWorkExperienceSections(sections),
@@ -118,14 +113,14 @@ const queryExperience = ({
     }
 
     if (experience.__typename === 'InternExperience') {
-      const { __typename, sections, ...rest } = experience;
+      const { sections, ...rest } = experience;
       return {
         ...rest,
         sections: resolveInternExperienceSections(sections),
       };
     }
 
-    const { __typename, sections, ...rest } = experience;
+    const { sections, ...rest } = experience;
     return {
       ...rest,
       sections: resolveInterviewExperienceSections(sections),

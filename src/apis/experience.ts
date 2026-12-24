@@ -9,6 +9,7 @@ type PartialGqlOptions = {
 };
 
 export const experiencePartialGql = /* GraphQL */ `
+  __typename
   id
   type
   originalCompanyName
@@ -86,6 +87,7 @@ export const workExperiencesPartialGql = ({
 // ${experiencePartialGql}
 // ${workExperiencesPartialGql()}
 export type WorkExperience = {
+  __typename: 'WorkExperience';
   id: string;
   type: ExperienceType.WORK;
   originalCompanyName: string;
@@ -141,6 +143,7 @@ export const interviewExperiencePartialGql = ({
 // ${experiencePartialGql}
 // ${interviewExperiencePartialGql()}
 export type InterviewExperience = {
+  __typename: 'InterviewExperience';
   id: string;
   type: ExperienceType.INTERVIEW;
   originalCompanyName: string;
@@ -196,6 +199,7 @@ export const internExperiencePartialGql = ({
 // ${experiencePartialGql}
 // ${internExperiencePartialGql()}
 export type InternExperience = {
+  __typename: 'InternExperience';
   id: string;
   type: ExperienceType.INTERN;
   originalCompanyName: string;

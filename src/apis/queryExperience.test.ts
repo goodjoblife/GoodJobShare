@@ -27,6 +27,7 @@ describe('queryExperience', () => {
     });
 
     expect(await queryExperience({ id: '1' })).toEqual({
+      __typename,
       type,
       id: '1',
       sections: [{ subtitle: '標題', content: '內容' }],
