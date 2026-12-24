@@ -14,7 +14,10 @@ declare module '*.png' {
 }
 
 declare module '@fortawesome/react-fontawesome' {
-  const FontAwesomeIcon: React.ComponentType<{ icon: unknown }>;
+  const FontAwesomeIcon: React.ComponentType<{
+    icon: unknown;
+    className?: string;
+  }>;
   export default FontAwesomeIcon;
 }
 

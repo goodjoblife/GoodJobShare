@@ -12,6 +12,7 @@ import ExternalLinkIcon from 'common/icons/ExternalLink';
 import { GENDER_TRANSLATION } from 'components/ShareExperience/constants';
 
 import styles from './Article.module.css';
+import InternInfoBlocks from './ArticleInfo/InternInfoBlocks';
 import InfoBlock, { InfoBlocks } from './InfoBlock';
 import RatingInfo from './RatingInfo';
 import ReportZone from '../ReportZone';
@@ -192,39 +193,6 @@ WorkInfoBlocks.propTypes = {
     }),
     sector: PropTypes.string,
     week_work_time: PropTypes.number,
-  }).isRequired,
-  hideContent: PropTypes.bool.isRequired,
-};
-
-const InternInfoBlocks = ({ experience, hideContent }) => (
-  <InfoBlocks>
-    <InfoBlock label="地區">{experience.region}</InfoBlock>
-    <InfoBlock label="學歷">{experience.education}</InfoBlock>
-    <InfoBlock label="薪水">
-      {experience.salary ? (
-        hideContent ? (
-          <React.Fragment>
-            <FontAwesomeIcon icon={faLock} className={styles.lock} />
-            {formatSalaryRange(experience.salary)}
-          </React.Fragment>
-        ) : (
-          formatSalary(experience.salary)
-        )
-      ) : (
-        '-'
-      )}
-    </InfoBlock>
-  </InfoBlocks>
-);
-
-InternInfoBlocks.propTypes = {
-  experience: PropTypes.shape({
-    education: PropTypes.string,
-    region: PropTypes.string,
-    salary: PropTypes.shape({
-      amount: PropTypes.number,
-      type: PropTypes.string,
-    }),
   }).isRequired,
   hideContent: PropTypes.bool.isRequired,
 };
