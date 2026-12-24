@@ -96,6 +96,22 @@ export type InterviewExperienceInRelatedExperiences = {
   averageSectionRating: number | null;
 };
 
+// 相關經驗不顯示實習，所以只有共用欄位
+export type InternExperienceInRelatedExperiences = {
+  id: string;
+  type: ExperienceType.INTERN;
+  originalCompanyName: string;
+  company: { name: string };
+  job_title: { name: string };
+  created_at: string;
+  salary: { type: string; amount: number } | null;
+};
+
+export type ExperienceInRelatedExperiences =
+  | WorkExperienceInRelatedExperiences
+  | InterviewExperienceInRelatedExperiences
+  | InternExperienceInRelatedExperiences;
+
 type RawWorkExperience = Omit<
   WorkExperienceInRelatedExperiences,
   'sections'
@@ -117,9 +133,18 @@ type RawInterviewExperience = Omit<
   sections: { interview_subtitle: string; content: string }[];
 };
 
+type RawInternExperience = InternExperienceInRelatedExperiences & {
+  __typename: 'InternExperience';
+};
+
+type RawExperience =
+  | RawWorkExperience
+  | RawInterviewExperience
+  | RawInternExperience;
+
 type QueryExperienceRecommendationData = {
   experienceRecommendation: {
-    experiences: (RawWorkExperience | RawInterviewExperience)[] | null;
+    experiences: RawExperience[] | null;
   };
 };
 
@@ -149,6 +174,26 @@ const resolveInterviewExperience = (
   };
 };
 
+const resolveInternExperience = (
+  raw: RawInternExperience,
+): InternExperienceInRelatedExperiences => {
+  const { __typename, ...rest } = raw;
+  return rest;
+};
+
+const resolveExperience = (
+  raw: RawExperience,
+): ExperienceInRelatedExperiences => {
+  switch (raw.__typename) {
+    case 'WorkExperience':
+      return resolveWorkExperience(raw);
+    case 'InterviewExperience':
+      return resolveInterviewExperience(raw);
+    case 'InternExperience':
+      return resolveInternExperience(raw);
+  }
+};
+
 const queryExperienceRecommendation = ({
   id,
   start,
@@ -159,11 +204,7 @@ const queryExperienceRecommendation = ({
   start: number;
   limit: number;
   algoId: AlgoId;
-}): Promise<
-  (
-    | WorkExperienceInRelatedExperiences
-    | InterviewExperienceInRelatedExperiences)[]
-> =>
+}): Promise<ExperienceInRelatedExperiences[]> =>
   graphqlClient<QueryExperienceRecommendationData>({
     query: queryExperienceRecommendationGql,
     variables: { experienceId: id, start, limit, algoId },
@@ -172,11 +213,7 @@ const queryExperienceRecommendation = ({
       return [];
     }
 
-    return experiences.map(raw =>
-      raw.__typename === 'WorkExperience'
-        ? resolveWorkExperience(raw)
-        : resolveInterviewExperience(raw),
-    );
+    return experiences.map(resolveExperience);
   });
 
 export default queryExperienceRecommendation;

@@ -1,7 +1,7 @@
 import { concat } from 'ramda';
 import { AnyAction } from 'redux';
 
-import { InterviewExperience, WorkExperience } from 'apis/experience';
+import { Experience } from 'apis/experience';
 import queryExperienceApi from 'apis/queryExperience';
 import queryExperienceRecommendationApi, {
   AlgoId,
@@ -34,7 +34,7 @@ export const SET_POPULAR_EXPERIENCES = '@@EXPERIENCE/SET_POPULAR_EXPERIENCES';
 // state is related to experienceId
 export const setExperience = (
   experienceId: string,
-  box: FetchBox<WorkExperience | InterviewExperience | null>,
+  box: FetchBox<Experience | null>,
 ): AnyAction => ({
   type: SET_EXPERIENCE,
   experienceId,

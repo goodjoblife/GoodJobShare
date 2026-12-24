@@ -1,16 +1,10 @@
 import { useMemo } from 'react';
 import { shallowEqual, useSelector } from 'react-redux';
 
-import {
-  ExperienceType,
-  InterviewExperience,
-  WorkExperience,
-} from 'apis/experience';
+import { Experience, ExperienceType } from 'apis/experience';
 import { RootState } from 'reducers';
 import { experienceBoxSelectorAtId } from 'selectors/experienceSelector';
 import FetchBox from 'utils/fetchBox';
-
-type Experience = WorkExperience | InterviewExperience;
 
 // 列表 box 內的經驗以 state.experience 為準（source of truth），
 // 讓編輯/刪除等操作後列表能顯示最新資料，而不必重抓列表
