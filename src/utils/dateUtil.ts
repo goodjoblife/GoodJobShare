@@ -32,3 +32,6 @@ export const formatLongDate = (date: Date): string =>
 
 export const formatYearMonth = (date: Date): string =>
   formatInTimeZone(date, TIME_ZONE, 'yyyy 年 M 月');
+
+export const formatDateTime = (date: Date): string =>
+  formatInTimeZone(date, TIME_ZONE, 'yyyy-MM-dd hh:mm a');

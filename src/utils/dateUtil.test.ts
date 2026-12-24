@@ -1,6 +1,7 @@
 import {
   calcEndTime,
   formatDashedDate,
+  formatDateTime,
   formatLongDate,
   formatPaddedDate,
   formatSimpleDate,
@@ -22,6 +23,12 @@ describe('date formatters', () => {
       '2027 年 1 月 1 日',
     ],
     ['formatYearMonth', formatYearMonth, '2026 年 12 月', '2027 年 1 月'],
+    [
+      'formatDateTime',
+      formatDateTime,
+      '2026-12-31 11:59 PM',
+      '2027-01-01 12:00 AM',
+    ],
   ])('%s switches date at Taipei midnight', (_, format, before, after) => {
     expect(format(beforeTaipeiMidnight)).toBe(before);
     expect(format(atTaipeiMidnight)).toBe(after);
