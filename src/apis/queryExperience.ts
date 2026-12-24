@@ -1,17 +1,16 @@
-import { InterviewExperience, WorkExperience } from 'apis/experience';
 import {
   experiencePartialGql,
+  InterviewExperience,
   interviewExperiencePartialGql,
+  WorkExperience,
   workExperiencesPartialGql,
-} from 'graphql/experience';
+} from 'apis/experience';
 import graphqlClient from 'utils/graphqlClient';
 
 const queryExperienceGql = /* GraphQL */ `
   query($id: ID!) {
     experience(id: $id) {
       ${experiencePartialGql}
-
-      __typename
 
       ... on InterviewExperience {
         ${interviewExperiencePartialGql({
@@ -42,11 +41,9 @@ type RawInterviewExperienceSection = {
 type QueryExperienceData = {
   experience:
     | (Omit<WorkExperience, 'sections'> & {
-        __typename: 'WorkExperience';
         sections: RawWorkExperienceSection[];
       })
     | (Omit<InterviewExperience, 'sections'> & {
-        __typename: 'InterviewExperience';
         sections: RawInterviewExperienceSection[];
       })
     | null;
@@ -85,14 +82,14 @@ const queryExperience = ({
     }
 
     if (experience.__typename === 'WorkExperience') {
-      const { __typename, sections, ...rest } = experience;
+      const { sections, ...rest } = experience;
       return {
         ...rest,
         sections: resolveWorkExperienceSections(sections),
       };
     }
 
-    const { __typename, sections, ...rest } = experience;
+    const { sections, ...rest } = experience;
     return {
       ...rest,
       sections: resolveInterviewExperienceSections(sections),

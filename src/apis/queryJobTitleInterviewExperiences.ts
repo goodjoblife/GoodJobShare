@@ -1,10 +1,10 @@
 import R from 'ramda';
 
-import { InterviewExperience } from 'apis/experience';
 import {
   experiencePartialGql,
+  InterviewExperience,
   interviewExperiencePartialGql,
-} from 'graphql/experience';
+} from 'apis/experience';
 import { JobTitle } from 'graphql/jobTitle';
 import graphqlClient from 'utils/graphqlClient';
 
