@@ -3,8 +3,8 @@ import PropTypes from 'prop-types';
 import React, { useCallback } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 
-import Magnifiner from 'common/icons/Magnifiner';
 import PlusCircle from 'common/icons/PlusCircle';
+import Search from 'common/icons/Search';
 
 import styles from './TabBar.module.css';
 import InboxIcon from '../Header/InboxIcon';
@@ -40,7 +40,7 @@ const TabBar = ({ focusSearch, className }) => {
         <span className={styles.label}>分享</span>
       </Link>
       <button to="/search" className={styles.tabItem} onClick={search}>
-        <Magnifiner className={styles.icon} />
+        <Search className={styles.icon} />
         <span className={styles.label}>搜尋</span>
       </button>
     </nav>
