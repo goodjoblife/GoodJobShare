@@ -1,15 +1,9 @@
 import cn from 'classnames';
 import PropTypes from 'prop-types';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import ReactGA from 'react-ga4';
 import { useDispatch } from 'react-redux';
-import { Link, useHistory, useLocation } from 'react-router-dom';
+import { Link, useHistory } from 'react-router-dom';
 import { useRafState, useWindowScroll } from 'react-use';
 
 import { fetchInbox } from 'actions/inbox';
@@ -18,8 +12,7 @@ import GjLogo from 'common/icons/GjLogo.svg';
 import Glike from 'common/icons/Glike.svg';
 import PopoverToggle from 'common/PopoverToggle';
 import { GA_ACTION, GA_CATEGORY } from 'constants/gaConstants';
-import { useAuthUser, useIsLoggedIn } from 'hooks/auth';
-import useShareLink from 'hooks/experiments/useShareLink';
+import { useAuthUser } from 'hooks/auth';
 import { useLogin, useLogout } from 'hooks/login';
 import useMobile from 'hooks/useMobile';
 import usePermission from 'hooks/usePermission';
@@ -31,32 +24,12 @@ import inboxIconStyles from './InboxIcon.module.css';
 import InboxPopoverContainer from './InboxPopoverContainer';
 import SearchBar from './SearchBar';
 import SiteMenu from './SiteMenu';
-import Top from './Top';
-import ProgressTop from './Top/ProgressTop';
 
 const onClickShareData = () => {
   ReactGA.event({
     category: GA_CATEGORY.HEADER,
     action: GA_ACTION.CLICK_SHARE_DATA,
   });
-};
-
-const HeaderTop = () => {
-  const location = useLocation();
-  const isLoggedIn = useIsLoggedIn();
-  const shareLink = useShareLink();
-
-  return useMemo(() => {
-    if (!isLoggedIn && location.pathname === '/') {
-      return null;
-    }
-
-    return (
-      <Top to={shareLink}>
-        <ProgressTop />
-      </Top>
-    );
-  }, [isLoggedIn, location.pathname, shareLink]);
 };
 
 const NamePopoverContainer = ({ children }) => {
@@ -270,7 +243,6 @@ const Header = ({ searchInputRef }) => {
 
   return (
     <div className={styles.root}>
-      <HeaderTop />
       <header
         className={cn(styles.header, {
           [styles.headerHidden]: !showsHeader,
