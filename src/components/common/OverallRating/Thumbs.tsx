@@ -1,12 +1,33 @@
 import cn from 'classnames';
-import PropTypes from 'prop-types';
 import React from 'react';
 
 import ThumbImage from 'common/icons/thumb.svg';
 
 import styles from './Thumbs.module.css';
 
-const GrayThumb = ({ className }) => {
+type GrayThumbProps = {
+  className?: string;
+};
+
+type YellowThumbProps = {
+  className?: string;
+  style?: React.CSSProperties;
+};
+
+type RatingThumbProps = {
+  className?: string;
+  rating: number;
+  order: number;
+};
+
+type ThumbsProps = {
+  rating: number;
+  maxRating?: number;
+  size?: 's' | 'm';
+  className?: string;
+};
+
+const GrayThumb: React.FC<GrayThumbProps> = ({ className }) => {
   return (
     <img
       src={ThumbImage}
@@ -16,11 +37,7 @@ const GrayThumb = ({ className }) => {
   );
 };
 
-GrayThumb.propTypes = {
-  className: PropTypes.string,
-};
-
-const YellowThumb = ({ className, style }) => {
+const YellowThumb: React.FC<YellowThumbProps> = ({ className, style }) => {
   return (
     <img
       src={ThumbImage}
@@ -31,35 +48,42 @@ const YellowThumb = ({ className, style }) => {
   );
 };
 
-YellowThumb.propTypes = {
-  className: PropTypes.string,
-  style: PropTypes.object,
-};
-
-const calculateClipX = ({ rating, order }) => {
+const calculateClipX = ({
+  rating,
+  order,
+}: {
+  rating: number;
+  order: number;
+}): number => {
   const fraction = Math.round((rating % 1) * 100);
   if (order <= rating) return 100;
   if (rating + 1 > order) return fraction;
   return 0;
 };
 
-const RatingThumb = ({ className, rating, order }) => {
+const RatingThumb: React.FC<RatingThumbProps> = ({
+  className,
+  rating,
+  order,
+}) => {
   const clipX = calculateClipX({ rating, order });
   return (
     <div className={styles.thumbContainer}>
       <GrayThumb className={className} />
-      <YellowThumb className={className} style={{ '--clip-x': `${clipX}%` }} />
+      <YellowThumb
+        className={className}
+        style={{ '--clip-x': `${clipX}%` } as React.CSSProperties}
+      />
     </div>
   );
 };
 
-RatingThumb.propTypes = {
-  className: PropTypes.string,
-  order: PropTypes.number.isRequired,
-  rating: PropTypes.number.isRequired,
-};
-
-const Thumbs = ({ rating, maxRating, size, className }) => {
+const Thumbs: React.FC<ThumbsProps> = ({
+  rating,
+  maxRating = 5,
+  size = 'm',
+  className,
+}) => {
   const thumbs = Array.from({ length: maxRating }, (_, i) => i + 1);
   const renderThumbs = thumbs.map(order => (
     <RatingThumb
@@ -73,18 +97,6 @@ const Thumbs = ({ rating, maxRating, size, className }) => {
   return (
     <div className={cn(styles.thumbsContainer, className)}>{renderThumbs}</div>
   );
-};
-
-Thumbs.propTypes = {
-  className: PropTypes.string,
-  maxRating: PropTypes.number.isRequired,
-  rating: PropTypes.number.isRequired,
-  size: PropTypes.oneOf(['s', 'm']).isRequired,
-};
-
-Thumbs.defaultProps = {
-  maxRating: 5,
-  size: 'm',
 };
 
 export default Thumbs;

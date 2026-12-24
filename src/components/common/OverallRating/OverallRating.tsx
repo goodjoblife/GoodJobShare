@@ -1,12 +1,23 @@
 import cn from 'classnames';
-import PropTypes from 'prop-types';
 import React from 'react';
 
 import { Rating, RatingLabel } from './Rating';
 import styles from './Rating.module.css';
 import Thumbs from './Thumbs';
 
-const OverallRating = ({ size, rating, hasRatingLabel, hasRatingNumber }) => {
+type OverallRatingProps = {
+  rating: number;
+  size?: 's' | 'm';
+  hasRatingLabel?: boolean;
+  hasRatingNumber?: boolean;
+};
+
+const OverallRating: React.FC<OverallRatingProps> = ({
+  size,
+  rating,
+  hasRatingLabel = false,
+  hasRatingNumber = false,
+}) => {
   return (
     <div className={cn(styles.overallRating)}>
       {hasRatingNumber && (
@@ -18,18 +29,6 @@ const OverallRating = ({ size, rating, hasRatingLabel, hasRatingNumber }) => {
       </div>
     </div>
   );
-};
-
-OverallRating.propTypes = {
-  hasRatingLabel: PropTypes.bool,
-  hasRatingNumber: PropTypes.bool,
-  rating: PropTypes.number.isRequired,
-  size: PropTypes.oneOf(['s', 'm']),
-};
-
-OverallRating.defaultProps = {
-  hasRatingLabel: false,
-  hasRatingNumber: false,
 };
 
 export default OverallRating;
