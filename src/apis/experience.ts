@@ -8,6 +8,7 @@ type PartialGqlOptions = {
   sectionTitleKey?: string;
 };
 
+// salary 不放在這裡：舊的實習資料缺 salary.type，查了後端會回錯誤，整個 query 都會失敗
 export const experiencePartialGql = /* GraphQL */ `
   id
   type
@@ -28,10 +29,6 @@ export const experiencePartialGql = /* GraphQL */ `
   region
   experience_in_year
   education
-  salary {
-    type
-    amount
-  }
   title
   created_at
 `;
@@ -71,6 +68,10 @@ export const workExperiencesPartialGql = ({
     content
     aspect
     rating
+  }
+  salary {
+    type
+    amount
   }
   week_work_time
   recommend_to_others
@@ -121,6 +122,10 @@ export const interviewExperiencePartialGql = ({
     ${sectionTitleKey}: subtitle
     content
     rating
+  }
+  salary {
+    type
+    amount
   }
   interview_time {
     year
@@ -210,7 +215,6 @@ export type InternExperience = {
   region: string;
   experience_in_year: number | null;
   education: string | null;
-  salary: Salary | null;
   title: string | null;
   created_at: string;
   sections: InternSection[];

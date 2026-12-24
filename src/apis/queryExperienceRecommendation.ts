@@ -25,14 +25,14 @@ const queryExperienceRecommendationGql = /* GraphQL */ `
           name
         }
         created_at
-        salary {
-          type
-          amount
-        }
 
         __typename
 
         ... on InterviewExperience {
+          salary {
+            type
+            amount
+          }
           sections {
             interview_subtitle: subtitle
             content
@@ -41,6 +41,10 @@ const queryExperienceRecommendationGql = /* GraphQL */ `
         }
 
         ... on WorkExperience {
+          salary {
+            type
+            amount
+          }
           sections {
             work_subtitle: subtitle
             content
@@ -104,7 +108,6 @@ export type InternExperienceInRelatedExperiences = {
   company: { name: string };
   job_title: { name: string };
   created_at: string;
-  salary: { type: string; amount: number } | null;
 };
 
 export type ExperienceInRelatedExperiences =
