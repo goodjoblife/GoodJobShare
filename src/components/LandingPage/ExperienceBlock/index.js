@@ -6,10 +6,9 @@ import { Link } from 'react-router-dom';
 import { Heading, P } from 'common/base';
 import Comment from 'common/reaction/Comment';
 import ThumbsUp from 'common/reaction/ThumbsUp';
-import { formatYearMonth } from 'utils/dateUtil';
 
 import styles from './ExperienceBlock.module.css';
-import { formatType } from './helper';
+import { formatCreatedAt, formatType } from './helper';
 
 const ExperienceBlock = ({ data, size, backable }) => {
   const {
@@ -28,9 +27,7 @@ const ExperienceBlock = ({ data, size, backable }) => {
     >
       <section className={styles.contentWrapper}>
         <P size="s" className={styles.meta}>
-          {`${formatType(type)}${splitter}${formatYearMonth(
-            new Date(createdAt),
-          )}`}
+          {`${formatType(type)}${splitter}${formatCreatedAt(createdAt)}`}
         </P>
 
         <Heading

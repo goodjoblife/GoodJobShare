@@ -8,9 +8,8 @@ import { Link } from 'react-router-dom';
 import { Heading, P } from 'common/base';
 import Coin from 'common/icons/Coin';
 import OverallRating from 'common/OverallRating';
-import { formatYearMonth } from 'utils/dateUtil';
 
-import { formatSalary, formatSalaryRange } from './helper';
+import { formatCreatedAt, formatSalary, formatSalaryRange } from './helper';
 import styles from './InterviewExperiences.module.css';
 
 const createLinkTo = ({ id, pageType }) => ({
@@ -40,7 +39,7 @@ const ExperienceEntry = ({
       <section className={styles.contentWrapper}>
         <div className={styles.labels}>
           <P size="s" className={styles.date}>
-            面試經驗 · {formatYearMonth(new Date(createdAt))}
+            面試經驗 · {formatCreatedAt(createdAt)}
           </P>
           <div className={styles.salaryRatingWrapper}>
             {salary && (

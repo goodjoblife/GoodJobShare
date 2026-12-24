@@ -3,6 +3,10 @@ import {
   formatSalaryAmountRange,
   formatSalaryType,
 } from 'common/formatter';
+import { formatYearMonth } from 'utils/dateUtil';
+
+export const formatCreatedAt = createdAt =>
+  formatYearMonth(new Date(createdAt));
 
 export const formatSalary = salary => {
   if (!salary) {
