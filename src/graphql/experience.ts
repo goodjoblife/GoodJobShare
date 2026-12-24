@@ -1,3 +1,7 @@
+type PartialGqlOptions = {
+  sectionTitleKey?: string;
+};
+
 export const experiencePartialGql = /* GraphQL */ `
   id
   type
@@ -28,7 +32,7 @@ export const experiencePartialGql = /* GraphQL */ `
 
 export const interviewExperiencePartialGql = ({
   sectionTitleKey = 'subtitle',
-} = {}) => /* GraphQL */ `
+}: PartialGqlOptions = {}): string => /* GraphQL */ `
   sections {
     ${sectionTitleKey}: subtitle
     content
@@ -51,7 +55,7 @@ export const interviewExperiencePartialGql = ({
 
 export const workExperiencesPartialGql = ({
   sectionTitleKey = 'subtitle',
-} = {}) => /* GraphQL */ `
+}: PartialGqlOptions = {}): string => /* GraphQL */ `
   sections {
     ${sectionTitleKey}: subtitle
     content
