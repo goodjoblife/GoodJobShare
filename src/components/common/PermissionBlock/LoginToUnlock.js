@@ -5,15 +5,14 @@ import React from 'react';
 import { P } from 'common/base';
 import linkStyles from 'common/base/Link.module.css';
 import { useLogin } from 'hooks/login';
-import { useExperienceCount, useSalaryWorkTimeCount } from 'hooks/useCount';
+import { useTotalCount } from 'hooks/useCount';
 
 import CallToLoginShareButton from './CallToLoginShareButton';
 import styles from './PermissionBlock.module.css';
 import useUnlockedDescriptionBySubmission from './useUnlockedDescriptionBySubmission';
 
 const LoginToUnlock = ({ to, onAuthenticatedClick }) => {
-  const experienceCount = useExperienceCount();
-  const salaryWorkTimeCount = useSalaryWorkTimeCount();
+  const totalCount = useTotalCount();
   const [isLoggedIn, login] = useLogin();
   const unlockedDescription = useUnlockedDescriptionBySubmission();
 
@@ -25,7 +24,7 @@ const LoginToUnlock = ({ to, onAuthenticatedClick }) => {
         </P>
       </div>
       <P size="l" className={styles.ctaText}>
-        解鎖全站共 {salaryWorkTimeCount + experienceCount} 筆薪資、面試資料
+        解鎖全站共 {totalCount} 筆面試經驗、評價、薪資工時、制度資料
       </P>
       {!isLoggedIn && (
         <P

@@ -5,7 +5,7 @@ import { useHistory } from 'react-router';
 import FormBuilder from 'common/FormBuilder';
 import ConfirmModal from 'common/FormBuilder/Modals/ConfirmModal';
 import { ER0018, ERROR_CODE_MSG } from 'constants/errorCodeMsg';
-import { useExperienceCount, useSalaryWorkTimeCount } from 'hooks/useCount';
+import { useTotalCount } from 'hooks/useCount';
 import rollbar from 'utils/rollbar';
 
 import Footer from './TypeFormFooter';
@@ -115,8 +115,7 @@ const SubmittableTypeForm = <Result,>({
     [onSubmit, onSubmitError, submitStatus],
   );
 
-  const experienceCount = useExperienceCount();
-  const salaryCount = useSalaryWorkTimeCount();
+  const totalCount = useTotalCount();
 
   const onTryClosing = useCallback(() => {
     setSubmitStatus('quitting');
@@ -176,7 +175,7 @@ const SubmittableTypeForm = <Result,>({
         onClose={onTryClosing}
         questions={questions}
         header={header}
-        footer={<Footer dataNum={salaryCount + experienceCount} />}
+        footer={<Footer dataNum={totalCount} />}
         onSubmit={handleSubmit}
         hideProgressBar={hideProgressBar}
       />

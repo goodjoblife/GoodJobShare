@@ -28,3 +28,17 @@ export const salaryWorkTimeCountSelector = (state: RootState): number => {
   }
   return 0;
 };
+
+export const policyReviewCountBoxSelector = (
+  state: RootState,
+): FetchBox<number> => {
+  return state.policyReview.countBox;
+};
+
+export const policyReviewCountSelector = (state: RootState): number => {
+  const countBox = policyReviewCountBoxSelector(state);
+  if (isFetched(countBox)) {
+    return countBox.data;
+  }
+  return 0;
+};
