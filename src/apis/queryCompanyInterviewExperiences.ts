@@ -1,11 +1,11 @@
 import R from 'ramda';
 
-import { InterviewExperience } from 'apis/experience';
-import { Company } from 'graphql/company';
 import {
   experiencePartialGql,
+  InterviewExperience,
   interviewExperiencePartialGql,
-} from 'graphql/experience';
+} from 'apis/experience';
+import { Company } from 'graphql/company';
 import graphqlClient from 'utils/graphqlClient';
 
 const queryCompanyInterviewExperiencesGql = /* GraphQL */ `

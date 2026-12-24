@@ -1,9 +1,10 @@
-import { InterviewExperience, WorkExperience } from 'apis/experience';
 import {
   experiencePartialGql,
+  InterviewExperience,
   interviewExperiencePartialGql,
+  WorkExperience,
   workExperiencesPartialGql,
-} from 'graphql/experience';
+} from 'apis/experience';
 import graphqlClient from 'utils/graphqlClient';
 
 const queryExperienceGql = /* GraphQL */ `

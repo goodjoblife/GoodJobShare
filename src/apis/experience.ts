@@ -4,6 +4,38 @@ export enum ExperienceType {
   INTERN = 'intern',
 }
 
+type PartialGqlOptions = {
+  sectionTitleKey?: string;
+};
+
+export const experiencePartialGql = /* GraphQL */ `
+  id
+  type
+  originalCompanyName
+  reportCount
+  reports {
+    id
+    reasonCategory
+    reason
+    createdAt
+  }
+  company {
+    name
+  }
+  job_title {
+    name
+  }
+  region
+  experience_in_year
+  education
+  salary {
+    type
+    amount
+  }
+  title
+  created_at
+`;
+
 type ExperienceReport = {
   id: string;
   reasonCategory: string;
@@ -30,6 +62,25 @@ type InterviewSection = {
   content: string;
   rating: number | null;
 };
+
+export const workExperiencesPartialGql = ({
+  sectionTitleKey = 'subtitle',
+}: PartialGqlOptions = {}): string => /* GraphQL */ `
+  sections {
+    ${sectionTitleKey}: subtitle
+    content
+    aspect
+    rating
+  }
+  week_work_time
+  recommend_to_others
+  averageSectionRating
+  reply_count
+  like_count
+  sector
+  gender
+  jobLevel
+`;
 
 // Must be the same schema as
 // ${experiencePartialGql}
@@ -62,6 +113,29 @@ export type WorkExperience = {
   gender: string | null;
   jobLevel: string | null;
 };
+
+export const interviewExperiencePartialGql = ({
+  sectionTitleKey = 'subtitle',
+}: PartialGqlOptions = {}): string => /* GraphQL */ `
+  sections {
+    ${sectionTitleKey}: subtitle
+    content
+    rating
+  }
+  interview_time {
+    year
+    month
+  }
+  interview_result
+  averageSectionRating
+  interview_qas {
+    question
+    answer
+  }
+  interview_sensitive_questions
+  reply_count
+  like_count
+`;
 
 // Must be the same schema as
 // ${experiencePartialGql}
