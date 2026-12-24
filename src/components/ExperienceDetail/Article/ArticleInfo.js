@@ -196,10 +196,24 @@ WorkInfoBlocks.propTypes = {
   hideContent: PropTypes.bool.isRequired,
 };
 
-const InternInfoBlocks = ({ experience }) => (
+const InternInfoBlocks = ({ experience, hideContent }) => (
   <InfoBlocks>
     <InfoBlock label="地區">{experience.region}</InfoBlock>
     <InfoBlock label="學歷">{experience.education}</InfoBlock>
+    <InfoBlock label="薪水">
+      {experience.salary ? (
+        hideContent ? (
+          <React.Fragment>
+            <FontAwesomeIcon icon={faLock} className={styles.lock} />
+            {formatSalaryRange(experience.salary)}
+          </React.Fragment>
+        ) : (
+          formatSalary(experience.salary)
+        )
+      ) : (
+        '-'
+      )}
+    </InfoBlock>
   </InfoBlocks>
 );
 
@@ -207,7 +221,12 @@ InternInfoBlocks.propTypes = {
   experience: PropTypes.shape({
     education: PropTypes.string,
     region: PropTypes.string,
+    salary: PropTypes.shape({
+      amount: PropTypes.number,
+      type: PropTypes.string,
+    }),
   }).isRequired,
+  hideContent: PropTypes.bool.isRequired,
 };
 
 const InfoCorner = ({ experience, originalLink }) => {
@@ -266,7 +285,9 @@ const Aside = ({ experience, hideContent, originalLink }) => {
       {type === 'work' && (
         <WorkInfoBlocks experience={experience} hideContent={hideContent} />
       )}
-      {type === 'intern' && <InternInfoBlocks experience={experience} />}
+      {type === 'intern' && (
+        <InternInfoBlocks experience={experience} hideContent={hideContent} />
+      )}
     </div>
   );
 };
