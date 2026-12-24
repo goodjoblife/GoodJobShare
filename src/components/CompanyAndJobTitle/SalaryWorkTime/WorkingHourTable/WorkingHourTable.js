@@ -152,6 +152,7 @@ const columnProps = [
           reports={reports}
           reportCount={reportCount}
           onCloseReport={onCloseReport}
+          onHidden={onCloseReport}
         >
           <ReportBadge reportCount={reportCount} />
         </ReportZone>

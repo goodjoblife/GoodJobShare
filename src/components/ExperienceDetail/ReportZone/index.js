@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import React, { useCallback, useState } from 'react';
 
 import Modal from 'common/Modal';
+import useIsMyPublishId from 'hooks/useIsMyPublishId';
 
 import { MODAL_TYPE } from './ReportForm/constants';
 import ReportModalContent from './ReportModalContent';
@@ -14,7 +15,9 @@ const ReportZone = ({
   reportCount,
   renderButton: Button = 'button',
   onCloseReport,
+  onHidden,
 }) => {
+  const isMyPublishId = useIsMyPublishId();
   const [modalState, setModalState] = useState({
     isModalOpen: false,
     modalType: MODAL_TYPE.REPORT_LIST,
@@ -69,6 +72,11 @@ const ReportZone = ({
     setModalOpen(false, MODAL_TYPE.REPORT_LIST);
   }, [onCloseReport, setModalOpen, modalState]);
 
+  const handleHidden = useCallback(() => {
+    handleCloseReport();
+    onHidden && onHidden();
+  }, [handleCloseReport, onHidden]);
+
   return (
     <>
       <Button onClick={handleShowReportList}>{children}</Button>
@@ -85,6 +93,8 @@ const ReportZone = ({
           reportType={reportType}
           reports={reports}
           reportCount={reportCount}
+          isMine={isMyPublishId(id)}
+          onHidden={handleHidden}
           onShowReportForm={handleShowReportForm}
           onCloseReport={handleCloseReport}
           onShowReportList={handleShowReportList}
@@ -100,6 +110,7 @@ ReportZone.propTypes = {
   children: PropTypes.node.isRequired,
   id: PropTypes.string,
   onCloseReport: PropTypes.func,
+  onHidden: PropTypes.func,
   renderButton: PropTypes.func,
   reportCount: PropTypes.number,
   reportType: PropTypes.string,
