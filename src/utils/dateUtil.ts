@@ -11,11 +11,7 @@ export const calcEndTime = (
   amount: number,
 ): Date | undefined => {
   const allowedUnits = ['Day'];
-  if (
-    !(current instanceof Date) ||
-    !allowedUnits.includes(unit) ||
-    !Number.isInteger(amount)
-  ) {
+  if (!allowedUnits.includes(unit) || !Number.isInteger(amount)) {
     return;
   }
   if (unit === 'Day') {
