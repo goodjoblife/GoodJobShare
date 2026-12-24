@@ -72,6 +72,17 @@ export const workExperiencesPartialGql = ({
   jobLevel
 `;
 
+export const internExperiencePartialGql = ({
+  sectionTitleKey = 'subtitle',
+}: PartialGqlOptions = {}): string => /* GraphQL */ `
+  sections {
+    ${sectionTitleKey}: subtitle
+    content
+  }
+  reply_count
+  like_count
+`;
+
 export const createInterviewExperienceWithRating = /* GraphQL */ `
   mutation($input: CreateInterviewExperienceWithRatingInput!) {
     createInterviewExperienceWithRating(input: $input) {

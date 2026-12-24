@@ -1,6 +1,12 @@
-import { InterviewExperience, WorkExperience } from 'apis/experience';
+import {
+  Experience,
+  InternExperience,
+  InterviewExperience,
+  WorkExperience,
+} from 'apis/experience';
 import {
   experiencePartialGql,
+  internExperiencePartialGql,
   interviewExperiencePartialGql,
   workExperiencesPartialGql,
 } from 'graphql/experience';
@@ -22,6 +28,10 @@ const queryExperienceGql = /* GraphQL */ `
       ... on WorkExperience {
         ${workExperiencesPartialGql({ sectionTitleKey: 'work_subtitle' })}
       }
+
+      ... on InternExperience {
+        ${internExperiencePartialGql({ sectionTitleKey: 'intern_subtitle' })}
+      }
     }
   }
 `;
@@ -39,6 +49,11 @@ type RawInterviewExperienceSection = {
   rating: number | null;
 };
 
+type RawInternExperienceSection = {
+  intern_subtitle: string;
+  content: string;
+};
+
 type QueryExperienceData = {
   experience:
     | (Omit<WorkExperience, 'sections'> & {
@@ -48,6 +63,10 @@ type QueryExperienceData = {
     | (Omit<InterviewExperience, 'sections'> & {
         __typename: 'InterviewExperience';
         sections: RawInterviewExperienceSection[];
+      })
+    | (Omit<InternExperience, 'sections'> & {
+        __typename: 'InternExperience';
+        sections: RawInternExperienceSection[];
       })
     | null;
 };
@@ -68,13 +87,21 @@ const resolveInterviewExperienceSections = (
     subtitle: interview_subtitle,
   }));
 
+const resolveInternExperienceSections = (
+  sections: RawInternExperienceSection[],
+): InternExperience['sections'] =>
+  sections.map(({ intern_subtitle, ...rest }) => ({
+    ...rest,
+    subtitle: intern_subtitle,
+  }));
+
 const queryExperience = ({
   id,
   token,
 }: {
   id: string;
   token?: string;
-}): Promise<WorkExperience | InterviewExperience | null> =>
+}): Promise<Experience | null> =>
   graphqlClient<QueryExperienceData>({
     query: queryExperienceGql,
     variables: { id },
@@ -89,6 +116,14 @@ const queryExperience = ({
       return {
         ...rest,
         sections: resolveWorkExperienceSections(sections),
+      };
+    }
+
+    if (experience.__typename === 'InternExperience') {
+      const { __typename, sections, ...rest } = experience;
+      return {
+        ...rest,
+        sections: resolveInternExperienceSections(sections),
       };
     }
 

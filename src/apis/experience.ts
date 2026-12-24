@@ -101,3 +101,39 @@ export type InterviewExperience = {
   reply_count: number;
   like_count: number;
 };
+
+type InternSection = {
+  subtitle: string;
+  content: string;
+};
+
+// Must be the same schema as
+// ${experiencePartialGql}
+// ${internExperiencePartialGql()}
+export type InternExperience = {
+  id: string;
+  type: ExperienceType.INTERN;
+  originalCompanyName: string;
+  reportCount: number;
+  reports: ExperienceReport[];
+  company: {
+    name: string;
+  };
+  job_title: {
+    name: string;
+  };
+  region: string;
+  experience_in_year: number | null;
+  education: string | null;
+  salary: Salary | null;
+  title: string | null;
+  created_at: string;
+  sections: InternSection[];
+  reply_count: number;
+  like_count: number;
+};
+
+export type Experience =
+  | WorkExperience
+  | InterviewExperience
+  | InternExperience;

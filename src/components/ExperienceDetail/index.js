@@ -42,6 +42,8 @@ const useExperienceId = () => {
 const experienceTypeToTabType = {
   work: TabType.WORK_EXPERIENCE,
   interview: TabType.INTERVIEW_EXPERIENCE,
+  // 實習沒有對應的分頁，麵包屑停在公司/職稱那層
+  intern: TabType.OVERVIEW,
 };
 
 const pageTypeToNameSelector = {
