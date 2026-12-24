@@ -1,15 +1,13 @@
-const taipeiDateFormatter = new Intl.DateTimeFormat('zh-TW', {
-  timeZone: 'Asia/Taipei',
-  year: 'numeric',
-  month: 'numeric',
-  day: 'numeric',
-});
+import { formatInTimeZone } from 'date-fns-tz';
+
+const TIME_ZONE = 'Asia/Taipei';
 
 export const calcEndTime = (
   current: Date,
   unit: string,
   amount: number,
 ): Date | undefined => {
+  // TODO: subscriptionPlans 的 duration.type 有明確型別後，收窄 unit 並拿掉這裡的判斷
   const allowedUnits = ['Day'];
   if (!allowedUnits.includes(unit) || !Number.isInteger(amount)) {
     return;
@@ -21,4 +19,4 @@ export const calcEndTime = (
 };
 
 export const formatSimpleDate = (date: Date): string =>
-  taipeiDateFormatter.format(date).replace(/\//g, '.');
+  formatInTimeZone(date, TIME_ZONE, 'yyyy.M.d');
