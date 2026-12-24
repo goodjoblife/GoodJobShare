@@ -12,8 +12,9 @@ import Clock from 'common/icons/Clock';
 import Coin from 'common/icons/Coin';
 import Good from 'common/icons/Good';
 import OverallRating from 'common/OverallRating';
+import { formatYearMonth } from 'utils/dateUtil';
 
-import { formatCreatedAt, formatWeekWorkTime } from './helper';
+import { formatWeekWorkTime } from './helper';
 import styles from './WorkExperiences.module.css';
 
 const createLinkTo = ({ pageType, id }) => ({
@@ -45,7 +46,7 @@ const ExperienceEntry = ({
       <section className={styles.contentWrapper}>
         <div className={styles.labels}>
           <P size="s" className={styles.date}>
-            評價 · {formatCreatedAt(createdAt)}
+            評價 · {formatYearMonth(new Date(createdAt))}
           </P>
           <div className={styles.salaryRecommendWrapper}>
             <div className={styles.rowWrapper}>

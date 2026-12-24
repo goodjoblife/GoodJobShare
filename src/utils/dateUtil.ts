@@ -20,3 +20,15 @@ export const calcEndTime = (
 
 export const formatSimpleDate = (date: Date): string =>
   formatInTimeZone(date, TIME_ZONE, 'yyyy.M.d');
+
+export const formatPaddedDate = (date: Date): string =>
+  formatInTimeZone(date, TIME_ZONE, 'yyyy.MM.dd');
+
+export const formatDashedDate = (date: Date): string =>
+  formatInTimeZone(date, TIME_ZONE, 'yyyy-MM-dd');
+
+export const formatLongDate = (date: Date): string =>
+  formatInTimeZone(date, TIME_ZONE, 'yyyy 年 M 月 d 日');
+
+export const formatYearMonth = (date: Date): string =>
+  formatInTimeZone(date, TIME_ZONE, 'yyyy 年 M 月');

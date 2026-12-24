@@ -1,15 +1,30 @@
-import { calcEndTime, formatSimpleDate } from './dateUtil';
+import {
+  calcEndTime,
+  formatDashedDate,
+  formatLongDate,
+  formatPaddedDate,
+  formatSimpleDate,
+  formatYearMonth,
+} from './dateUtil';
 
-describe('formatSimpleDate', () => {
-  it('formats without zero padding', () => {
-    expect(formatSimpleDate(new Date('2026-01-02T04:00:00Z'))).toBe('2026.1.2');
-  });
+describe('date formatters', () => {
+  const beforeTaipeiMidnight = new Date('2026-12-31T15:59:59Z');
+  const atTaipeiMidnight = new Date('2026-12-31T16:00:00Z');
 
-  it('uses the Taipei date on both sides of Taipei midnight', () => {
-    expect(formatSimpleDate(new Date('2026-12-31T15:59:59Z'))).toBe(
-      '2026.12.31',
-    );
-    expect(formatSimpleDate(new Date('2026-12-31T16:00:00Z'))).toBe('2027.1.1');
+  it.each([
+    ['formatSimpleDate', formatSimpleDate, '2026.12.31', '2027.1.1'],
+    ['formatPaddedDate', formatPaddedDate, '2026.12.31', '2027.01.01'],
+    ['formatDashedDate', formatDashedDate, '2026-12-31', '2027-01-01'],
+    [
+      'formatLongDate',
+      formatLongDate,
+      '2026 年 12 月 31 日',
+      '2027 年 1 月 1 日',
+    ],
+    ['formatYearMonth', formatYearMonth, '2026 年 12 月', '2027 年 1 月'],
+  ])('%s switches date at Taipei midnight', (_, format, before, after) => {
+    expect(format(beforeTaipeiMidnight)).toBe(before);
+    expect(format(atTaipeiMidnight)).toBe(after);
   });
 });
 
