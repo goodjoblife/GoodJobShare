@@ -1,4 +1,4 @@
-import { format } from 'date-fns';
+import { formatDateTime } from 'utils/dateUtil';
 
 export const formatSubscriptionDateTime = (date: Date | string): string =>
-  format(new Date(date), 'yyyy-MM-dd hh:mm a');
+  formatDateTime(new Date(date));

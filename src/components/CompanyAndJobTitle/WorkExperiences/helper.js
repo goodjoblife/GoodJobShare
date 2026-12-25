@@ -1,9 +1,7 @@
-export const formatCreatedAt = createdAt => {
-  const date = new Date(Date.parse(createdAt));
-  const year = date.getFullYear();
-  const month = date.getMonth() + 1;
-  return `${year} 年 ${month} 月`;
-};
+import { formatYearMonth } from 'utils/dateUtil';
+
+export const formatCreatedAt = createdAt =>
+  formatYearMonth(new Date(createdAt));
 
 export const formatWeekWorkTime = weekWorkTime => `${weekWorkTime} 小時 / 週`;
 
