@@ -1,7 +1,7 @@
 export const calcEndTime = (current, unit, amount) => {
   const allowedUnits = ['Day'];
   if (
-    !current instanceof Date ||
+    !(current instanceof Date) ||
     !allowedUnits.includes(unit) ||
     !Number.isInteger(amount)
   ) {
