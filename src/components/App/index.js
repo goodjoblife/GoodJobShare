@@ -19,6 +19,7 @@ import routes from '../../routes';
 import PolicyReviewGroupModal from '../PolicyReviewGroupModal';
 import tabBarStyles from './TabBar/TabBar.module.css';
 import ShareInterviewModal from '../ShareExperience/InterviewForm/TypeForm';
+import SharePolicySimpleModal from '../ShareExperience/PolicyForm/SimpleTypeForm';
 import SharePolicyModal from '../ShareExperience/PolicyForm/TypeForm';
 import ShareSalaryWorkTimesModal from '../ShareExperience/TimeSalaryForm/TypeForm';
 import { useRememberReturnTo } from '../ShareExperience/useReturnTo';
@@ -86,6 +87,14 @@ const App = () => {
       <SharePolicyModal
         open={share === STATE_SHARE.POLICY}
         onClose={exitShare}
+      />
+      <SharePolicySimpleModal
+        open={share === STATE_SHARE.POLICY_SIMPLE}
+        onClose={exitShare}
+        companyName={shareState.companyName || ''}
+        jobTitle={shareState.jobTitle || ''}
+        sector={shareState.sector || ''}
+        redirectLocationOnQuit={shareState.quitPathname || null}
       />
       <PolicyReviewGroupModal
         open={share === STATE_SHARE.POLICY_REVIEW_GROUP}
