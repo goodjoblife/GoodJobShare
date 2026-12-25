@@ -14,6 +14,7 @@ export const useExperienceCount = (): number => {
     dispatch(queryExperienceCount());
   }, [dispatch]);
 
+  // ssr-client-only: 全站分享數只用在付費牆、表單等提示文字，不需要 SSR
   return useSelector(experienceCountSelector);
 };
 
@@ -23,6 +24,7 @@ export const useSalaryWorkTimeCount = (): number => {
     dispatch(querySalaryWorkTimeCount());
   }, [dispatch]);
 
+  // ssr-client-only: 全站分享數只用在付費牆、表單等提示文字，不需要 SSR
   return useSelector(salaryWorkTimeCountSelector);
 };
 
