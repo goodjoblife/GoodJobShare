@@ -7,7 +7,6 @@ import {
   queryMenuIfUnfetched,
 } from 'actions/laborRights';
 import { Section } from 'common/base';
-import CallToActionFolder from 'common/CallToAction/CallToActionFolder';
 import FollowUsBlock from 'common/FollowUsBlock';
 import Loader from 'common/Loader';
 import NotFound from 'common/NotFound';
@@ -52,11 +51,6 @@ const LaborRightsSingle: React.FC & ServerSideRender<Params> = () => {
               content={entryBox.data.content}
             />
             <FollowUsBlock className={styles.followUsBlock} />
-            {entryBox.data.nPublicPages && entryBox.data.nPublicPages < 0 && (
-              <Section marginTop>
-                <CallToActionFolder />
-              </Section>
-            )}
             <Footer id={entryId} prev={prevEntry} next={nextEntry} />
           </div>
         </Fragment>

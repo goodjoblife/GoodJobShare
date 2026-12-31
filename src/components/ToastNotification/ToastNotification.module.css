@@ -1,4 +1,4 @@
-@value NAV_HEIGHT, NAV_MOBILE_HEIGHT, TOP_HEIGHT, above-small from "../common/variables.module.css";
+@value NAV_HEIGHT, NAV_MOBILE_HEIGHT, above-small from "../common/variables.module.css";
 
 .container {
   z-index: 10000;
@@ -11,7 +11,7 @@
 
   @media (min-width: above-small) {
     padding-right: 40px;
-    top: calc(NAV_HEIGHT + TOP_HEIGHT);
+    top: NAV_HEIGHT;
   }
 }
 

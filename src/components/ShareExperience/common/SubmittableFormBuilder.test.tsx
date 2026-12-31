@@ -22,8 +22,7 @@ jest.mock('common/FormBuilder', () => ({
   ),
 }));
 jest.mock('hooks/useCount', () => ({
-  useExperienceCount: (): number => 0,
-  useSalaryWorkTimeCount: (): number => 0,
+  useTotalCount: (): number => 0,
 }));
 jest.mock('utils/rollbar', () => ({ error: jest.fn() }));
 

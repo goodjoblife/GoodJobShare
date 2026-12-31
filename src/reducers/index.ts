@@ -14,6 +14,7 @@ import laborRights from './laborRights';
 import me from './me';
 import payment from './payment';
 import paymentPersist from './paymentPersist';
+import policyReview from './policyReview';
 import popularCompanyAverageSalary from './popularCompanyAverageSalary';
 import popularJobTitleSalaryDistribution from './popularJobTitleSalaryDistribution';
 import questionnaireExpandedModal from './questionnaireExpandedModal';
@@ -66,6 +67,7 @@ const rootReducer = combineReducers({
   me,
   payment,
   paymentPersist,
+  policyReview,
   popularCompanyAverageSalary,
   popularJobTitleSalaryDistribution,
   questionnaireExpandedModal,
