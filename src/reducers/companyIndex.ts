@@ -1,5 +1,6 @@
 import {
   SET_COMPANY_ESG_SALARY_DATA,
+  SET_COMPANY_JOB_TITLES,
   SET_COMPANY_TOP_N_JOB_TITLES,
   SET_INDEX,
   SET_INDEX_COUNT,
@@ -25,6 +26,7 @@ import {
 } from 'apis/overview';
 import { CompanyInIndex } from 'apis/queryCompanies';
 import { CompanyIsSubscribed } from 'apis/queryCompanyIsSubscribed';
+import { CompanyJobTitles } from 'apis/queryCompanyJobTitles';
 import { RatingStatistics } from 'apis/queryCompanyRatingStatistics';
 import { TopNJobTitles } from 'apis/queryCompanyTopNJobTitles';
 import {
@@ -149,6 +151,7 @@ type State = {
     FetchBox<CompanyAspectExperienceResult | null>
   >;
   isSubscribedByName: Record<string, FetchBox<CompanyIsSubscribed>>;
+  jobTitlesByName: Record<string, FetchBox<CompanyJobTitles | null>>;
   topNJobTitlesByName: Record<string, FetchBox<TopNJobTitles | null>>;
   esgSalaryData: Record<string, FetchBox<EsgYearStatistics[] | null>>;
 };
@@ -171,6 +174,7 @@ const preloadedState: State = {
   // companyName --> box
   // box.data: null | {all, interview, work, salary}
   topNJobTitlesByName: {},
+  jobTitlesByName: {},
   esgSalaryData: {},
 };
 
@@ -359,6 +363,19 @@ const reducer = createReducer(preloadedState, {
       },
     };
   },
+  [SET_COMPANY_JOB_TITLES]: (
+    state,
+    {
+      companyName,
+      box,
+    }: { companyName: string; box: FetchBox<CompanyJobTitles | null> },
+  ) => ({
+    ...state,
+    jobTitlesByName: {
+      ...state.jobTitlesByName,
+      [companyName]: box,
+    },
+  }),
   [SET_COMPANY_ESG_SALARY_DATA]: (
     state,
     {

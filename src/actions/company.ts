@@ -9,6 +9,9 @@ import queryCompanyInterviewExperiencesApi from 'apis/queryCompanyInterviewExper
 import queryCompanyIsSubscribedApi, {
   CompanyIsSubscribed,
 } from 'apis/queryCompanyIsSubscribed';
+import queryCompanyJobTitlesApi, {
+  CompanyJobTitles,
+} from 'apis/queryCompanyJobTitles';
 import queryCompanyOverviewApi from 'apis/queryCompanyOverview';
 import queryCompanyOverviewStatisticsApi from 'apis/queryCompanyOverviewStatistics';
 import queryCompanyRatingStatisticsApi, {
@@ -49,6 +52,7 @@ import {
   companyIndexesBoxSelectorAtPage,
   companyInterviewExperiencesBoxSelectorByName,
   companyIsSubscribedBoxSelectorByName,
+  companyJobTitlesBoxSelectorByName,
   companyOverviewBoxSelectorByName,
   companyOverviewStatisticsBoxSelectorByName,
   companyRatingStatisticsBoxSelectorByName,
@@ -85,6 +89,7 @@ export const SET_WORK_EXPERIENCES_ASPECT_EXPERIENCES =
   '@@COMPANY/SET_WORK_EXPERIENCES_ASPECT_EXPERIENCES';
 export const SET_INDEX = '@@COMPANY/SET_INDEX';
 export const SET_INDEX_COUNT = '@@COMPANY/SET_INDEX_COUNT';
+export const SET_COMPANY_JOB_TITLES = '@@COMPANY/SET_COMPANY_JOB_TITLES';
 export const SET_COMPANY_TOP_N_JOB_TITLES =
   '@@COMPANY/SET_COMPANY_TOP_N_JOB_TITLES';
 export const SET_COMPANY_ESG_SALARY_DATA =
@@ -490,6 +495,38 @@ export const queryCompanyTopNJobTitles = ({
     );
   } catch (error) {
     dispatch(setCompanyTopNJobTitles(companyName, getError(error)));
+  }
+};
+
+const setCompanyJobTitles = (
+  companyName: string,
+  box: FetchBox<CompanyJobTitles | null>,
+): AnyAction => ({
+  type: SET_COMPANY_JOB_TITLES,
+  companyName,
+  box,
+});
+
+export const queryCompanyJobTitles = ({
+  companyName,
+}: {
+  companyName: string;
+}): Thunk => async (dispatch, getState): Promise<unknown> => {
+  const box = companyJobTitlesBoxSelectorByName(companyName)(getState());
+  if (isFetching(box) || isFetched(box)) {
+    return;
+  }
+
+  dispatch(setCompanyJobTitles(companyName, toFetching()));
+
+  try {
+    const data = await queryCompanyJobTitlesApi({ companyName });
+
+    dispatch(
+      setCompanyJobTitles(companyName, getFetched(data && data.jobTitles)),
+    );
+  } catch (error) {
+    dispatch(setCompanyJobTitles(companyName, getError(error)));
   }
 };
 

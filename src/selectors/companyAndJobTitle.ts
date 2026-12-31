@@ -1,5 +1,6 @@
 import { CompanyInIndex } from 'apis/queryCompanies';
 import { CompanyIsSubscribed } from 'apis/queryCompanyIsSubscribed';
+import { CompanyJobTitles } from 'apis/queryCompanyJobTitles';
 import { RatingStatistics } from 'apis/queryCompanyRatingStatistics';
 import { TopNJobTitles } from 'apis/queryCompanyTopNJobTitles';
 import { JobTitleInIndex } from 'apis/queryJobTitles';
@@ -64,6 +65,11 @@ export const companyTopNJobTitlesBoxSelectorByName = (companyName: string) => (
   state: RootState,
 ): FetchBox<TopNJobTitles | null> =>
   state.companyIndex.topNJobTitlesByName[companyName] || getUnfetched();
+
+export const companyJobTitlesBoxSelectorByName = (companyName: string) => (
+  state: RootState,
+): FetchBox<CompanyJobTitles | null> =>
+  state.companyIndex.jobTitlesByName[companyName] || getUnfetched();
 
 export const companyEsgSalaryDataBoxSelectorByName = (companyName: string) => (
   state: RootState,

@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 
+import { JobTitleOption } from 'apis/queryCompanyJobTitles';
 import { OvertimeStats } from 'apis/salaryWorkTime';
 import { Wrapper } from 'common/base';
 import { useCreatePageLinkTo } from 'common/Pagination/Pagination';
@@ -16,10 +17,11 @@ import {
 import { EsgYearStatistics } from 'utils/esgYearUtils';
 import FetchBox from 'utils/fetchBox';
 
-import JobTitlePicker, { TABS } from '../JobTitlePicker';
+import { CompanyJobTitlePicker } from '../JobTitlePicker';
 import SummaryBlock from '../Overview/SummaryBlock';
 import PageBoxRenderer from '../PageBoxRenderer';
 import { usePageContext } from '../PageContextProvider';
+import SearchBar from '../SearchBar';
 import EsgBlock from './EsgBlock';
 import Helmet from './Helmet';
 import OvertimeSection from './OvertimeSection';
@@ -41,6 +43,7 @@ type Props = {
   salaryWorkTimeStatisticsBox: FetchBox<OvertimeStats | null>;
   page: number;
   pageSize: number;
+  jobTitles?: JobTitleOption[];
   topNJobTitles?: { name: string }[];
   onCloseReport: () => void;
   esgSalaryDataBox: FetchBox<EsgYearStatistics[] | null>;
@@ -52,14 +55,13 @@ const SalaryWorkTime: React.FC<Props> = ({
   salaryWorkTimeStatisticsBox,
   page,
   pageSize,
+  jobTitles = [],
   topNJobTitles,
   onCloseReport,
   esgSalaryDataBox,
 }) => {
   const [createPageLinkTo, handleSectionRef, sectionY] = useCreatePageLinkTo();
   const { pageType, pageName, tabType } = usePageContext();
-  // Prototype demo（依職稱篩選）：假資料，等 UI/UX 提案通過後才接真實 API。
-  const [appliedJobTitles, setAppliedJobTitles] = useState<string[]>([]);
 
   return (
     <>
@@ -103,15 +105,15 @@ const SalaryWorkTime: React.FC<Props> = ({
         size="l"
         className={styles.searchbar}
       >
+        {pageType !== PageType.COMPANY && (
+          <SearchBar pageType={pageType} tabType={tabType} />
+        )}
         <SalaryFilter
           y={sectionY as number | null}
           jobTitlePicker={
-            <JobTitlePicker
-              jobTitles={TABS.salary.jobTitles}
-              appliedTitles={appliedJobTitles}
-              onApply={setAppliedJobTitles}
-              onClearAll={(): void => setAppliedJobTitles([])}
-            />
+            pageType === PageType.COMPANY && (
+              <CompanyJobTitlePicker key={pageName} jobTitles={jobTitles} />
+            )
           }
         />
       </Wrapper>

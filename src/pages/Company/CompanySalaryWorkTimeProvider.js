@@ -39,6 +39,7 @@ import {
   queryFromQuerySelector,
 } from 'selectors/routing';
 
+import { useCompanyJobTitles } from './useCompanyJobTitles';
 import useCompanyNameParam, {
   companyNameSelector,
 } from './useCompanyNameParam';
@@ -164,6 +165,8 @@ const CompanySalaryWorkTimeProvider = () => {
     handleQueryCompanySalaryWorkTime();
   }, [handleQueryCompanySalaryWorkTime]);
 
+  const jobTitles = useCompanyJobTitles(companyName);
+
   const [, fetchPermission] = usePermission();
   useEffect(() => {
     fetchPermission();
@@ -187,6 +190,7 @@ const CompanySalaryWorkTimeProvider = () => {
       <SalaryWorkTime
         page={page}
         pageSize={PAGE_SIZE}
+        jobTitles={jobTitles.salary}
         topNJobTitles={topNJobTitles.salary}
         esgSalaryDataBox={esgSalaryDataBox}
         salaryWorkTimeStatisticsBox={salaryWorkTimeStatisticsBox}

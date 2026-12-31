@@ -28,6 +28,7 @@ import {
 import { ServerSideRender } from 'types/serverSideRender';
 import FetchBox from 'utils/fetchBox';
 
+import { useCompanyJobTitles } from './useCompanyJobTitles';
 import useCompanyNameParam, {
   companyNameSelector,
 } from './useCompanyNameParam';
@@ -82,6 +83,8 @@ const CompanyInterviewExperiencesProvider: React.FC &
     );
   }, [dispatch, companyName, jobTitle, start, limit, sortBy]);
 
+  const jobTitles = useCompanyJobTitles(companyName);
+
   const [, fetchPermission] = usePermission();
   useEffect(() => {
     fetchPermission();
@@ -100,6 +103,7 @@ const CompanyInterviewExperiencesProvider: React.FC &
       <InterviewExperiences
         page={page}
         pageSize={PAGE_SIZE}
+        jobTitles={jobTitles.interview}
         topNJobTitles={topNJobTitles.interview}
         interviewExperiencesBox={interviewExperiencesBox}
       />

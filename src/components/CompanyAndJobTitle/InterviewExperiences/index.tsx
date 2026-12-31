@@ -1,14 +1,17 @@
-import React, { Fragment, useState } from 'react';
+import React, { Fragment } from 'react';
 
+import { JobTitleOption } from 'apis/queryCompanyJobTitles';
 import { Wrapper } from 'common/base';
 import { useCreatePageLinkTo } from 'common/Pagination/Pagination';
+import { PageType } from 'constants/companyJobTitle';
 import { CompanyInterviewExperienceResult } from 'reducers/companyIndex';
 import { JobTitleInterviewExperienceResult } from 'reducers/jobTitleIndex';
 import FetchBox from 'utils/fetchBox';
 
-import JobTitlePicker, { TABS } from '../JobTitlePicker';
+import { CompanyJobTitlePicker } from '../JobTitlePicker';
 import PageBoxRenderer from '../PageBoxRenderer';
 import { usePageContext } from '../PageContextProvider';
+import SearchBar from '../SearchBar';
 import InterviewExperienceHelmet from './Helmet';
 import InterviewExperiencesSection from './InterviewExperiencesSection';
 import Sorter from '../Sorter';
@@ -20,6 +23,7 @@ type Props = {
   >;
   page: number;
   pageSize: number;
+  jobTitles?: JobTitleOption[];
   topNJobTitles?: { name: string }[];
 };
 
@@ -27,23 +31,21 @@ const InterviewExperiences: React.FC<Props> = ({
   interviewExperiencesBox,
   page,
   pageSize,
+  jobTitles = [],
   topNJobTitles,
 }) => {
   const [createPageLinkTo, handleSectionRef] = useCreatePageLinkTo();
   const { pageType, pageName, tabType } = usePageContext();
-  // Prototype demo（依職稱篩選）：假資料，等 UI/UX 提案通過後才接真實 API。
-  const [appliedJobTitles, setAppliedJobTitles] = useState<string[]>([]);
 
   return (
     <Fragment>
       <Wrapper ref={handleSectionRef} size="m">
         <div className={styles.interactive}>
-          <JobTitlePicker
-            jobTitles={TABS.interview.jobTitles}
-            appliedTitles={appliedJobTitles}
-            onApply={setAppliedJobTitles}
-            onClearAll={(): void => setAppliedJobTitles([])}
-          />
+          {pageType === PageType.COMPANY ? (
+            <CompanyJobTitlePicker key={pageName} jobTitles={jobTitles} />
+          ) : (
+            <SearchBar pageType={pageType} tabType={tabType} />
+          )}
           <Sorter />
         </div>
       </Wrapper>

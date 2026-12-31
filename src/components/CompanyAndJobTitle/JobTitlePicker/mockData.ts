@@ -1,4 +1,7 @@
-import { JobTitleCount } from './groupJobTitles';
+export type JobTitleCount = {
+  name: string;
+  count: number;
+};
 
 export type TabKey = 'salary' | 'interview' | 'work';
 
