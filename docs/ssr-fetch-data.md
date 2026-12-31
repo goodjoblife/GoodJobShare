@@ -64,3 +64,8 @@ The import tree can include components the page never renders, so some reads nee
 
 - `// ssr-client-only: <reason>` on the line above the `useSelector` statement: this data should not be server-rendered on any page, e.g. per-user data. If any page's `fetchData` fetches it, the marker is out of date and reported as an error.
 - `// ssr-skip: <slice>.<key> <reason>` on the line above `fetchData`: this page does not need it, because the component is imported but not rendered, or is intentionally client-only here. A page without `fetchData` adds an empty one to carry the marker. An `ssr-skip` that matches nothing is an error.
+
+The check also reports:
+
+- Data that `fetchData` fetches but nothing on the page reads. Remove it from `fetchData`.
+- A `useSelector` whose store key it cannot determine. Write selectors as `state => state.<slice>.<key>`, not with ramda `path([...])`.

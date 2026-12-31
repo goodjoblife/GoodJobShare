@@ -9,14 +9,19 @@
 //      SSR 會 render layout（Root 扣掉 routes.js）、外層 route 元件與這頁的元件
 //   4. 讀取清單：這些元件的 import tree 裡，useSelector 經 selector 讀到的 key
 //   5. 抓取清單：這頁的 fetchData 經 thunk／helper 送出的 action，用寫入表換成 key
-//   6. 比對：讀取減去抓取，再扣掉 ssr-skip，剩下的就是「未涵蓋」（有讀，fetchData 沒抓）
+//   6. 比對兩個方向：
+//      讀取減去抓取，再扣掉 ssr-skip，剩下的就是「未涵蓋」（有讀，fetchData 沒抓）
+//      抓取減去讀取，剩下的就是「沒用到」（fetchData 有抓，沒讀）
+//   整個 slice 就是一筆資料時（reducer 直接回傳 payload），key 就是 <slice>
+//   看不出讀哪個 key 的 useSelector 會報錯，不然會默默漏掉
 //
 // 豁免標記（都要寫原因）：
 //   useSelector 上一行 `// ssr-client-only: 原因`：這筆資料到哪頁都不該 SSR
 //   fetchData 上一行 `// ssr-skip: <slice>.<key> 原因`：只有這頁不需要（不會 render 或刻意不要）；
 //   沒有 fetchData 的頁面要豁免，先補一個空的 fetchData
 //
-// 限制：import tree 比實際 render 多（例如職稱頁也 import 公司評分卡），會有誤報。
+// 限制：import tree 比實際 render 多（例如職稱頁也 import 公司評分卡），「未涵蓋」會有誤報，
+// 「沒用到」則會漏報。
 
 const fs = require('fs');
 const path = require('path');
@@ -213,10 +218,24 @@ const returnedObjectLiterals = fn => {
   return results;
 };
 
+// (state, { box }) => box：payload 直接取代整個 slice
+const isPayloadIdentifier = (expression, handler) => {
+  const payload = handler.parameters[1];
+  return (
+    ts.isIdentifier(expression) &&
+    payload !== undefined &&
+    ts.isObjectBindingPattern(payload.name) &&
+    payload.name.elements.some(
+      e => ts.isIdentifier(e.name) && e.name.text === expression.text,
+    )
+  );
+};
+
 // createReducer(initialState, { [SET_X]: (state, action) => ({ ...state, key }) })
 const buildReducerWrites = slices => {
   const writes = new Map();
   const unknownHandlers = [];
+  const wholeSlices = new Set();
 
   slices.forEach((fileName, slice) => {
     const visit = node => {
@@ -241,6 +260,11 @@ const buildReducerWrites = slices => {
           }
           const keys = new Set();
           returnedObjectLiterals(handler).forEach(literal => {
+            if (isPayloadIdentifier(literal, handler)) {
+              wholeSlices.add(slice);
+              keys.add(slice);
+              return;
+            }
             if (!ts.isObjectLiteralExpression(literal)) {
               unknownHandlers.push(position(literal));
               return;
@@ -263,7 +287,7 @@ const buildReducerWrites = slices => {
     visit(program.getSourceFile(fileName));
   });
 
-  return { writes, unknownHandlers };
+  return { writes, unknownHandlers, wholeSlices };
 };
 
 // ---------------------------------------------------------------------------
@@ -424,18 +448,28 @@ const clientOnlyMarkerOf = node => {
   return marked ? statement : undefined;
 };
 
-// selector 讀的 state.<slice>.<key>
-const createStoreReadCollector = slices =>
+// selector 讀的 state.<slice>.<key>；整個 slice 是一筆資料的，讀 state.<slice>
+const createStoreReadCollector = (slices, wholeSlices) =>
   createReachableCollector(node => {
     if (
       ts.isPropertyAccessExpression(node) &&
+      wholeSlices.has(node.name.text)
+    ) {
+      return [node.name.text];
+    }
+    if (
+      ts.isPropertyAccessExpression(node) &&
       ts.isPropertyAccessExpression(node.expression) &&
-      slices.has(node.expression.name.text)
+      slices.has(node.expression.name.text) &&
+      !wholeSlices.has(node.expression.name.text)
     ) {
       return [`${node.expression.name.text}.${node.name.text}`];
     }
     return [];
   });
+
+// 看不出讀哪個 key 的 useSelector：位置 → 檔案與行號
+const unreadableSelectors = new Map();
 
 const collectPageReads = (page, layoutFiles, collectStoreReads) => {
   const files = new Set(layoutFiles);
@@ -453,7 +487,11 @@ const collectPageReads = (page, layoutFiles, collectStoreReads) => {
         const [target, value] = marker
           ? [clientOnlyReads, marker]
           : [reads, position(node)];
-        collectStoreReads(node.arguments[0]).forEach(key => {
+        const keys = collectStoreReads(node.arguments[0]);
+        if (keys.size === 0) {
+          unreadableSelectors.set(position(node), location(node));
+        }
+        keys.forEach(key => {
           target.set(key, [...(target.get(key) || []), value]);
         });
       }
@@ -493,7 +531,7 @@ const collectPageProvided = (page, writes) => {
 };
 
 // ---------------------------------------------------------------------------
-// 6. 比對：讀取 − 抓取 − ssr-skip
+// 6. 比對：讀取 − 抓取 − ssr-skip，以及抓取 − 讀取
 // ---------------------------------------------------------------------------
 
 const SKIP_MARKER = /ssr-skip:?\s*(\S*)\s*(.*)/;
@@ -514,7 +552,8 @@ const collectSkippedKeys = statement => {
   return keys;
 };
 
-// 這頁讀到的每個 key 歸到一類：有抓、ssr-client-only、ssr-skip、未涵蓋
+// 這頁讀到的每個 key 歸到一類：有抓、ssr-client-only、ssr-skip、未涵蓋；
+// 抓了但沒讀到的另外列為沒用到
 const comparePage = (page, { reads, clientOnlyReads }, provided) => {
   const unprovided = [...reads].filter(([key]) => !provided.has(key));
   const { statement } = page.fetchData || {};
@@ -545,6 +584,9 @@ const comparePage = (page, { reads, clientOnlyReads }, provided) => {
       unprovided.some(([uncoveredKey]) => uncoveredKey === key),
     ),
     uncovered: unprovided.filter(([key]) => !skipped.has(key)),
+    unused: [...provided].filter(
+      key => !reads.has(key) && !clientOnlyReads.has(key),
+    ),
   };
 };
 
@@ -554,6 +596,11 @@ const comparePage = (page, { reads, clientOnlyReads }, provided) => {
 
 const RESOLUTION =
   '處理方式：補進 fetchData；到哪頁都不該 SSR 就在讀取處標 ssr-client-only；只有這頁不需要就在 fetchData 上標 ssr-skip';
+
+const UNUSED_RESOLUTION =
+  '處理方式：從 fetchData 拿掉；如果應該要顯示，檢查元件是不是漏了讀取';
+const UNREADABLE_MESSAGE =
+  '看不出這個 useSelector 讀哪個 store key，selector 請寫成 state => state.<slice>.<key>';
 
 const sum = (results, pick) =>
   results.reduce((total, result) => total + pick(result), 0);
@@ -575,6 +622,7 @@ const summarize = ({ results, slices, layoutFiles }) => {
   const clientOnlyCount = sum(results, r => r.clientOnlyCount);
   const skippedCount = sum(results, r => r.skipped.length);
   const uncoveredCount = sum(results, r => r.uncovered.length);
+  const unusedCount = sum(results, r => r.unused.length);
   return [
     `掃描 ${results.length} 頁、${slices.size} 個 slice，layout ${layoutFiles.size} 個檔案`,
     `讀到 ${providedCount +
@@ -584,7 +632,10 @@ const summarize = ({ results, slices, layoutFiles }) => {
     `  fetchData 有抓  ${providedCount}`,
     `  例外  ${clientOnlyCount +
       skippedCount}（ssr-client-only ${clientOnlyCount}、ssr-skip ${skippedCount}）`,
-    `  錯誤  ${uncoveredCount}（未涵蓋）+ 標記錯誤 ${markerErrors.size}`,
+    `  未涵蓋  ${uncoveredCount}`,
+    `fetchData 有抓但沒用到  ${unusedCount} 筆`,
+    `看不懂的 useSelector  ${unreadableSelectors.size} 處`,
+    `標記錯誤  ${markerErrors.size}`,
   ];
 };
 
@@ -617,6 +668,21 @@ const printConsole = ({ results, unknownHandlers }) => {
       console.log(`    ${FIX_LABEL}：${file}:${line}`);
     });
   });
+  const withUnused = results.filter(r => r.unused.length > 0);
+  if (withUnused.length > 0) {
+    console.log(
+      `\n錯誤：沒用到（fetchData 有抓，沒讀）\n  → ${UNUSED_RESOLUTION}`,
+    );
+  }
+  withUnused.forEach(({ page, unused }) => {
+    console.log(`\n頁面 ${page.label}`);
+    unused.forEach(key => console.log(`  store key ${key}`));
+    console.log(`    fetchData：${position(page.fetchData.statement)}`);
+  });
+  if (unreadableSelectors.size > 0) {
+    console.log(`\n錯誤：${UNREADABLE_MESSAGE}`);
+  }
+  unreadableSelectors.forEach((_, where) => console.log(`  ${where}`));
   if (markerErrors.size > 0) console.log('\n錯誤：標記');
   markerErrors.forEach(({ message }, where) =>
     console.log(`  ${message}：${where}`),
@@ -680,6 +746,22 @@ const printGithub = ({ results, summary }) => {
       ].join('\n'),
     });
   });
+  results.forEach(({ page, unused }) =>
+    unused.forEach(key =>
+      annotate({
+        ...location(page.fetchData.statement),
+        title: `store key ${key}：fetchData 有抓，沒讀`,
+        message: [`頁面：${page.label}`, UNUSED_RESOLUTION].join('\n'),
+      }),
+    ),
+  );
+  unreadableSelectors.forEach(where =>
+    annotate({
+      ...where,
+      title: '看不懂的 useSelector',
+      message: UNREADABLE_MESSAGE,
+    }),
+  );
   markerErrors.forEach(({ message, file, line }) =>
     annotate({ file, line, title: 'SSR 豁免標記', message }),
   );
@@ -714,6 +796,29 @@ const printGithub = ({ results, summary }) => {
       ),
     );
   }
+  const withUnused = results.filter(r => r.unused.length > 0);
+  if (withUnused.length > 0) {
+    lines.push(
+      '',
+      '### 沒用到（fetchData 有抓，沒讀）',
+      '',
+      UNUSED_RESOLUTION,
+      '',
+    );
+    withUnused.forEach(({ page, unused }) =>
+      unused.forEach(key =>
+        lines.push(
+          `- \`${page.label}\` \`${key}\` ${link(
+            location(page.fetchData.statement),
+          )}`,
+        ),
+      ),
+    );
+  }
+  if (unreadableSelectors.size > 0) {
+    lines.push('', '### 看不懂的 useSelector', '', UNREADABLE_MESSAGE, '');
+    unreadableSelectors.forEach(where => lines.push(`- ${link(where)}`));
+  }
   if (markerErrors.size > 0) {
     lines.push('', '### 標記錯誤', '');
     markerErrors.forEach(({ message, file, line }) =>
@@ -739,18 +844,22 @@ const report = ({ results, slices, layoutFiles, unknownHandlers }) => {
   if (process.env.GITHUB_ACTIONS) printGithub({ results, summary });
   console.log(['', ...summary].join('\n'));
 
-  if (results.some(r => r.uncovered.length > 0) || markerErrors.size > 0) {
+  if (
+    results.some(r => r.uncovered.length > 0 || r.unused.length > 0) ||
+    unreadableSelectors.size > 0 ||
+    markerErrors.size > 0
+  ) {
     process.exitCode = 1;
   }
 };
 
 const main = () => {
   const slices = findSlices(); // 1
-  const { writes, unknownHandlers } = buildReducerWrites(slices); // 2
+  const { writes, unknownHandlers, wholeSlices } = buildReducerWrites(slices); // 2
   const pages = findPages(); // 3
   const layoutFiles = findLayoutFiles(); // 3
 
-  const collectStoreReads = createStoreReadCollector(slices);
+  const collectStoreReads = createStoreReadCollector(slices, wholeSlices);
   const results = pages.map(page => {
     const reads = collectPageReads(page, layoutFiles, collectStoreReads); // 4
     const provided = collectPageProvided(page, writes); // 5
