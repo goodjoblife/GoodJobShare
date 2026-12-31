@@ -1,6 +1,42 @@
 import { createCompanyQuestion } from 'components/ShareExperience/questionCreators';
 
-import { generateSharePolicyForm, generateShareWork } from './shareLinkTo';
+import {
+  generateSharePolicyForm,
+  generateSharePolicySimpleForm,
+  generateShareWork,
+} from './shareLinkTo';
+
+describe('generateSharePolicySimpleForm', () => {
+  it('把制度簡易表單需要的資料放進 location state', () => {
+    expect(
+      generateSharePolicySimpleForm({
+        companyName: '良興股份有限公司',
+        jobTitle: '工程師',
+        sector: '研發部',
+        quitPathname: '/experiences/123',
+      }),
+    ).toEqual({
+      state: {
+        share: 'policy-simple',
+        companyName: '良興股份有限公司',
+        jobTitle: '工程師',
+        sector: '研發部',
+        quitPathname: '/experiences/123',
+      },
+    });
+  });
+
+  it('沒有部門時不放 sector', () => {
+    expect(
+      generateSharePolicySimpleForm({
+        companyName: '良興股份有限公司',
+        jobTitle: '工程師',
+        sector: '',
+        quitPathname: '/experiences/123',
+      }).state,
+    ).not.toHaveProperty('sector');
+  });
+});
 
 describe('generateSharePolicyForm', () => {
   it('把公司名放進 location state', () => {

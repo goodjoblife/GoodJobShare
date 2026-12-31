@@ -4,6 +4,7 @@ export const STATE_SHARE = {
   SALARY_WORK_TIME: 'salary-work-times',
   SALARY_WORK_TIME_NO_PROGRESS_BAR: 'salary-work-times-no-progress-bar',
   POLICY: 'policy',
+  POLICY_SIMPLE: 'policy-simple',
   POLICY_REVIEW_GROUP: 'policy-review-group',
 };
 
@@ -13,11 +14,20 @@ export type SharePrefill = {
   jobTitle?: string;
 };
 
+// 薪資／評價表單送出後接續的制度簡易表單。放在 history state 裡，上一頁才會跟其他分享彈窗一樣關閉
+export type SharePolicySimpleState = {
+  companyName: string;
+  jobTitle: string;
+  sector?: string;
+  quitPathname: string;
+};
+
 export type ShareLinkTo = {
   state: {
     share: string;
     policyReviewGroupId?: string;
-  } & SharePrefill;
+  } & SharePrefill &
+    Partial<SharePolicySimpleState>;
 };
 
 export type ShareEntryLinkTo = {
@@ -53,6 +63,20 @@ export const generateShareWork = generateShareTypeForm(
 export const generateSharePolicyForm = generateShareTypeForm(
   STATE_SHARE.POLICY,
 );
+export const generateSharePolicySimpleForm = ({
+  companyName,
+  jobTitle,
+  sector,
+  quitPathname,
+}: SharePolicySimpleState): ShareLinkTo => ({
+  state: {
+    share: STATE_SHARE.POLICY_SIMPLE,
+    companyName,
+    jobTitle,
+    ...(sector ? { sector } : {}),
+    quitPathname,
+  },
+});
 export const generatePolicyReviewGroupModal = (
   policyReviewGroupId: string,
 ): ShareLinkTo => ({
