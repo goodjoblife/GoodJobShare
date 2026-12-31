@@ -1,4 +1,4 @@
-import { InterviewExperience, WorkExperience } from 'apis/experience';
+import { Experience } from 'apis/experience';
 import { PopularExperience } from 'apis/queryPopularExperiences';
 import { RootState } from 'reducers';
 import { RelatedExperiencesState } from 'reducers/experience';
@@ -6,7 +6,7 @@ import FetchBox, { getUnfetched } from 'utils/fetchBox';
 
 export const experienceBoxSelectorAtId = (experienceId: string) => (
   state: RootState,
-): FetchBox<WorkExperience | InterviewExperience | null> => {
+): FetchBox<Experience | null> => {
   return state.experience.experienceById[experienceId] || getUnfetched();
 };
 

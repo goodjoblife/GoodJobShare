@@ -3,34 +3,24 @@ import {
   SET_POPULAR_EXPERIENCES,
   SET_RELATED_EXPERIENCES,
 } from 'actions/experience';
-import { InterviewExperience, WorkExperience } from 'apis/experience';
-import {
-  InterviewExperienceInRelatedExperiences,
-  WorkExperienceInRelatedExperiences,
-} from 'apis/queryExperienceRecommendation';
+import { Experience } from 'apis/experience';
+import { ExperienceInRelatedExperiences } from 'apis/queryExperienceRecommendation';
 import { PopularExperience } from 'apis/queryPopularExperiences';
 import createReducer from 'utils/createReducer';
 import FetchBox, { getUnfetched } from 'utils/fetchBox';
-
-type RelatedExperience =
-  | WorkExperienceInRelatedExperiences
-  | InterviewExperienceInRelatedExperiences;
 
 export type RelatedExperiencesState = {
   experienceId: string | null;
   page: number;
   state: FetchBox<{
-    relatedExperiences: RelatedExperience[];
+    relatedExperiences: ExperienceInRelatedExperiences[];
     hasMore: boolean;
   }>;
 };
 
 type State = {
   // id --> box
-  experienceById: Record<
-    string,
-    FetchBox<WorkExperience | InterviewExperience | null>
-  >;
+  experienceById: Record<string, FetchBox<Experience | null>>;
 
   relatedExperiences: RelatedExperiencesState;
 
@@ -58,7 +48,7 @@ export default createReducer(preloadedState, {
       box,
     }: {
       experienceId: string;
-      box: FetchBox<WorkExperience | InterviewExperience | null>;
+      box: FetchBox<Experience | null>;
     },
   ) => ({
     ...state,

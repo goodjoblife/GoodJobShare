@@ -1,10 +1,19 @@
 import cn from 'classnames';
-import PropTypes from 'prop-types';
 import React from 'react';
 
 import styles from './InfoBlock.module.css';
 
-export const InfoBlocks = ({ children }) => {
+type InfoBlocksProps = {
+  children: React.ReactElement | React.ReactElement[];
+};
+
+type InfoBlockProps = {
+  children?: React.ReactNode;
+  className?: string;
+  label?: string;
+};
+
+export const InfoBlocks: React.FC<InfoBlocksProps> = ({ children }) => {
   const tds = React.Children.map(
     children,
     child => child && <td>{child}</td>,
@@ -23,21 +32,15 @@ export const InfoBlocks = ({ children }) => {
   );
 };
 
-InfoBlocks.propTypes = {
-  children: PropTypes.node,
-};
-
-const InfoBlock = ({ className, label, children }) => (
+const InfoBlock: React.FC<InfoBlockProps> = ({
+  className,
+  label,
+  children,
+}) => (
   <div className={styles.infoBlock}>
     <span className={styles.label}>{label}</span>
     <span className={cn(styles.value, className)}>{children || '-'}</span>
   </div>
 );
-
-InfoBlock.propTypes = {
-  children: PropTypes.node,
-  className: PropTypes.string,
-  label: PropTypes.string,
-};
 
 export default InfoBlock;

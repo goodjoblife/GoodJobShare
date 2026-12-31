@@ -12,6 +12,7 @@ import ExternalLinkIcon from 'common/icons/ExternalLink';
 import { GENDER_TRANSLATION } from 'components/ShareExperience/constants';
 
 import styles from './Article.module.css';
+import InternInfoBlocks from './ArticleInfo/InternInfoBlocks';
 import InfoBlock, { InfoBlocks } from './InfoBlock';
 import RatingInfo from './RatingInfo';
 import ReportZone from '../ReportZone';
@@ -251,6 +252,9 @@ const Aside = ({ experience, hideContent, originalLink }) => {
       )}
       {type === 'work' && (
         <WorkInfoBlocks experience={experience} hideContent={hideContent} />
+      )}
+      {type === 'intern' && (
+        <InternInfoBlocks experience={experience} hideContent={hideContent} />
       )}
     </div>
   );
