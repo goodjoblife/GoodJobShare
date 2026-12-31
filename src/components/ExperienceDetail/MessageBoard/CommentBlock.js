@@ -3,7 +3,7 @@ import React from 'react';
 
 import { P } from 'common/base';
 import ThumbsUp from 'common/reaction/ThumbsUp';
-import { formatLongDate } from 'utils/dateUtil';
+import { formatPaddedDate } from 'utils/dateUtil';
 
 import styles from './CommentBlock.module.css';
 
@@ -21,7 +21,7 @@ const CommentBlock = ({ reply, toggleReplyLike }) => {
         <P size="m" bold className={styles.serialNo}>
           {`${reply.floor + 1}F`}
         </P>
-        <P size="s">{formatLongDate(new Date(reply.created_at))}</P>
+        <P size="s">{formatPaddedDate(new Date(reply.created_at))}</P>
       </div>
       <P size="m" className={styles.comment}>
         {reply.content}
