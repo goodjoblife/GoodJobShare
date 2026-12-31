@@ -20,6 +20,7 @@ import { companyPolicyReviewsStateSelectorByName } from 'selectors/companyAndJob
 import { hasPolicyFromQuerySelector } from 'selectors/policyFilter';
 import { pageFromQuerySelector } from 'selectors/routing';
 import { ServerSideRender } from 'types/serverSideRender';
+import { formatPaddedDate } from 'utils/dateUtil';
 import FetchBox, {
   getError,
   getFetched,
@@ -52,16 +53,6 @@ const REMOTE_WORK_LABELS: Record<RemoteWorkPolicy, string> = {
   NO_LIMIT: '大於3天',
 };
 
-const toDate = (value: string): string =>
-  new Intl.DateTimeFormat('zh-TW', {
-    timeZone: 'Asia/Taipei',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  })
-    .format(new Date(value))
-    .replace(/\//g, '.');
-
 const toRecord = (review: PolicyReview): LeavePolicyRecord => ({
   id: review.id,
   jobTitle: review.job_title.name,
@@ -73,7 +64,7 @@ const toRecord = (review: PolicyReview): LeavePolicyRecord => ({
     ? REMOTE_WORK_LABELS[review.remoteWorkPolicy]
     : undefined,
   experience: review.review || '',
-  sharedAt: toDate(review.createdAt),
+  sharedAt: formatPaddedDate(new Date(review.createdAt)),
 });
 
 export type PolicyReviewsResult = {

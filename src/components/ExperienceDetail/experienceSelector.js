@@ -1,6 +1,7 @@
 import R from 'ramda';
 
 import { formatSalaryType } from 'common/formatter';
+import { formatSimpleDate } from 'utils/dateUtil';
 
 const typeMapping = {
   interview: '面試經驗',
@@ -26,14 +27,10 @@ export const companyNameSelector = R.compose(
 export const jobTitleSelector = R.pathOr(null, ['job_title', 'name']);
 export const typeSelector = experience =>
   R.propOr(null, experience.type, typeMapping);
-export const dateSelector = experience => {
-  if (experience.created_at) {
-    const t = new Date(experience.created_at);
-    return `${t.getFullYear()}.${t.getMonth() + 1}.${t.getDate()}`;
-  } else {
-    return null;
-  }
-};
+export const dateSelector = experience =>
+  experience.created_at
+    ? formatSimpleDate(new Date(experience.created_at))
+    : null;
 export const interviewYearSelector = R.pathOr(null, ['interview_time', 'year']);
 export const interviewMonthSelector = R.pathOr(null, [
   'interview_time',

@@ -1,5 +1,4 @@
 import cn from 'classnames';
-import { format } from 'date-fns';
 import React, { useEffect, useState } from 'react';
 
 import { queryMySubscriptionsApi } from 'apis/payment';
@@ -9,6 +8,7 @@ import { formatSubscriptionDateTime } from 'components/Subscription/formatSubscr
 import { PaymentRecordStatus } from 'constants/payment';
 import { SubscriptionStatus } from 'constants/subscription';
 import { useToken } from 'hooks/auth';
+import { formatDashedDate } from 'utils/dateUtil';
 import {
   getError,
   getFetched,
@@ -26,7 +26,7 @@ import {
 } from './subscriptionUtils';
 import SubscriptionWrapper from './SubscriptionWrapper';
 
-const formatCreatedAt = value => format(new Date(value), 'yyyy-MM-dd');
+const formatCreatedAt = value => formatDashedDate(new Date(value));
 const formatTitle = ({ subscriptionPlan: { title, description } }) =>
   `${title} - ${description}`;
 const formatDuration = ({ startedAt, expiredAt }) => (
