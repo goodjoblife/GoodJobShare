@@ -203,6 +203,7 @@ const CompanySalaryWorkTimeProvider = () => {
   );
 };
 
+// ssr-skip: payment.subscriptionPlans 付費牆的提示文字不需要 SSR
 CompanySalaryWorkTimeProvider.fetchData = ({
   store: { dispatch },
   ...props

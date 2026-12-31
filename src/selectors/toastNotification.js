@@ -1,6 +1,2 @@
-import { path } from 'ramda';
-
-export const notificationsSelector = path([
-  'toastNotification',
-  'notifications',
-]);
+export const notificationsSelector = state =>
+  state.toastNotification.notifications;

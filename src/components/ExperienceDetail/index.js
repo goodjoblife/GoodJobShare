@@ -160,6 +160,7 @@ ExperienceDetail.propTypes = {
   }),
 };
 
+// ssr-skip: payment.subscriptionPlans 付費牆的提示文字不需要 SSR
 ExperienceDetail.fetchData = ({ store: { dispatch }, ...props }) => {
   const params = paramsSelector(props);
   const experienceId = experienceIdSelector(params);

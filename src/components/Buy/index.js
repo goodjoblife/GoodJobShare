@@ -6,7 +6,7 @@ import { fetchSubscriptionPlans } from 'actions/payment';
 import { Section, Wrapper } from 'common/base';
 import Loading from 'common/Loader';
 import { subscriptionType } from 'constants/subscription';
-import { useSubscriptionPlans } from 'hooks/payment/usePayment';
+import useSubscriptionPlans from 'hooks/payment/useSubscriptionPlans';
 import { useQuery } from 'hooks/routing';
 import { isFetched } from 'utils/fetchBox';
 
@@ -75,5 +75,8 @@ const Buy = () => {
     </Section>
   );
 };
+
+// ssr-skip: payment.subscriptionPlans 購買流程不需要 SSR
+Buy.fetchData = () => Promise.resolve();
 
 export default Buy;

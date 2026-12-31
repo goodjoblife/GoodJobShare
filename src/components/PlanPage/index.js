@@ -7,7 +7,7 @@ import Heading from 'common/base/Heading';
 import Loading from 'common/Loader';
 import StaticHelmet from 'common/StaticHelmet';
 import { subscriptionType } from 'constants/subscription';
-import { useSubscriptionPlans } from 'hooks/payment/usePayment';
+import useSubscriptionPlans from 'hooks/payment/useSubscriptionPlans';
 import { isFetched, isUnfetched } from 'utils/fetchBox';
 
 import CardSection from './CardSection';
