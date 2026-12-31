@@ -88,6 +88,9 @@ const JobTitleWorkExperiencesProvider: React.FC &
   );
 };
 
+// ssr-skip: companyIndex.ratingStatisticsByName 職稱頁不顯示公司評分
+// ssr-skip: companyIndex.aspectStatisticsByName 職稱頁不顯示公司面向評分
+// ssr-skip: payment.subscriptionPlans 付費牆的提示文字不需要 SSR
 JobTitleWorkExperiencesProvider.fetchData = async ({
   store: { dispatch },
   ...props

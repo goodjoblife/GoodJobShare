@@ -102,6 +102,7 @@ const CompanyWorkExperiencesProvider: React.FC &
   );
 };
 
+// ssr-skip: payment.subscriptionPlans 付費牆的提示文字不需要 SSR
 CompanyWorkExperiencesProvider.fetchData = ({
   store: { dispatch },
   ...props

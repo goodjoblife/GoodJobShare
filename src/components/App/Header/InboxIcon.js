@@ -9,6 +9,7 @@ import { unreadCountSelector } from 'selectors/inbox';
 import styles from './InboxIcon.module.css';
 
 const InboxIcon = ({ isActivating, className }) => {
+  // ssr-client-only: 站內信因登入者而異，SSR 沒有登入資訊
   const count = useSelector(unreadCountSelector);
 
   return (

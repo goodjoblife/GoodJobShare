@@ -3,29 +3,10 @@ import { useSelector } from 'react-redux';
 import {
   myCurrentSubscriptionSelector,
   paymentRecordSelector,
-  redirectUrlSelector,
-  subscriptionPlansSelector,
 } from 'selectors/payment';
 
+// ssr-client-only: 付款紀錄因登入者而異，SSR 沒有登入資訊
 export const usePaymentRecord = () => useSelector(paymentRecordSelector);
-export const useRedirectUrl = () => useSelector(redirectUrlSelector);
-export const useSubscriptionPlans = () =>
-  useSelector(subscriptionPlansSelector);
+// ssr-client-only: 訂閱狀態因登入者而異，SSR 沒有登入資訊
 export const useMyCurrentSubscription = () =>
   useSelector(myCurrentSubscriptionSelector);
-
-const usePayment = () => {
-  const paymentRecord = usePaymentRecord();
-  const redirectUrl = useRedirectUrl();
-  const subscriptionPlans = useSubscriptionPlans();
-  const myCurrentSubscription = useMyCurrentSubscription();
-
-  return {
-    paymentRecord,
-    redirectUrl,
-    subscriptionPlans,
-    myCurrentSubscription,
-  };
-};
-
-export default usePayment;

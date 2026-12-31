@@ -1,5 +1,2 @@
-import { path } from 'ramda';
-
-export const popularCompanyAverageSalaryBoxSelector = path([
-  'popularCompanyAverageSalary',
-]);
+export const popularCompanyAverageSalaryBoxSelector = state =>
+  state.popularCompanyAverageSalary;

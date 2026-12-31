@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 
 import { fetchSubscriptionPlans } from 'actions/payment';
 import { subscriptionType } from 'constants/subscription';
-import { useSubscriptionPlans } from 'hooks/payment/usePayment';
+import useSubscriptionPlans from 'hooks/payment/useSubscriptionPlans';
 import { isFetched } from 'utils/fetchBox';
 
 const useUnlockedDescriptionBySubmission = () => {

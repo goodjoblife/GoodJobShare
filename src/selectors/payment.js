@@ -1,9 +1,6 @@
-import { path } from 'ramda';
-
-export const redirectUrlSelector = path(['paymentPersist', 'redirectUrl']);
-export const paymentRecordSelector = path(['payment', 'paymentRecord']);
-export const subscriptionPlansSelector = path(['payment', 'subscriptionPlans']);
-export const myCurrentSubscriptionSelector = path([
-  'payment',
-  'myCurrentSubscription',
-]);
+export const redirectUrlSelector = state => state.paymentPersist.redirectUrl;
+export const paymentRecordSelector = state => state.payment.paymentRecord;
+export const subscriptionPlansSelector = state =>
+  state.payment.subscriptionPlans;
+export const myCurrentSubscriptionSelector = state =>
+  state.payment.myCurrentSubscription;

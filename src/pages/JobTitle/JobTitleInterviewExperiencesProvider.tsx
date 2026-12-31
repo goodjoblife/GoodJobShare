@@ -89,6 +89,8 @@ const JobTitleInterviewExperiencesProvider: React.FC &
   );
 };
 
+// ssr-skip: companyIndex.ratingStatisticsByName 職稱頁不顯示公司評分
+// ssr-skip: payment.subscriptionPlans 付費牆的提示文字不需要 SSR
 JobTitleInterviewExperiencesProvider.fetchData = async ({
   store: { dispatch },
   ...props

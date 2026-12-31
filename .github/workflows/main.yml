@@ -26,6 +26,20 @@ jobs:
       - name: Lint
         run: npm run lint && npm run stylelint
 
+  ssr-fetch-data:
+    name: SSR fetchData check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: 'yarn'
+      - name: Install dependencies
+        run: yarn install
+      - name: Check fetchData covers SSR reads
+        run: npm run check:ssr-fetch-data
+
   test:
     name: unit test
     runs-on: ubuntu-latest

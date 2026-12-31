@@ -25,6 +25,7 @@ Button.propTypes = {
 };
 
 const InboxContent = ({ className, isOpen = true }) => {
+  // ssr-client-only: 站內信因登入者而異，SSR 沒有登入資訊
   const allMessages = useSelector(messagesSelector);
 
   const [showsUnread, setShowsUnread] = useState(false);

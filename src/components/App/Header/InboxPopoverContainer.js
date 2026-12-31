@@ -10,6 +10,7 @@ import InboxContent from './InboxContent';
 import styles from './InboxIcon.module.css';
 
 const InboxPopoverContainer = ({ children }) => {
+  // ssr-client-only: 站內信因登入者而異，SSR 沒有登入資訊
   const messages = useSelector(messagesSelector);
 
   return (
