@@ -2,9 +2,7 @@ import {
   calcEndTime,
   formatDashedDate,
   formatDateTime,
-  formatLongDate,
   formatPaddedDate,
-  formatSimpleDate,
   formatYearMonth,
 } from './dateUtil';
 
@@ -13,16 +11,9 @@ describe('date formatters', () => {
   const atTaipeiMidnight = new Date('2026-12-31T16:00:00Z');
 
   it.each([
-    ['formatSimpleDate', formatSimpleDate, '2026.12.31', '2027.1.1'],
     ['formatPaddedDate', formatPaddedDate, '2026.12.31', '2027.01.01'],
     ['formatDashedDate', formatDashedDate, '2026-12-31', '2027-01-01'],
-    [
-      'formatLongDate',
-      formatLongDate,
-      '2026 年 12 月 31 日',
-      '2027 年 1 月 1 日',
-    ],
-    ['formatYearMonth', formatYearMonth, '2026 年 12 月', '2027 年 1 月'],
+    ['formatYearMonth', formatYearMonth, '2026.12', '2027.01'],
     [
       'formatDateTime',
       formatDateTime,

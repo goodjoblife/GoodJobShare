@@ -94,7 +94,7 @@ describe('PolicyReviewGroupDetail', () => {
     renderDetail();
 
     const sector = screen.getByText('台北總部');
-    const sharedAt = screen.getByText('分享於 2026.1.2');
+    const sharedAt = screen.getByText('分享於 2026.01.02');
     expect(sharedAt).toBeInTheDocument();
     // 分享日期在廠區下面一行
     expect(
@@ -110,7 +110,7 @@ describe('PolicyReviewGroupDetail', () => {
 
     expect(policyReviews.children).toHaveLength(3);
     expect(policyReviews.contains(screen.getByText('台北總部'))).toBe(false);
-    expect(policyReviews.contains(screen.getByText('分享於 2026.1.2'))).toBe(
+    expect(policyReviews.contains(screen.getByText('分享於 2026.01.02'))).toBe(
       false,
     );
   });

@@ -1,7 +1,7 @@
 import R from 'ramda';
 
 import { formatSalaryType } from 'common/formatter';
-import { formatSimpleDate } from 'utils/dateUtil';
+import { formatPaddedDate } from 'utils/dateUtil';
 
 const typeMapping = {
   interview: '面試經驗',
@@ -29,7 +29,7 @@ export const typeSelector = experience =>
   R.propOr(null, experience.type, typeMapping);
 export const dateSelector = experience =>
   experience.created_at
-    ? formatSimpleDate(new Date(experience.created_at))
+    ? formatPaddedDate(new Date(experience.created_at))
     : null;
 export const interviewYearSelector = R.pathOr(null, ['interview_time', 'year']);
 export const interviewMonthSelector = R.pathOr(null, [
@@ -65,7 +65,10 @@ const interviewMetaDescriptionSelector = experience => {
       content += `相關職務經驗：${experience_in_year} 年。`;
     }
     if (interviewYear && interviewMonth) {
-      content += `面試時間：${interviewYear} 年 ${interviewMonth} 月。`;
+      content += `面試時間：${interviewYear}.${String(interviewMonth).padStart(
+        2,
+        '0',
+      )}。`;
     }
     if (interview_result) {
       content += `面試結果：${interview_result}。`;

@@ -6,7 +6,7 @@ import DividedList, { DividedListItem } from 'common/DividedList';
 import BoxRenderer from 'common/StatusRenderer';
 import { generatePageURL, PageType } from 'constants/companyJobTitle';
 import { policyAnswerOf, policyTranslation } from 'constants/policy';
-import { formatSimpleDate } from 'utils/dateUtil';
+import { formatPaddedDate } from 'utils/dateUtil';
 import FetchBox from 'utils/fetchBox';
 
 import styles from './PolicyReviewGroupDetail.module.css';
@@ -37,7 +37,7 @@ const PolicyReviewGroupDetail: React.FC<Props> = ({ box }) => (
           </P>
         )}
         <P size="s" className={styles.sharedAt}>
-          分享於 {formatSimpleDate(new Date(group.createdAt))}
+          分享於 {formatPaddedDate(new Date(group.createdAt))}
         </P>
         <DividedList className={styles.policyReviews}>
           {group.policyReviews.map(policyReview => (

@@ -13,7 +13,7 @@ import {
 import { ACTION, CONTENT_TYPE } from 'constants/viewLog';
 import usePermission from 'hooks/usePermission';
 import { useTrackEvent } from 'hooks/viewLog';
-import { formatSimpleDate } from 'utils/dateUtil';
+import { formatPaddedDate } from 'utils/dateUtil';
 
 import styles from './Experience.module.css';
 import MessageBoard from '../ExperienceDetail/MessageBoard';
@@ -107,7 +107,7 @@ const Experience: React.FC<Props> = ({
       <Heading size="m" Tag="h2" bold className={styles.title}>
         {title}{' '}
         <span className={styles.timestamp}>
-          {formatSimpleDate(new Date(experience.created_at))}
+          {formatPaddedDate(new Date(experience.created_at))}
         </span>
       </Heading>
       <Article
