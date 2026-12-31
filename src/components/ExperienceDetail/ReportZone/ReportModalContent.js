@@ -14,6 +14,8 @@ const ReportModalContent = ({
   id,
   reports,
   reportCount,
+  isMine,
+  onHidden,
   onCloseReport,
   onShowReportForm,
   onShowReportList,
@@ -24,8 +26,12 @@ const ReportModalContent = ({
     case MODAL_TYPE.REPORT_LIST:
       return (
         <ReportList
+          id={id}
+          reportType={reportType}
           reports={reports}
           reportCount={reportCount}
+          isMine={isMine}
+          onHidden={onHidden}
           onShowReportForm={onShowReportForm}
         />
       );
@@ -58,9 +64,11 @@ const ReportModalContent = ({
 
 ReportModalContent.propTypes = {
   id: PropTypes.string,
+  isMine: PropTypes.bool.isRequired,
   modalPayload: PropTypes.object,
   modalType: PropTypes.string.isRequired,
   onCloseReport: PropTypes.func,
+  onHidden: PropTypes.func.isRequired,
   onReportFormError: PropTypes.func,
   onReportFormSuccess: PropTypes.func,
   onShowReportForm: PropTypes.func,
